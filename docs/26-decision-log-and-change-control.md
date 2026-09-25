@@ -82,6 +82,19 @@ ACCEPTED / REJECTED — date — notes.
 
 **Freeze record:** public contract interfaces were frozen on **2026-09-25 at the M1 exit (gate PASS)**. The snapshot is `packages/abi/{PublisherRegistry,SoftwareRegistry,AuditAnchor}.json` (abiVersion 1.0.0), enforced by `scripts/check_interfaces` (ABI == compiled, ABI <-> docs/03, errors <-> docs/25).
 
+**Freeze record:** the public API contract for the 27 operations delivered in M2 was frozen on **2026-09-25 at the M2 exit (gate PASS)**. They cover:
+- auth: login, logout, me
+- users: list, create, patch
+- publishers: list, detail, history, `POST`
+- software: list, detail, releases
+- releases: list, detail, approve, revoke
+- `POST /verify` and verifications: list, detail
+- chain-actions: list, detail
+- chain/status, dashboard/summary, trust-graph
+- health and health/ready
+
+The snapshot is `services/backend/openapi.json`. `scripts/check_interfaces` enforces it (OpenAPI == app, TS types == OpenAPI). Adding a new endpoint in a later milestone is not a change. Changing the shape or semantics of a frozen operation requires an ACCEPTED ADR.
+
 An **ACCEPTED** change to a frozen **contract** interface requires the complete cascade, in this order, within one change set:
 
 1. Modify the contract, together with its NatSpec.
