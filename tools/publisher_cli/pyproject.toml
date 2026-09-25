@@ -13,5 +13,8 @@ dependencies = [
   "httpx>=0.27",
 ]
 
+[project.scripts]
+blockos-publish = "blockos_publish.cli:entrypoint"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/blockos_publish"]

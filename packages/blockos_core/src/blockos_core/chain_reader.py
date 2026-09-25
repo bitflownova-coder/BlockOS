@@ -28,6 +28,8 @@ SNAPSHOT_BUDGET_S = 5.0
 RETRY_DELAY_S = 0.25
 CONTRACT_NAMES = ("PublisherRegistry", "SoftwareRegistry", "AuditAnchor")
 T = TypeVar("T")
+# The frozen ABI snapshot lives beside this package: packages/abi (docs/26 section 4).
+ABI_DIR = Path(__file__).resolve().parents[3] / "abi"
 
 
 @dataclass(frozen=True)
@@ -45,7 +47,7 @@ class Deployments:
 
     @property
     def abi_dir(self) -> Path:
-        return self.path.resolve().parents[1] / "packages" / "abi"
+        return ABI_DIR
 
 
 def load_deployments(path: Path) -> Deployments:

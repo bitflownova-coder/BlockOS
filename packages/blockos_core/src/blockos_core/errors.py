@@ -206,3 +206,50 @@ def error_selectors(abi_dir: Path) -> dict[str, tuple[str, str]]:
             selector = "0x" + keccak_text(signature)[:4].hex()
             out[selector] = (item["name"], SOLIDITY_ERROR_TO_BLK.get(item["name"], "BLK-CHAIN-005"))
     return out
+
+
+def decode_revert(data: str, abi_dir: Path) -> dict[str, Any]:
+    """Decode custom-error revert data into {error, code, args} (docs/25 section 4).
+
+    Unknown selectors map to BLK-CHAIN-005 (generic revert) with the raw data preserved.
+    """
+    import json
+
+    from eth_abi.abi import decode
+
+    raw = data if isinstance(data, str) else str(data)
+    selector = raw[:10].lower()
+    for path in sorted(abi_dir.glob("*.json")):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or "abi" not in payload:
+            continue
+        for item in payload["abi"]:
+            if item.get("type") != "error":
+                continue
+            from .hashing import keccak_text
+
+            types = [str(p["type"]) for p in item["inputs"]]
+            signature = f"{item['name']}({','.join(types)})"
+            if "0x" + keccak_text(signature)[:4].hex() != selector:
+                continue
+            values = decode(types, bytes.fromhex(raw[10:])) if types else ()
+            args = {
+                p["name"]: ("0x" + v.hex() if isinstance(v, bytes) else v)
+                for p, v in zip(item["inputs"], values, strict=True)
+            }
+            return {
+                "error": item["name"],
+                "code": SOLIDITY_ERROR_TO_BLK.get(item["name"], "BLK-CHAIN-005"),
+                "args": args,
+            }
+    return {"error": None, "code": "BLK-CHAIN-005", "args": {"data": raw}}
+
+
+def revert_data(exc: BaseException) -> str | None:
+    """Extract 0x revert data from a web3 ContractLogicError/ContractCustomError (Hardhat nests it in a dict)."""
+    data: Any = getattr(exc, "data", None)
+    if isinstance(data, dict):
+        data = data.get("data")
+    if isinstance(data, str) and data.startswith("0x") and len(data) >= 10:
+        return data
+    return None

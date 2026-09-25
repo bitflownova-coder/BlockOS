@@ -21,7 +21,9 @@ from blockos_core.signing import (
     sign_digest,
 )
 
-OUT = Path(__file__).resolve().parents[2] / "packages" / "blockos_core" / "tests" / "vectors" / "crypto.v1.json"
+OUT = (
+    Path(__file__).resolve().parents[2] / "packages" / "blockos_core" / "tests" / "vectors" / "crypto.v1.json"
+)
 CHAIN_ID = 31337
 SOFTWARE_REGISTRY = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
 KEY_SEEDS = ["BlockOS LOCAL-TEST-ONLY vector key A", "BlockOS LOCAL-TEST-ONLY vector key B"]
@@ -30,11 +32,17 @@ ZERO32 = ids.ZERO32
 
 def build() -> dict[str, object]:
     id_list = [
-        {"text": t, "bytes32": ids.to_bytes32_hex(t)} for t in ["PUB-001", "SW-001", "LAB-PC-01", "LAB-PC-02", "CUSTODY-LOG"]
+        {"text": t, "bytes32": ids.to_bytes32_hex(t)}
+        for t in ["PUB-001", "SW-001", "LAB-PC-01", "LAB-PC-02", "CUSTODY-LOG"]
     ]
     sw = ids.to_bytes32_hex("SW-001")
     release_keys = [
-        {"softwareIdText": "SW-001", "softwareId": sw, "releaseSequence": seq, "releaseKey": ids.release_key(sw, seq)}
+        {
+            "softwareIdText": "SW-001",
+            "softwareId": sw,
+            "releaseSequence": seq,
+            "releaseKey": ids.release_key(sw, seq),
+        }
         for seq in (1, 2, 3)
     ]
     dev = ids.to_bytes32_hex("LAB-PC-01")

@@ -14,14 +14,21 @@ from blockos_core.errors import BlockOSError
 from blockos_core.hashing import sha256_hex
 from blockos_core.signing import address_of
 
-from .conftest import ABI_DIR, Chain
+from tests.support.chain import ABI_DIR, Chain
 
 
 def _publish(chain: Chain) -> tuple[bytes, str, str]:
     key = chain.new_key()
     chain.admin_tx("PublisherRegistry", "registerPublisher", ids.to_bytes32("PUB-INT"), "Int Pub", b"\x00" * 32,
                    address_of(key))  # fmt: skip
-    chain.key_tx(key, "SoftwareRegistry", "registerSoftware", ids.to_bytes32("SW-INT"), ids.to_bytes32("PUB-INT"), "Int")
+    chain.key_tx(
+        key,
+        "SoftwareRegistry",
+        "registerSoftware",
+        ids.to_bytes32("SW-INT"),
+        ids.to_bytes32("PUB-INT"),
+        "Int",
+    )
     file_hash = sha256_hex(b"int-release-1")
     rk = chain.register_release(key, "SW-INT", 1, "1.0.0", file_hash, ids.ZERO32)
     return key, rk, file_hash
