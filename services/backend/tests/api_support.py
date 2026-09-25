@@ -30,7 +30,7 @@ load_dotenv(REPO_ROOT / ".env", override=False)
 BASE_URL = os.environ.get("BLOCKOS_DB_URL", "")
 TABLES = ("chain_actions", "verification_results", "release_signers", "releases", "software", "publisher_keys",
           "users", "publishers", "chain_events", "indexer_state", "alerts", "enrollment_requests", "devices",
-          "installations")  # fmt: skip
+          "installations", "device_software")  # fmt: skip
 PASSWORDS = {
     "SYSTEM_ADMINISTRATOR": "Test-SysAdmin-2026",
     "SECURITY_ADMINISTRATOR": "Test-SecAdmin-2026",

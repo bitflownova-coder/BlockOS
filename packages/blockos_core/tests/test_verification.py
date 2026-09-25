@@ -330,3 +330,17 @@ def test_core_032_manifest_from_earlier_signer_accepted_after_resign() -> None:
     pending = replace(resigned, status=ReleaseStatus.PENDING)
     res = evaluate(ObservedState(FILE, _manifest(KEY_A)), FakeSource(pending, history=history))
     assert res.verdict == "NOT_APPROVED" and res.authenticity == "VALID"
+
+
+def test_trust_only_reevaluation_does_not_rehash() -> None:
+    from blockos_core.verification import evaluate_trust_only
+
+    rk = ids.release_key(SW, 1)
+    res = evaluate_trust_only(rk, FakeSource(_release()))
+    assert res.verdict == "TRUSTED" and res.integrity == "NOT_CHECKED" and res.installed_sequence == 0
+    assert _steps(res)["5b"] == "NOT_CHECKED"
+    res = evaluate_trust_only(rk, FakeSource(_release(), key_status=KeyStatus.REVOKED))
+    assert res.verdict == "KEY_REVOKED" and res.authenticity == "VALID"
+    assert evaluate_trust_only(ids.release_key(SW, 9), FakeSource(_release())).verdict == "UNKNOWN_RELEASE"
+    res = evaluate_trust_only(rk, _Failing(BlockOSError("BLK-CHAIN-001", "down")))
+    assert res.verdict == VERIFICATION_UNAVAILABLE

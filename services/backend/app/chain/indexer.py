@@ -204,8 +204,10 @@ class Indexer:
             execute(conn, "UPDATE releases SET signer = :sg, signature = :sig, status = 'PENDING', approved_at = NULL,"
                           " approved_by = NULL, last_event_block = :b WHERE release_key = :k",
                     sg=a["newSigner"], sig=to_hex(bytes(rel[9])), b=block, k=a["releaseKey"])  # fmt: skip
+            # separate parameters: one :k used as both a value and a comparison is ambiguous for PostgreSQL
             execute(conn, "INSERT INTO release_signers SELECT :k, count(*), :sg, :tx, :b, :ts FROM release_signers"
-                          " WHERE release_key = :k", k=a["releaseKey"], sg=a["newSigner"], tx=tx, b=block, ts=ts)  # fmt: skip
+                          " WHERE release_key = :k_where", k=a["releaseKey"], k_where=a["releaseKey"],
+                    sg=a["newSigner"], tx=tx, b=block, ts=ts)  # fmt: skip
         elif event == "ReleaseApproved":
             execute(conn, "UPDATE releases SET status = 'APPROVED', approved_at = :ts, approved_by = :actor,"
                           " last_event_block = :b WHERE release_key = :k", ts=ts, actor=a["actor"], b=block,
@@ -224,10 +226,34 @@ class Indexer:
             execute(conn, "UPDATE devices SET lifecycle_status = 'DISABLED', disabled_at = :ts, disabled_tx_hash = :tx"
                           " WHERE device_id = :d AND epoch = :e", d=a["deviceId"], e=int(a["epoch"]), ts=ts, tx=tx)  # fmt: skip
         elif event == "InstallationRecorded":
+            code = VerificationCode(int(a["code"])).name
             execute(conn, "INSERT INTO installations VALUES (:i, :d, :e, :rk, :c, :n, :ts, :tx, :b) ON CONFLICT DO NOTHING",
                     i=a["installationId"], d=a["deviceId"], e=int(a["epoch"]), rk=a["releaseKey"],
-                    c=VerificationCode(int(a["code"])).name, n=a["installNonce"], ts=ts, tx=tx, b=block)  # fmt: skip
+                    c=code, n=a["installNonce"], ts=ts, tx=tx, b=block)  # fmt: skip
+            if code == "TRUSTED":
+                self._managed_software(conn, a["deviceId"], a["releaseKey"], ts)
         # BatchAnchored (audit_batches.chain_confirmed) arrives in M5.
+
+    @staticmethod
+    def _managed_software(conn: Connection, device_id: str, release_key: str, ts: datetime) -> None:
+        """Minimal device_software for a BlockOS-installed item (docs/05 section 6). The key is derived from the
+        softwareId until the M5 registry collector links managed items to their Uninstall entries."""
+        execute(
+            conn,
+            "INSERT INTO device_software (device_id, software_key, display_name, display_version, publisher_name,"
+            " first_seen_at, last_seen_at, is_baseline, managed_release_key, trust_category, current_verdict,"
+            " verdict_checked_at) SELECT :d, encode(sha256(convert_to('blockos-managed/' || r.software_id, 'UTF8')),"
+            " 'hex'), s.name, r.version, p.name, :ts, :ts, FALSE, r.release_key, 'TRUSTED', 'TRUSTED', :ts"
+            " FROM releases r JOIN software s ON s.software_id = r.software_id"
+            " JOIN publishers p ON p.publisher_id = s.publisher_id WHERE r.release_key = :rk"
+            " ON CONFLICT (device_id, software_key) DO UPDATE SET display_version = EXCLUDED.display_version,"
+            " managed_release_key = EXCLUDED.managed_release_key, last_seen_at = EXCLUDED.last_seen_at,"
+            " removed_at = NULL, trust_category = 'TRUSTED', current_verdict = 'TRUSTED',"
+            " verdict_checked_at = EXCLUDED.verdict_checked_at"
+            " WHERE (SELECT release_sequence FROM releases WHERE release_key = device_software.managed_release_key)"
+            " <= (SELECT release_sequence FROM releases WHERE release_key = EXCLUDED.managed_release_key)",
+            d=device_id, rk=release_key, ts=ts,
+        )  # fmt: skip
 
     def run_forever(self, stop: threading.Event) -> None:
         interval = self.poll_interval

@@ -363,3 +363,40 @@ def _unavailable(
         user_message=USER_MESSAGES[VERIFICATION_UNAVAILABLE],
         checks=checks,
     )
+
+
+class _FixedSnapshot:
+    def __init__(self, snap: ChainSnapshot) -> None:
+        self.snap = snap
+
+    def snapshot(self, release_key_hint: str | None, file_hash: str) -> ChainSnapshot:
+        return self.snap
+
+
+class _Failed:
+    def __init__(self, exc: Exception) -> None:
+        self.exc = exc
+
+    def snapshot(self, release_key_hint: str | None, file_hash: str) -> ChainSnapshot:
+        raise self.exc
+
+
+def evaluate_trust_only(
+    release_key: str, source: SnapshotSource, *, correlation_id: str | None = None
+) -> VerificationResult:
+    """Trust-only re-evaluation of an installed release (docs/05 section 6, FR-044).
+
+    The same frozen check order, with the observed hash set to the on-chain fileHash: files already on disk are
+    not re-hashed (a documented limitation), so integrity is NOT_CHECKED and installed_sequence is 0."""
+    try:
+        snap = source.snapshot(release_key, ids.ZERO32)
+    except Exception as exc:  # evaluate() maps it to VERIFICATION_UNAVAILABLE (fail closed)
+        return evaluate(ObservedState(ids.ZERO32), _Failed(exc), correlation_id=correlation_id)
+    file_hash = snap.release.file_hash if snap.release else ids.ZERO32
+    result = evaluate(ObservedState(file_hash), _FixedSnapshot(snap), correlation_id=correlation_id)
+    result.integrity = "NOT_CHECKED"
+    for check in result.checks:
+        if check.step == "5b":
+            check.result = "NOT_CHECKED"
+            check.detail = "trust-only re-evaluation: the installed file is not re-hashed"
+    return result
