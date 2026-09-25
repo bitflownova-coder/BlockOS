@@ -7,15 +7,22 @@ Skipped checks are listed with their reasons (docs/19 section 1).
 from __future__ import annotations
 
 import argparse
+import os
+import re
+import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
 
-from _common import REPO_ROOT, VENV_PY, Report, load_env, run
+from _common import REPO_ROOT, VENV_PY, Report, is_elevated, load_env
 
 PY = str(VENV_PY)
 DASH = REPO_ROOT / "dashboard"
 CONTRACTS = REPO_ROOT / "contracts"
+
+
+STEP_LOGS = REPO_ROOT / "logs" / "verify_all"
 
 
 def step(
@@ -26,26 +33,39 @@ def step(
     timeout: float = 1800,
     env: dict[str, str] | None = None,
 ) -> bool:
+    """Run one command with its output in logs/verify_all/<step>.log, never a pipe: a detached process the step
+    starts (the chain or backend after reset_demo) inherits a pipe and would keep the gate waiting forever."""
     started = time.monotonic()
+    STEP_LOGS.mkdir(parents=True, exist_ok=True)
+    log = STEP_LOGS / (re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("_") + ".log")
+    resolved = list(cmd)
+    exe = shutil.which(resolved[0])
+    if exe:
+        resolved[0] = exe
+    print(f"  ... {name}", flush=True)
     try:
-        proc = run(cmd, cwd=cwd, timeout=timeout, env=env)
+        with log.open("w", encoding="utf-8", errors="replace") as out:
+            proc = subprocess.Popen(resolved, cwd=cwd, env={**os.environ, **(env or {})}, stdout=out,
+                                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)  # fmt: skip
+            try:
+                code = proc.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                rep.add(name, "FAIL", f"timed out after {timeout:.0f}s (see {log})")
+                return False
     except Exception as exc:
         rep.add(name, "FAIL", f"{exc}"[:140])
         return False
     elapsed = f"{time.monotonic() - started:5.1f}s"
-    if proc.returncode == 0:
+    if code == 0:
         rep.add(name, "PASS", elapsed)
+        print(f"  PASS {name} ({elapsed.strip()})", flush=True)
         return True
-    tail = " | ".join(line for line in (proc.stdout + proc.stderr).strip().splitlines()[-3:])
+    lines = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+    tail = " | ".join(lines[-3:])
     rep.add(name, "FAIL", f"{elapsed} {tail[:200]}")
+    print(f"  FAIL {name} ({elapsed.strip()}) - see {log}", flush=True)
     return False
-
-
-def _elevated() -> bool:
-    import ctypes
-
-    windll = getattr(ctypes, "windll", None)
-    return bool(windll and windll.shell32.IsUserAnAdmin())
 
 
 def _chain_up(rpc: str) -> bool:
@@ -84,7 +104,7 @@ def main() -> int:
         rep.add(
             "pytest admin tier", "SKIPPED", "run with --include-windows-admin on the elevated dev machine"
         )
-    elif not _elevated():  # admin-tier tests skip themselves; a skip is never reported as a pass
+    elif not is_elevated():  # admin-tier tests skip themselves; a skip is never reported as a pass
         rep.add(
             "pytest admin tier",
             "BLOCKED",
