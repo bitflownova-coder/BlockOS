@@ -70,8 +70,9 @@ def demo7a(agent: AgentProcess) -> list[Row]:
             ("every operation chained by the watchdog collector", "FAIL", f"missing {dict(missing)}"[:160])
         )
         return rows
-    target = next(e for e in _spool_events(agent)
-                  if e["seq"] > start_seq and Path(e["payload"]["path"]).name == TARGET)  # fmt: skip
+    # only file events carry `path`; an elevated agent also chains logon/process events in between
+    target = next(e for e in _spool_events(agent) if e["seq"] > start_seq and e["eventType"] == "FILE_CREATED"
+                  and Path(e["payload"]["path"]).name == TARGET)  # fmt: skip
     seq = int(target["seq"])
 
     # step 2: seal-now -> the running agent seals and anchors; the backend confirms from the chain
