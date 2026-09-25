@@ -16,6 +16,7 @@ import { Explorer } from "./screens/Explorer";
 import { ForensicIntegrityScreen } from "./screens/ForensicIntegrity";
 import { InvestigationWorkspace } from "./screens/InvestigationWorkspace";
 import { Investigations } from "./screens/Investigations";
+import { ReleaseDetail } from "./screens/ReleaseDetail";
 import { Reports } from "./screens/Reports";
 import { Provenance } from "./screens/Provenance";
 import { Login } from "./screens/Login";
@@ -69,6 +70,7 @@ export function App() {
               <Route path="publishers" element={<Publishers />} />
               <Route path="software" element={<Software />} />
               <Route path="software/:id/provenance" element={<Provenance />} />
+              <Route path="releases/:releaseKey" element={<ReleaseDetail />} />
               <Route path="approvals" element={<Approvals />} />
               <Route path="trust-graph" element={<TrustGraph />} />
               <Route path="alerts" element={<Alerts />} />

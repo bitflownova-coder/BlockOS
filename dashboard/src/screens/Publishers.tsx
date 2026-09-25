@@ -1,4 +1,5 @@
 // SCR-03 Publishers (docs/09 section 5): list, detail, registration and lifecycle actions (M4).
+import { Link } from "react-router";
 import { useState } from "react";
 import { api, newIdempotencyKey, type Schemas } from "../api/client";
 import { usePublisher, usePublisherHistory, usePublishers } from "../api/hooks";
@@ -127,8 +128,10 @@ function Detail({ id, canManage, offline }: { id: string; canManage: boolean; of
         <ul className="space-y-1 text-xs" data-testid="publisher-history">
           {history.data.items.map((e) => (
             <li key={`${e.txHash}-${e.logIndex}`}>
-              {localTime(e.blockTimestamp)} · <strong>{e.eventName}</strong> · block {e.blockNumber} · tx{" "}
-              <HashText value={e.txHash} />
+              {localTime(e.blockTimestamp)} · <strong>{e.eventName}</strong> · block {e.blockNumber} ·{" "}
+              <Link className="text-blue-700 underline" to={`/explorer/tx/${e.txHash}`}>
+                tx <HashText value={e.txHash} />
+              </Link>
             </li>
           ))}
         </ul>

@@ -1,6 +1,7 @@
 // SCR-09 Devices and Device Health (docs/09 section 5, FR-140). Health is derived by the backend health monitor;
 // "last anchored (chain)" is a fresh chain read and shows ⧗ when the chain is unreachable.
 import { useState } from "react";
+import { Bar, BarChart, Cell, ResponsiveContainer, YAxis } from "recharts";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, newIdempotencyKey, type Schemas } from "../api/client";
 import { useDevice, useDeviceSoftware, useDevices, useHeartbeats } from "../api/hooks";
@@ -212,15 +213,27 @@ function DeviceDetail({ id }: { id: string }) {
 }
 
 /** One cell per minute of the last hour: filled when at least one heartbeat arrived in that minute. */
+/** HeartbeatSparkline (Recharts): one bar per minute of the last hour, full when a heartbeat arrived in it. */
 function HeartbeatStrip({ items, now }: { items: Heartbeat[]; now: number }) {
   const minutes = new Set(items.map((h) => Math.floor((now - new Date(h.receivedAt).getTime()) / 60_000)));
+  const data = Array.from({ length: 60 }, (_, i) => 59 - i).map((m) => ({
+    m,
+    up: minutes.has(m) ? 1 : 0.08,
+  }));
   return (
     <div data-testid="heartbeat-strip">
       <span className="font-medium">Heartbeat (last 1 h):</span>
-      <div className="mt-1 flex h-4 gap-px" aria-label={`${minutes.size} of 60 minutes with a heartbeat`}>
-        {Array.from({ length: 60 }, (_, i) => 59 - i).map((m) => (
-          <span key={m} className={`w-1 flex-1 ${minutes.has(m) ? "bg-green-600" : "bg-slate-200"}`} />
-        ))}
+      <div className="mt-1 h-8" aria-label={`${minutes.size} of 60 minutes with a heartbeat`}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={{ top: 0, right: 0, bottom: 0, left: 0 }} barCategoryGap={1}>
+            <YAxis hide domain={[0, 1]} />
+            <Bar dataKey="up" isAnimationActive={false}>
+              {data.map((d) => (
+                <Cell key={d.m} fill={d.up === 1 ? "#16a34a" : "#e2e8f0"} />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
       </div>
     </div>
   );

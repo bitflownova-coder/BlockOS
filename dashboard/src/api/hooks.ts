@@ -115,12 +115,12 @@ export const useApprovalQueue = () =>
     queryFn: () => api<Page<Schemas["ReleaseOut"]>>("/releases?status=PENDING&withDimensions=true"),
   });
 
-export const useTrustGraph = (publisherId?: string) =>
+export const useTrustGraph = (publisherId?: string, softwareId?: string, includeDevices = true) =>
   useQuery({
-    queryKey: keys.graph(publisherId),
+    queryKey: [...keys.graph(publisherId), softwareId ?? "", includeDevices],
     queryFn: () =>
       api<Schemas["TrustGraphOut"]>(
-        `/trust-graph${publisherId ? `?publisherId=${encodeURIComponent(publisherId)}` : ""}`,
+        `/trust-graph${queryString({ publisherId, softwareId, includeDevices: includeDevices ? "true" : "false" })}`,
       ),
   });
 

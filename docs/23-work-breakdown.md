@@ -241,8 +241,8 @@ M5 is PASS (elevated gate). The gap analysis at M6 start found 16 docs/08 operat
 | T-M6-06 | F-M6-09 | `blockos_core.cti.compute()` (Decimal, half-up), API-DASH-01 CTI components and band | M5 | The five docs/09 §4.2 worked examples reproduce exactly | TEST-CORE-050, TEST-API-121 | DONE |
 | T-M6-07 | F-M6-08 | Explorer API-EXP-01…04: blocks, tx decoded against the frozen ABIs (functions, events, custom errors), events | M5 | A reverted tx shows its decoded custom error and BLK code | TEST-API-110 | DONE |
 | T-M6-08 | F-M6-05/06 | Trust-graph and provenance API assertions for the demo dataset | M4 | Nodes/edges match chain state | TEST-API-100, 101 | DONE |
-| T-M6-09 | F-M6-07 | Forensic screens SCR-12 (list), SCR-13 (workspace, stepper, findings, custody trail), SCR-14 (integrity view, proof dialog), SCR-15 (timeline incl. unmonitored intervals), SCR-19 (reports) | T-M6-03…05 | docs/09 screen specs incl. loading/empty/error/offline | TEST-E2E-010 | TODO |
-| T-M6-10 | F-M6-05/06/08/09 | SCR-06 complete, SCR-07 complete + SCR-08, SCR-09 complete (Recharts sparkline), SCR-18 Explorer, SCR-02 CTI + tiles, SCR-16 admin users | T-M6-06…08 | docs/09 specs | TEST-E2E-002…005, 020…023 | TODO |
+| T-M6-09 | F-M6-07 | Forensic screens SCR-12 (list), SCR-13 (workspace, stepper, findings, custody trail), SCR-14 (integrity view, proof dialog), SCR-15 (timeline incl. unmonitored intervals), SCR-19 (reports) | T-M6-03…05 | docs/09 screen specs incl. loading/empty/error/offline | TEST-E2E-010 | DONE |
+| T-M6-10 | F-M6-05/06/08/09 | SCR-06 complete, SCR-07 complete + SCR-08, SCR-09 complete (Recharts sparkline), SCR-18 Explorer, SCR-02 CTI + tiles, SCR-16 admin users | T-M6-06…08 | docs/09 specs | TEST-E2E-002…005, 020…023 | PARTIAL (SCR-06 Export PNG BLOCKED on ADR-002) |
 | T-M6-11 | F-M6-10 | Responsive (1280×720, 1024, 768) and chain-offline E2E; certify DEMO-7 Part B; `certify_demo --all`; gate | all | docs/13 M6 exit | TEST-E2E-030, 031, TEST-DEMO-007 (Part B) | TODO |
 
 **M6 implementation notes (2026-09-25):**

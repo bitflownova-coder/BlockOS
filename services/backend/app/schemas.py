@@ -308,6 +308,8 @@ class AuditIntegrityOut(Out):
     tampered_batches: int
     pending_anchor: int
     last_run_at: str | None
+    last_run_id: str | None = None  # M6 (additive): SCR-02 links to the last run
+    failed_anchor_batches: int = 0
 
 
 class SummaryChainOut(Out):

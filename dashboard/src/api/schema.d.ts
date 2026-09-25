@@ -1461,8 +1461,15 @@ export interface components {
         };
         /** AuditIntegrityOut */
         AuditIntegrityOut: {
+            /**
+             * Failedanchorbatches
+             * @default 0
+             */
+            failedAnchorBatches: number;
             /** Lastrunat */
             lastRunAt: string | null;
+            /** Lastrunid */
+            lastRunId?: string | null;
             /** Pendinganchor */
             pendingAnchor: number;
             /** Status */

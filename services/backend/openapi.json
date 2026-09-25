@@ -671,6 +671,11 @@
       "AuditIntegrityOut": {
         "additionalProperties": false,
         "properties": {
+          "failedAnchorBatches": {
+            "default": 0,
+            "title": "Failedanchorbatches",
+            "type": "integer"
+          },
           "lastRunAt": {
             "anyOf": [
               {
@@ -681,6 +686,17 @@
               }
             ],
             "title": "Lastrunat"
+          },
+          "lastRunId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastrunid"
           },
           "pendingAnchor": {
             "title": "Pendinganchor",

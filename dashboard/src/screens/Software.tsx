@@ -40,7 +40,11 @@ function Releases({ id }: { id: string }) {
             {releases.data.items.map((r) => (
               <tr key={r.releaseKey} className="border-t">
                 <td className="p-1">#{r.releaseSequence}</td>
-                <td>{r.version}</td>
+                <td>
+                  <Link className="text-blue-700 underline" to={`/releases/${r.releaseKey}`}>
+                    {r.version}
+                  </Link>
+                </td>
                 <td>
                   <StatusBadge value={r.status} />
                 </td>

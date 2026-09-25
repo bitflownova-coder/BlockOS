@@ -164,7 +164,8 @@ def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
                  " AND NOT s.is_baseline AND s.removed_at IS NULL")] if alert_view else []  # fmt: skip
         batches = {r["state"]: int(r["n"]) for r in rows(conn, "SELECT state, count(*) AS n FROM audit_batches"
                    " WHERE sealed_at >= now() - interval '7 days' GROUP BY state")} if alert_view else {}  # fmt: skip
-        last_run = one(conn, "SELECT max(completed_at) AS t FROM forensic_runs") if alert_view else None
+        last_run = (one(conn, "SELECT id, completed_at AS t FROM forensic_runs WHERE completed_at IS NOT NULL"
+                            " ORDER BY completed_at DESC LIMIT 1") if alert_view else None)  # fmt: skip
         events = (
             rows(conn, "SELECT * FROM audit_events ORDER BY received_at DESC, seq DESC LIMIT 10")
             if alert_view
@@ -193,7 +194,8 @@ def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
                    "revokedReleases": counts["revoked"]},
         "auditIntegrity": {"status": integrity if alert_view else None, "verifiedBatches": verified,
                            "tamperedBatches": tampered, "pendingAnchor": pending,
-                           "lastRunAt": ts(last_run["t"]) if last_run else None},
+                           "lastRunAt": ts(last_run["t"]) if last_run else None,
+                           "lastRunId": str(last_run["id"]) if last_run else None, "failedAnchorBatches": failed},
         "chain": {"status": chain["status"], "latestBlock": chain["latestBlock"], "indexedBlock": chain["indexedBlock"],
                   "lagBlocks": (chain["latestBlock"] - chain["indexedBlock"])
                   if chain["latestBlock"] is not None and chain["indexedBlock"] is not None else None},

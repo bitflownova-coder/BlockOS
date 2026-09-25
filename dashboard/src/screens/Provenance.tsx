@@ -1,9 +1,10 @@
-// SCR-07 Release Provenance Timeline — skeleton (docs/09 SCR-07; completed in M6, F-M6-06).
+// SCR-07 Release Provenance Timeline (docs/09 SCR-07). Events open the Explorer tx; releases open SCR-08.
 // A horizontal lane of release nodes linked by previousReleaseKey, with each release's chain events beneath it.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api, type Schemas } from "../api/client";
+import { useChainOffline } from "../components/Layout";
 import { Empty, ErrorCard, HashText, Skeleton, StatusBadge } from "../components/ui";
 import { localTime } from "../domain/format";
 
@@ -18,6 +19,7 @@ const ICONS: Record<string, string> = {
 export function Provenance() {
   const { id = "" } = useParams();
   const [showKeyEvents, setShowKeyEvents] = useState(true);
+  const offline = useChainOffline();
   const data = useQuery({
     queryKey: ["provenance", id],
     queryFn: () => api<Schemas["ProvenanceOut"]>(`/software/${encodeURIComponent(id)}/provenance`),
@@ -42,7 +44,15 @@ export function Provenance() {
       {nodes.length === 0 ? (
         <Empty>No releases yet.</Empty>
       ) : (
-        <div className="flex gap-3 overflow-x-auto pb-2" data-testid="provenance-lane">
+        <div className="relative flex gap-3 overflow-x-auto pb-2" data-testid="provenance-lane">
+          {offline && (
+            <span
+              className="pointer-events-none absolute right-2 top-0 text-xs font-semibold text-amber-700"
+              data-testid="stale"
+            >
+              ⚠ stale
+            </span>
+          )}
           {nodes.map((n, i) => (
             <div
               key={n.releaseKey}
@@ -50,9 +60,9 @@ export function Provenance() {
               data-testid={`prov-${n.releaseSequence}`}
             >
               <div className="mb-1 flex items-center justify-between">
-                <span className="font-semibold">
+                <Link className="font-semibold text-blue-700 underline" to={`/releases/${n.releaseKey}`}>
                   #{n.releaseSequence} {n.version}
-                </span>
+                </Link>
                 {i < nodes.length - 1 && <span className="text-slate-400">──▶</span>}
               </div>
               <StatusBadge value={n.status} />
@@ -66,7 +76,10 @@ export function Provenance() {
                     <li key={`${e.txHash}-${e.type}`} data-event={e.type}>
                       <span aria-hidden>{ICONS[e.type]}</span> {e.type.toLowerCase().replaceAll("_", " ")}{" "}
                       {e.detail && <span className="text-slate-500">({e.detail})</span>} · {localTime(e.at)} ·
-                      block {e.block} · tx <HashText value={e.txHash} />
+                      block {e.block} ·{" "}
+                      <Link className="text-blue-700 underline" to={`/explorer/tx/${e.txHash}`}>
+                        tx <HashText value={e.txHash} />
+                      </Link>
                     </li>
                   ))}
               </ul>
