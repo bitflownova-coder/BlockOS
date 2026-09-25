@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Any
 
+from blockos_core import cti
 from blockos_core.errors import BlockOSError
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
@@ -24,6 +25,7 @@ from ..schemas import (
     SummaryOut,
     TrustGraphOut,
 )
+from .audit import event_json
 
 router = APIRouter(prefix="/api/v1")
 Admins = Annotated[User, Depends(require_roles("SECURITY_ADMINISTRATOR", "SYSTEM_ADMINISTRATOR"))]
@@ -156,21 +158,47 @@ def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
         health = {r["health_status"].lower(): int(r["n"]) for r in rows(conn, "SELECT health_status, count(*) AS n"
                   " FROM devices WHERE lifecycle_status = 'ACTIVE' AND NOT is_virtual GROUP BY health_status")} if alert_view else {}  # fmt: skip
         recent = rows(conn, "SELECT * FROM alerts ORDER BY last_seen_at DESC LIMIT 10") if alert_view else []
+        items = [r["trust_category"] for r in rows(conn, "SELECT s.trust_category FROM device_software s JOIN devices d"
+                 " ON d.device_id = s.device_id WHERE d.lifecycle_status = 'ACTIVE' AND NOT d.is_virtual"
+                 " AND NOT s.is_baseline AND s.removed_at IS NULL")] if alert_view else []  # fmt: skip
+        batches = {r["state"]: int(r["n"]) for r in rows(conn, "SELECT state, count(*) AS n FROM audit_batches"
+                   " WHERE sealed_at >= now() - interval '7 days' GROUP BY state")} if alert_view else {}  # fmt: skip
+        last_run = one(conn, "SELECT max(completed_at) AS t FROM forensic_runs") if alert_view else None
+        events = (
+            rows(conn, "SELECT * FROM audit_events ORDER BY received_at DESC, seq DESC LIMIT 10")
+            if alert_view
+            else []
+        )
+    verified, tampered = batches.get("VERIFIED", 0), batches.get("TAMPERED", 0)
+    failed, pending = (
+        batches.get("FAILED_ANCHOR", 0),
+        batches.get("SEALED", 0) + batches.get("PENDING_ANCHOR", 0),
+    )
+    cti_json: dict[str, Any] = {"value": None, "band": None, "components": None}
+    if alert_view:  # docs/09 section 4: blockos_core.cti is the single implementation
+        result = cti.compute(items, verified, tampered, failed, by_severity.get("CRITICAL", 0))
+        cti_json = {"value": result.value, "band": result.band,
+                    "components": {k: float(v) for k, v in result.components.items()}}  # fmt: skip
+    integrity = (
+        "TAMPERED" if tampered else "FAILED_ANCHOR" if failed else "VERIFIED" if verified else "NOT_VERIFIED"
+    )
     return {
-        "cti": {"value": None, "band": None, "components": None},
-        "counts": {"verifiedSoftware": 0, "unknownSoftware": 0, "revokedSoftware": 0, "heldInstallers": held,
+        "cti": cti_json,
+        "counts": {"verifiedSoftware": items.count("TRUSTED"), "unknownSoftware": items.count("UNKNOWN"),
+                   "revokedSoftware": items.count("REVOKED"), "heldInstallers": held,
                    "openCriticalAlerts": by_severity.get("CRITICAL", 0), "openAlertsBySeverity": by_severity,
                    "publishers": counts["publishers"],
                    "pendingReleases": counts["pending"], "approvedReleases": counts["approved"],
                    "revokedReleases": counts["revoked"]},
-        "auditIntegrity": {"status": None, "verifiedBatches": 0, "tamperedBatches": 0, "pendingAnchor": 0,
-                           "lastRunAt": None},
+        "auditIntegrity": {"status": integrity if alert_view else None, "verifiedBatches": verified,
+                           "tamperedBatches": tampered, "pendingAnchor": pending,
+                           "lastRunAt": ts(last_run["t"]) if last_run else None},
         "chain": {"status": chain["status"], "latestBlock": chain["latestBlock"], "indexedBlock": chain["indexedBlock"],
                   "lagBlocks": (chain["latestBlock"] - chain["indexedBlock"])
                   if chain["latestBlock"] is not None and chain["indexedBlock"] is not None else None},
         "devices": {k: health.get(k, 0) for k in ("online", "warning", "offline", "unknown")},
         "recentAlerts": [alert_json(a) for a in recent],
-        "recentEvents": [],
+        "recentEvents": [event_json(e) for e in events],
     }  # fmt: skip
 
 

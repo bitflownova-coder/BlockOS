@@ -227,6 +227,24 @@ flowchart LR
 - **T-M5-09, BLOCKED:** DEMO-7 Part A certifies 80/82: the batch-root and Merkle-proof rows fail because docs/07 §6.2 step 4 (stored `event_hash` leaves) contradicts docs/11 DEMO-7 for the documented `--mode modify` tamper: see ADR-001 (PROPOSED). The admin tier of TEST-FAIL-014 (and the live tiers of TEST-AGENT-021/024) needs an elevated session.
 - **ADR-001 ACCEPTED (2026-09-25, Option 1):** forensic step 4 and API-AUDIT-05 recompute the Merkle leaves as `SHA-256(canonical_json)` of the stored rows. TEST-CORE-040's canonical-only edit now expects the batch TAMPERED, and TEST-API-080 tampers with the evidence bytes (a hash-only edit no longer affects the proof; step 2c still flags it). DEMO-7 Part A certifies 82/82.
 
+## 5d. M6 — Task breakdown (refined at M6 start, 2026-09-25)
+
+M5 is PASS (elevated gate). The gap analysis at M6 start found 16 docs/08 operations not yet delivered (API-AGENT-04, API-EXP-01…04, API-FOR-01…05/07…09, API-RPT-01…03), no CUSTODY-LOG, no CTI (`/dashboard/summary` returns `cti: null`), tables `findings` and `reports` missing, and screens SCR-08, 12–16, 18 and 19 missing.
+
+| Task | Feature | Description | Depends | Acceptance criteria | Tests | Status |
+|---|---|---|---|---|---|---|
+| T-M6-01 | F-M6-02 | Migration 0006 (`findings`, `reports` DDL from docs/04); custody key `keys\backend\custody.json` created by `bootstrap_dev`/`reset_dev` and enrolled on chain as the virtual device `CUSTODY-LOG` through the relayer (`is_virtual = true`); `/chain/status.custodyDeviceStatus` | M5 | `getDevice(CUSTODY-LOG)` ACTIVE with the custody address; the custody key is not the relayer key | TEST-API-083 (setup part) | TODO |
+| T-M6-02 | F-M6-02 | CUSTODY-LOG writer: CUSTODY_ACTION events chained with the `blockos_core` hash chain into `audit_events`; sealer (100 / 5 min / explicit) and anchorer signed with the custody key; custody actions wired across the API (investigations, alerts incl. auto-resolve as `system`, chain actions requested/confirmed/failed, enrolment, users, login) | T-M6-01 | Each action type produces one chained event; batches anchor on chain; the forensic engine verifies device CUSTODY-LOG | TEST-API-083 | TODO |
+| T-M6-03 | F-M6-01 | Investigations API: API-FOR-01…05, 07, 08 with the docs/07 §8 state rules (scope editable only in DRAFT; first run → IN_PROGRESS; findings immutable; CONCLUDED read-only except export); `includeSpool` enabled | T-M6-02 | State machine enforced with BLK codes; each step writes its custody action | TEST-API-081, 082 | TODO |
+| T-M6-04 | F-M6-03 | Evidence reports: API-FOR-09 export (seals and anchors the custody batch holding REPORT_EXPORTED), Jinja2 HTML (self-contained) + JSON bundle, API-RPT-01…03 with download hash verification, `reports.version` | T-M6-03 | Hashes stored and re-verified on download; JSON bundle re-verifies with `verify_window` | TEST-API-120 | TODO |
+| T-M6-05 | F-M6-04 | Spool export: API-AGENT-04 (device-signed) + `blockos-agent status --export-spool --from-seq --to-seq`; forensic runs with `includeSpool` use the latest covering export; custody action | T-M6-03 | A consistent rewrite is localised to the exact seq with the spool copy | TEST-TAMPER-006 | TODO |
+| T-M6-06 | F-M6-09 | `blockos_core.cti.compute()` (Decimal, half-up), API-DASH-01 CTI components and band | M5 | The five docs/09 §4.2 worked examples reproduce exactly | TEST-CORE-050, TEST-API-121 | DONE |
+| T-M6-07 | F-M6-08 | Explorer API-EXP-01…04: blocks, tx decoded against the frozen ABIs (functions, events, custom errors), events | M5 | A reverted tx shows its decoded custom error and BLK code | TEST-API-110 | TODO |
+| T-M6-08 | F-M6-05/06 | Trust-graph and provenance API assertions for the demo dataset | M4 | Nodes/edges match chain state | TEST-API-100, 101 | TODO |
+| T-M6-09 | F-M6-07 | Forensic screens SCR-12 (list), SCR-13 (workspace, stepper, findings, custody trail), SCR-14 (integrity view, proof dialog), SCR-15 (timeline incl. unmonitored intervals), SCR-19 (reports) | T-M6-03…05 | docs/09 screen specs incl. loading/empty/error/offline | TEST-E2E-010 | TODO |
+| T-M6-10 | F-M6-05/06/08/09 | SCR-06 complete, SCR-07 complete + SCR-08, SCR-09 complete (Recharts sparkline), SCR-18 Explorer, SCR-02 CTI + tiles, SCR-16 admin users | T-M6-06…08 | docs/09 specs | TEST-E2E-002…005, 020…023 | TODO |
+| T-M6-11 | F-M6-10 | Responsive (1280×720, 1024, 768) and chain-offline E2E; certify DEMO-7 Part B; `certify_demo --all`; gate | all | docs/13 M6 exit | TEST-E2E-030, 031, TEST-DEMO-007 (Part B) | TODO |
+
 ## 6. M3–M8 — Features (refined at each milestone start)
 
 | Feature | Milestone | Description | Tests | Status |
