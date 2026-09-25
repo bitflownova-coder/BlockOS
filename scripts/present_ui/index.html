@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlockOS Live Demo</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script>window.PRESENTER_TOKEN = "__TOKEN__";</script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">▣</span> BlockOS <span class="muted">· live demonstration</span></div>
+    <nav class="nav" aria-label="Pages">
+      <button type="button" class="navbtn active" data-page="demo">Demo</button>
+      <button type="button" class="navbtn" data-page="chain">Blockchain</button>
+      <button type="button" class="navbtn" data-page="checks">Checks</button>
+      <button type="button" class="navbtn" data-page="about">About</button>
+    </nav>
+    <div class="chips" id="chips" aria-label="Environment status"></div>
+    <button class="ghost icon" id="themeBtn" type="button" title="Light / dark">◐</button>
+  </header>
+
+  <!-- ============================================================== DEMO -->
+  <div class="page" data-page="demo">
+    <div class="layout">
+      <aside class="side">
+        <section class="card">
+          <h2>Controls</h2>
+          <label class="field">Start at
+            <select id="fromSel"></select>
+          </label>
+          <fieldset class="field">
+            <legend>Mode</legend>
+            <label class="radio"><input type="radio" name="mode" value="guided" checked> Guided: I press <b>Run scene</b> for each scene</label>
+            <label class="radio"><input type="radio" name="mode" value="auto"> Automatic: runs by itself, pausing
+              <input id="delay" type="number" min="2" max="120" value="10" class="num"> s between scenes</label>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="reset" checked> Reset to the demo dataset first (fresh chain, ~1 min)</label>
+          <div class="buttons">
+            <button class="primary" id="startBtn" type="button">▶ Start presentation</button>
+            <button class="go" id="goBtn" type="button" disabled>▶ Run scene <kbd>Space</kbd></button>
+            <button class="danger" id="stopBtn" type="button" disabled>■ Stop <kbd>Esc</kbd></button>
+          </div>
+          <p class="state" id="stateLine"><span class="dot"></span><span id="stateText">Ready. Nothing is running.</span></p>
+        </section>
+        <section class="card">
+          <h2>Story <span class="muted small" id="progressText"></span></h2>
+          <div class="bar"><div id="barFill"></div></div>
+          <ol class="scenes" id="sceneList"></ol>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="card hero" id="welcome">
+          <p class="kicker">Final-year project</p>
+          <h1>A blockchain-backed chain of trust</h1>
+          <p class="lead" id="thesis"></p>
+          <div class="steps3">
+            <div><b>1. Explain</b><span>Each scene says what is about to happen and why it matters.</span></div>
+            <div><b>2. Run</b><span>Press Run scene: the real steps run (real signatures, transactions, agent verdicts).</span></div>
+            <div><b>3. Show</b><span>Every check appears with its evidence; open the dashboard screen or the Blockchain page.</span></div>
+          </div>
+          <p class="muted">Before starting: sign the dashboard in as <code>secadmin</code> (the DEMO-7 scenes use <code>investigator</code>).
+            Demo passwords are in <code>demo/dataset.yaml</code>. Pick a scene on the left to read it before running.</p>
+        </section>
+
+        <section class="card scene hidden" id="sceneCard">
+          <div class="scene-head">
+            <p class="kicker" id="sceneKicker"></p>
+            <span class="badge" id="sceneBadge"></span>
+          </div>
+          <h1 id="sceneTitle"></h1>
+          <div class="two">
+            <div class="box what"><h3>What happens</h3><p id="sceneSay"></p></div>
+            <div class="box why"><h3>Why it matters</h3><p id="sceneWhy"></p></div>
+          </div>
+          <div class="results" id="results">
+            <h3>Result <span class="muted small" id="resultMeta"></span></h3>
+            <div id="resultBody" class="placeholder">Not run yet.</div>
+          </div>
+          <div class="look">
+            <div><h3>Look at</h3><p id="sceneWatch"></p></div>
+            <div class="look-actions">
+              <a class="button" id="openScreen" target="_blank" rel="noopener">Open in dashboard ↗</a>
+              <button type="button" class="ghost" id="openChain">See it on the Blockchain page</button>
+              <span class="muted small" id="loginAs"></span>
+            </div>
+          </div>
+          <details><summary>Under the hood</summary><ul id="sceneHood"></ul></details>
+          <details><summary>Talking points</summary><ul id="scenePoints"></ul></details>
+        </section>
+
+        <section class="card logcard">
+          <div class="log-head">
+            <h2>Live activity</h2>
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-src="all" type="button">All</button>
+              <button class="tab" data-src="demo" type="button">Demo steps</button>
+              <button class="tab" data-src="agent" type="button">Agent (LAB-PC-01)</button>
+            </div>
+          </div>
+          <pre class="log" id="log" aria-live="polite"></pre>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================================================== BLOCKCHAIN -->
+  <div class="page hidden" data-page="chain">
+    <div class="wrap">
+      <section class="card banner">
+        <div>
+          <h1>The blockchain, live</h1>
+          <p class="muted">Everything on this page is read directly from the blockchain node (127.0.0.1:8545) and decoded with the
+            contracts' ABIs. Nothing here comes from the PostgreSQL database: this is the source BlockOS trusts.</p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="primary" id="chainRefresh">↻ Refresh</button>
+          <label class="check"><input type="checkbox" id="chainAuto" checked> auto-refresh every 5 s</label>
+          <span class="muted small" id="chainUpdated"></span>
+        </div>
+      </section>
+      <div class="error hidden" id="chainError"></div>
+      <div class="stats" id="chainStats"></div>
+
+      <section class="card">
+        <h2>How BlockOS uses the chain</h2>
+        <ol class="flow" id="chainFlow"></ol>
+        <p class="muted small">Verdict check order (the first failing check decides the verdict): <span id="verdictOrder"></span></p>
+      </section>
+
+      <section class="card">
+        <h2>Smart contracts <span class="muted small">Solidity 0.8.28 · OpenZeppelin AccessControl · not upgradeable</span></h2>
+        <div class="contracts" id="chainContracts"></div>
+      </section>
+
+      <section class="card">
+        <h2>Roles on the chain</h2>
+        <table class="tbl" id="chainRoles"></table>
+      </section>
+
+      <section class="card">
+        <div class="log-head">
+          <h2>What the chain records right now</h2>
+          <div class="tabs" id="regTabs">
+            <button class="tab active" data-reg="publishers" type="button">Publishers &amp; keys</button>
+            <button class="tab" data-reg="software" type="button">Software &amp; releases</button>
+            <button class="tab" data-reg="devices" type="button">Devices &amp; audit anchors</button>
+            <button class="tab" data-reg="installations" type="button">Installations</button>
+          </div>
+        </div>
+        <div id="chainRegistry" class="regbody"></div>
+      </section>
+
+      <section class="card">
+        <h2>Latest blocks and transactions <span class="muted small">click a transaction for its arguments and events</span></h2>
+        <div id="chainBlocks"></div>
+      </section>
+
+      <section class="card">
+        <h2>Cryptography used</h2>
+        <table class="tbl" id="chainCrypto"></table>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============================================================== CHECKS -->
+  <div class="page hidden" data-page="checks">
+    <div class="wrap">
+      <section class="card banner">
+        <div>
+          <h1>Check everything</h1>
+          <p class="muted">Each button runs the project's real verification tool and shows its output live. Only one runs at a time,
+            and never during a presentation (they share the same chain and database). Checks marked
+            <span class="pill warn">resets demo</span> start from a fresh demo dataset.</p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="primary" id="quickChecks">▶ Run the quick checks</button>
+          <button type="button" class="danger" id="checkStop" disabled>■ Stop</button>
+        </div>
+      </section>
+      <div class="checkgrid" id="checkGrid"></div>
+      <section class="card logcard">
+        <div class="log-head"><h2>Output <span class="muted small" id="checkOutTitle"></span></h2></div>
+        <pre class="log tall" id="checkLog"></pre>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============================================================== ABOUT -->
+  <div class="page hidden" data-page="about">
+    <div class="wrap narrow">
+      <section class="card">
+        <p class="kicker">About the project</p>
+        <h1>BlockOS</h1>
+        <p class="lead" id="aThesis"></p>
+        <p id="aIdea"></p>
+        <h2>Components</h2><dl id="aComponents"></dl>
+        <h2>The three trust dimensions</h2><dl id="aDimensions"></dl>
+        <h2>Glossary</h2><dl id="aGlossary"></dl>
+        <h2>Honest limits</h2><p id="aLimits"></p>
+        <h2>Using this app</h2>
+        <dl>
+          <dt>Demo</dt><dd>The live story, scene by scene: explanation first, then the real steps, then every check with its evidence.</dd>
+          <dt>Blockchain</dt><dd>Contracts, roles, what is recorded, the latest transactions decoded, and the cryptography, read live from the node.</dd>
+          <dt>Checks</dt><dd>Run the project's verification tools (environment, interfaces, secrets, contracts, demos, evaluation, full gate).</dd>
+          <dt>Keys</dt><dd><kbd>Space</kbd> run the next scene · <kbd>Esc</kbd> stop · the top-right chips show which services are running.</dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

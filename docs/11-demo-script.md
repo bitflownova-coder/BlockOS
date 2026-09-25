@@ -25,6 +25,7 @@ Related: [05 §8](05-verification-flows.md) (worked verdicts) · [19 §3.12](19-
 | Chain | Hardhat node, chain ID 31337, freshly deployed by `reset_demo` |
 | Reset | `scripts/reset_demo` (NFR TARGET < 2 min) followed by `scripts/certify_demo --dry` to preview |
 | Rehearsal | `scripts/seed_demo --stage N` jumps to the state immediately before DEMO-N |
+| Presenting (aid, added M7) | Double-click `present.bat` (project root or `scripts/`): a local web app (127.0.0.1) with four pages. **Demo**: Start / Run scene / Stop, a plain-language *what happens* and *why it matters* per scene, every check with its evidence as it runs, the agent's live log and the dashboard screen to open. **Blockchain**: contracts, functions and who may call them, roles, everything the chain records (publishers, keys, releases, devices, audit anchors, installations), the latest transactions decoded with their events and errors, and the cryptography, all read live from the node. **Checks**: runs the project's verification tools (environment, interfaces, secrets, contract tests, demo certification, evaluation smoke, full gate) with live output. **About**: components, trust dimensions, glossary, limits. `present.bat --terminal` is the console version. It runs the same certified steps and tools; it adds narration, control and read-only views only |
 | Fallback | A VM snapshot "demo-ready", plus a pre-recorded screen capture of each demo |
 
 ## 2. Demo Master Dataset
