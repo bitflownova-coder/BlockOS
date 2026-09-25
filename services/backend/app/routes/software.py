@@ -41,6 +41,7 @@ from ..schemas import (
     VerificationOut,
     VerificationRecordOut,
 )
+from ..schemas_m4 import ProvenanceOut
 from .devices import installation_json
 
 router = APIRouter(prefix="/api/v1")
@@ -399,3 +400,61 @@ def get_verification(result_id: uuid.UUID, _: Viewers, request: Request) -> dict
     if r is None:
         raise BlockOSError("BLK-DB-004", "verification result not found")
     return verification_json(r)
+
+
+# ---------------------------------------------------------------- M4: provenance (API-SW-04, SCR-07)
+RELEASE_EVENT_TYPES = {"ReleaseRegistered": "REGISTERED", "ReleaseApproved": "APPROVED",
+                       "ReleaseRevoked": "REVOKED", "ReleaseReSigned": "RESIGNED"}  # fmt: skip
+
+
+@router.get(
+    "/software/{software_id}/provenance",
+    operation_id="apiSw04Provenance",
+    response_model=ProvenanceOut,
+    responses=ERROR_RESPONSES,
+    tags=["software"],
+)
+def provenance(software_id: str, user: CurrentUser, request: Request) -> dict[str, Any]:
+    """Release history through previousReleaseKey plus its chain events (docs/09 SCR-07). Read models only."""
+    with request.app.state.db.engine.connect() as conn:
+        sw = one(conn, "SELECT * FROM software WHERE software_id = :s", s=software_id)
+        if sw is None:
+            raise BlockOSError("BLK-DB-004", "software not found")
+        scope_publisher(user, sw["publisher_id"])
+        rels = rows(
+            conn, "SELECT * FROM releases WHERE software_id = :s ORDER BY release_sequence", s=software_id
+        )
+        keys = [r["release_key"] for r in rels] or [""]
+        events = rows(conn, "SELECT * FROM chain_events WHERE release_key = ANY(:k) AND event_name = ANY(:e)"
+                            " ORDER BY block_number, log_index", k=keys, e=list(RELEASE_EVENT_TYPES))  # fmt: skip
+        signers = rows(
+            conn, "SELECT release_key, signer FROM release_signers WHERE release_key = ANY(:k)", k=keys
+        )
+        signer_keys = sorted({s["signer"] for s in signers}) or [""]
+        key_events = rows(conn, "SELECT * FROM chain_events WHERE event_name = 'KeyRevoked'"
+                                " AND args->>'key' = ANY(:a) ORDER BY block_number, log_index", a=signer_keys)  # fmt: skip
+    out: list[dict[str, Any]] = []
+    for e in events:
+        args = e["args"]
+        detail = args.get("reason") if e["event_name"] == "ReleaseRevoked" else args.get("newSigner")
+        out.append({"releaseKey": e["release_key"], "type": RELEASE_EVENT_TYPES[e["event_name"]], "txHash": e["tx_hash"],
+                    "block": e["block_number"], "at": ts(e["block_timestamp"]), "actor": e["actor"],
+                    "detail": detail})  # fmt: skip
+    for k in key_events:
+        for s in signers:
+            if s["signer"] == k["args"]["key"]:
+                replacement = k["args"].get("replacement")
+                out.append({"releaseKey": s["release_key"], "type": "SIGNER_KEY_REVOKED", "txHash": k["tx_hash"],
+                            "block": k["block_number"], "at": ts(k["block_timestamp"]), "actor": k["actor"],
+                            "detail": f"{k['args']['key']} {k['args'].get('reason')}"
+                                      + (f" replaced by {replacement}" if replacement and int(replacement, 16) else "")})  # fmt: skip
+    out.sort(key=lambda ev: (ev["block"], ev["type"] != "SIGNER_KEY_REVOKED"))
+    return {
+        "nodes": [release_json(r) for r in rels],
+        "edges": [
+            {"from": r["previous_release_key"], "to": r["release_key"]}
+            for r in rels
+            if r["previous_release_key"]
+        ],
+        "events": out,
+    }

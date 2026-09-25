@@ -224,7 +224,9 @@ def check_api_freeze(rep: Report) -> None:
                 problems.append(f"{snapshot.stem}: component {name}")
     status = "FAIL" if problems else ("PASS" if FROZEN_API else "SKIPPED")
     rep.add(
-        "frozen API contract (additive only)", status, "; ".join(problems)[:300] or f"{len(FROZEN_API)} snapshot(s)"
+        "frozen API contract (additive only)",
+        status,
+        "; ".join(problems)[:300] or f"{len(FROZEN_API)} snapshot(s)",
     )
 
 

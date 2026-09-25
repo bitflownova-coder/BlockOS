@@ -163,6 +163,18 @@ flowchart LR
 - **T-M3-10:** `reset_demo` wipes agent spools (new trust root) and uninstalls the harmless NovaEditor demo app (docs/11 stage 0).
 - **T-M3-10:** baseline inventory at stage 0 is reported SKIPPED until the registry collector (F-M5-04).
 
+## 5b. M4 — Task breakdown (refined at M4 start, 2026-09-25)
+
+| Task | Feature | Description | Depends | Acceptance criteria | Tests | Status |
+|---|---|---|---|---|---|---|
+| T-M4-01 | F-M4-01, 02 | Relayer actions `addKey`, `revokeKey`, `suspendPublisher`, `reinstatePublisher` and `revokePublisher` (4-part rule, each with a getter check), plus API-PUB-04/05/06, API-KEY-01/02 and API-KEY-03 | M3 | Each action is CONFIRMED only when the receipt, event, getter and indexer all agree; `confirmPublisherId` is enforced | TEST-API-012, 014, 020, 021 | TODO |
+| T-M4-02 | F-M4-03, 06 | `blockos-publish resign` and the FAIL-11/13 CLI explanations (already registered by …; next sequence and `previousReleaseKey`) | M3 | Re-sign appends to the signer history and sets the status back to PENDING; exit code 3 with decoded messages | TEST-CLI-004, TEST-FAIL-011, 013 | TODO |
+| T-M4-03 | F-M4-04 | `blockos_core.verification.evaluate_trust_only`; migration 0004 (`device_software`, docs/04 §3.4); a managed row projected from TRUSTED `InstallationRecorded`; the re-evaluation job (indexer-event and 60 s triggers); REEVALUATION results written on change; ALR-10 with auto-resolve | T-M4-01 | docs/05 §6 exactly | TEST-INT-020 | TODO |
+| T-M4-04 | F-M4-05 | API-SW-04 provenance (REGISTERED, APPROVED, REVOKED, RESIGNED and SIGNER_KEY_REVOKED events) + SCR-07 skeleton | T-M4-01 | The provenance timeline renders from chain-event read models | (E2E in M6) | TODO |
+| T-M4-05 | F-M4-01, 02 | SCR-03 lifecycle actions: suspend, reinstate, revoke (type-to-confirm), add key, revoke key (reason + replacement, COMPROMISED guidance listing signed releases) | T-M4-01 | Per docs/09 SCR-03 | E2E smoke | TODO |
+| T-M4-06 | F-M4-06 | FAIL-09 (lost key) and FAIL-10 (compromised key, rogue release) flows | T-M4-01…03 | The verdict sequences in docs/17 | TEST-FAIL-009, 010 | TODO |
+| T-M4-07 | F-M4-06 | `seed_demo` stages 6–7; `demo_drop genuine-1.2.0`; certify DEMO-6 | T-M4-01…06 | `certify_demo --demos 1-6` PASS | TEST-DEMO-006 | TODO |
+
 ## 6. M3–M8 — Features (refined at each milestone start)
 
 | Feature | Milestone | Description | Tests | Status |

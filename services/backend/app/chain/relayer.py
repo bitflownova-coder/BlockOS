@@ -69,7 +69,28 @@ def _device_enrolled(svc: ChainService, p: dict[str, Any], block: int) -> bool:
     return bool(dev[0]) and str(dev[2]).lower() == p["agent"].lower() and int(dev[3]) == 0  # ACTIVE
 
 
+def _publisher_status(expected: int) -> Callable[[ChainService, dict[str, Any], int], bool]:
+    def check(svc: ChainService, p: dict[str, Any], block: int) -> bool:
+        pub = svc.reader().call(
+            "PublisherRegistry", "getPublisher", ids.to_bytes32(p["publisherId"]), block=block
+        )
+        return bool(pub[0]) and int(pub[4]) == expected  # Publisher(exists, id, name, fp, status, ...)
+
+    return check
+
+
+def _key_status(expected: int) -> Callable[[ChainService, dict[str, Any], int], bool]:
+    def check(svc: ChainService, p: dict[str, Any], block: int) -> bool:
+        key = svc.reader().call(
+            "PublisherRegistry", "getKey", Web3.to_checksum_address(p["key"]), block=block
+        )
+        return bool(key[0]) and int(key[3]) == expected  # SigningKey(exists, key, publisherId, status, ...)
+
+    return check
+
+
 REASONS = {"COMPROMISED": 1, "LOST": 2, "ROTATED": 3, "VULNERABLE": 5, "OTHER": 6}
+ZERO_ADDRESS = "0x" + "00" * 20
 DEV_CHAIN_ID = 31337
 FAUCET_WEI = 10**18  # 1 ETH (docs/08 section 5, dev faucet)
 
@@ -86,6 +107,27 @@ ACTIONS: dict[str, ActionSpec] = {
     "revokeRelease": ActionSpec(
         "SoftwareRegistry", "revokeRelease", "ReleaseRevoked",
         lambda p: [_b32(p["releaseKey"]), REASONS[p["reason"]]], _release_status(2),
+    ),
+    "suspendPublisher": ActionSpec(
+        "PublisherRegistry", "suspendPublisher", "PublisherSuspended",
+        lambda p: [ids.to_bytes32(p["publisherId"])], _publisher_status(1),
+    ),
+    "reinstatePublisher": ActionSpec(
+        "PublisherRegistry", "reinstatePublisher", "PublisherReinstated",
+        lambda p: [ids.to_bytes32(p["publisherId"])], _publisher_status(0),
+    ),
+    "revokePublisher": ActionSpec(
+        "PublisherRegistry", "revokePublisher", "PublisherRevoked",
+        lambda p: [ids.to_bytes32(p["publisherId"])], _publisher_status(2),
+    ),
+    "addKey": ActionSpec(
+        "PublisherRegistry", "addKey", "KeyAdded",
+        lambda p: [ids.to_bytes32(p["publisherId"]), Web3.to_checksum_address(p["key"])], _key_status(0),
+    ),
+    "revokeKey": ActionSpec(
+        "PublisherRegistry", "revokeKey", "KeyRevoked",
+        lambda p: [Web3.to_checksum_address(p["key"]), REASONS[p["reason"]],
+                   Web3.to_checksum_address(p.get("replacement") or ZERO_ADDRESS)], _key_status(1),
     ),
     "enrollDevice": ActionSpec(
         "AuditAnchor", "enrollDevice", "DeviceEnrolled",
