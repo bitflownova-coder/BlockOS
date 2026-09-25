@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.AUDIT_POLICY_CHANGED.v1",
+  "title": "AUDIT_POLICY_CHANGED payload (docs/16 section 3)",
+  "x-blockos-source": "security_log",
+  "type": "object",
+  "properties": {
+    "windowsEventId": {
+      "const": 4719
+    },
+    "recordId": {
+      "type": "integer"
+    },
+    "subjectUser": {
+      "type": "string"
+    },
+    "categoryId": {
+      "type": "string"
+    },
+    "subcategoryGuid": {
+      "type": "string"
+    },
+    "auditPolicyChanges": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "auditPolicyChanges",
+    "categoryId",
+    "recordId",
+    "subcategoryGuid",
+    "subjectUser",
+    "windowsEventId"
+  ],
+  "additionalProperties": false
+}

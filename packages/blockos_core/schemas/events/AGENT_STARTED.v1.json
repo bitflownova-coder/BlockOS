@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.AGENT_STARTED.v1",
+  "title": "AGENT_STARTED payload (docs/16 section 3)",
+  "x-blockos-source": "agent",
+  "type": "object",
+  "properties": {
+    "agentVersion": {
+      "type": "string"
+    },
+    "collectors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "pid": {
+      "type": "integer"
+    },
+    "elevated": {
+      "type": "boolean"
+    },
+    "previousShutdownClean": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "agentVersion",
+    "collectors",
+    "elevated",
+    "pid",
+    "previousShutdownClean"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.SEQUENCE_RESET.v1",
+  "title": "SEQUENCE_RESET payload (docs/16 section 3)",
+  "x-blockos-source": "agent",
+  "type": "object",
+  "properties": {
+    "previousEpoch": {
+      "type": "integer"
+    },
+    "newEpoch": {
+      "type": "integer"
+    },
+    "reason": {
+      "const": "REENROLLED"
+    }
+  },
+  "required": [
+    "newEpoch",
+    "previousEpoch",
+    "reason"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.VERIFICATION_RESULT.v1",
+  "title": "VERIFICATION_RESULT payload (docs/16 section 3)",
+  "x-blockos-source": "gatekeeper",
+  "type": "object",
+  "properties": {
+    "resultId": {
+      "type": "string",
+      "pattern": "^[0-9a-f-]{36}$"
+    },
+    "stagingId": {
+      "type": "string",
+      "pattern": "^[0-9a-f-]{36}$"
+    },
+    "fileName": {
+      "type": "string"
+    },
+    "fileHash": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "releaseKey": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "verdict": {
+      "enum": [
+        "TRUSTED",
+        "UNKNOWN_RELEASE",
+        "HASH_MISMATCH",
+        "BAD_SIGNATURE",
+        "KEY_REVOKED",
+        "PUBLISHER_SUSPENDED",
+        "PUBLISHER_REVOKED",
+        "NOT_APPROVED",
+        "RELEASE_REVOKED",
+        "DOWNGRADE",
+        "VERIFICATION_UNAVAILABLE"
+      ]
+    },
+    "authenticity": {
+      "enum": [
+        "VALID",
+        "INVALID",
+        "NOT_CHECKED"
+      ]
+    },
+    "publisherStatus": {
+      "enum": [
+        "ACTIVE",
+        "SUSPENDED",
+        "REVOKED",
+        null
+      ]
+    },
+    "keyStatus": {
+      "enum": [
+        "ACTIVE",
+        "REVOKED",
+        null
+      ]
+    },
+    "releaseStatus": {
+      "enum": [
+        "PENDING",
+        "APPROVED",
+        "REVOKED",
+        null
+      ]
+    },
+    "integrity": {
+      "enum": [
+        "MATCH",
+        "MISMATCH",
+        "NOT_CHECKED"
+      ]
+    },
+    "installedSequence": {
+      "type": "integer"
+    },
+    "chainBlockNumber": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "installerState": {
+      "enum": [
+        "DETECTED",
+        "STAGING",
+        "VERIFYING",
+        "TRUSTED",
+        "HELD",
+        "PENDING_CHAIN",
+        "QUARANTINED",
+        "INSTALLING",
+        "INSTALLED",
+        "INSTALL_FAILED"
+      ]
+    }
+  },
+  "required": [
+    "authenticity",
+    "chainBlockNumber",
+    "fileHash",
+    "fileName",
+    "installedSequence",
+    "installerState",
+    "integrity",
+    "keyStatus",
+    "publisherStatus",
+    "releaseKey",
+    "releaseStatus",
+    "resultId",
+    "stagingId",
+    "verdict"
+  ],
+  "additionalProperties": false
+}

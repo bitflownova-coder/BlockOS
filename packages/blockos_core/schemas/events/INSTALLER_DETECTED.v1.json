@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.INSTALLER_DETECTED.v1",
+  "title": "INSTALLER_DETECTED payload (docs/16 section 3)",
+  "x-blockos-source": "gatekeeper",
+  "type": "object",
+  "properties": {
+    "stagingId": {
+      "type": "string",
+      "pattern": "^[0-9a-f-]{36}$"
+    },
+    "originalPath": {
+      "type": "string"
+    },
+    "fileName": {
+      "type": "string"
+    },
+    "sizeBytes": {
+      "type": "integer"
+    },
+    "manifestPresent": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "fileName",
+    "manifestPresent",
+    "originalPath",
+    "sizeBytes",
+    "stagingId"
+  ],
+  "additionalProperties": false
+}

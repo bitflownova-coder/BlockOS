@@ -83,3 +83,27 @@ def test_additive_rule() -> None:
     assert not additive(old, {**old, "properties": {}})  # field removed
     assert not additive(old, {**old, "parameters": []})  # parameter removed
     assert not additive(old, None)  # endpoint removed
+
+
+def test_event_schema_drift_is_detected(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    import json
+    import shutil
+
+    import check_interfaces
+    from _common import Report
+
+    root = check_interfaces.REPO_ROOT
+    (tmp_path / "docs").mkdir()
+    shutil.copy(root / "docs" / "16-event-and-alert-catalogue.md", tmp_path / "docs")
+    events = tmp_path / "packages" / "blockos_core" / "schemas" / "events"
+    shutil.copytree(root / "packages" / "blockos_core" / "schemas" / "events", events)
+    monkeypatch.setattr(check_interfaces, "REPO_ROOT", tmp_path)
+    rep = Report("t")
+    check_interfaces.check_event_schemas(rep)
+    assert not rep.failed
+    schema = json.loads((events / "USB_INSERTED.v1.json").read_text(encoding="utf-8"))
+    del schema["properties"]["volumeSerial"]  # a documented field disappears from the schema
+    (events / "USB_INSERTED.v1.json").write_text(json.dumps(schema), encoding="utf-8")
+    rep = Report("t")
+    check_interfaces.check_event_schemas(rep)
+    assert rep.failed

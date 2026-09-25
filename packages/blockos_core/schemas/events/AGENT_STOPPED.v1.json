@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.AGENT_STOPPED.v1",
+  "title": "AGENT_STOPPED payload (docs/16 section 3)",
+  "x-blockos-source": "agent",
+  "type": "object",
+  "properties": {
+    "reason": {
+      "enum": [
+        "OPERATOR",
+        "SYSTEM_SHUTDOWN",
+        "ERROR"
+      ]
+    },
+    "lastSeq": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "lastSeq",
+    "reason"
+  ],
+  "additionalProperties": false
+}

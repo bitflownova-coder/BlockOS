@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.SERVICE_INSTALLED.v1",
+  "title": "SERVICE_INSTALLED payload (docs/16 section 3)",
+  "x-blockos-source": "system_log",
+  "type": "object",
+  "properties": {
+    "windowsEventId": {
+      "const": 7045
+    },
+    "recordId": {
+      "type": "integer"
+    },
+    "serviceName": {
+      "type": "string"
+    },
+    "imagePath": {
+      "type": "string"
+    },
+    "imagePathRaw": {
+      "type": "string"
+    },
+    "serviceType": {
+      "type": "string"
+    },
+    "startType": {
+      "type": "string"
+    },
+    "accountName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "accountName",
+    "imagePath",
+    "imagePathRaw",
+    "recordId",
+    "serviceName",
+    "serviceType",
+    "startType",
+    "windowsEventId"
+  ],
+  "additionalProperties": false
+}

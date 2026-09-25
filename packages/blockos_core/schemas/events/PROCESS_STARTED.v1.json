@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.PROCESS_STARTED.v1",
+  "title": "PROCESS_STARTED payload (docs/16 section 3)",
+  "x-blockos-source": "wmi_process",
+  "type": "object",
+  "properties": {
+    "processName": {
+      "type": "string"
+    },
+    "pid": {
+      "type": "integer"
+    },
+    "parentPid": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pathResolved": {
+      "type": "boolean"
+    },
+    "commandLine": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1024
+    },
+    "sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "user": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "commandLine",
+    "parentPid",
+    "path",
+    "pathResolved",
+    "pid",
+    "processName",
+    "sha256",
+    "user"
+  ],
+  "additionalProperties": false
+}

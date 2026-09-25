@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.USB_INSERTED.v1",
+  "title": "USB_INSERTED payload (docs/16 section 3)",
+  "x-blockos-source": "wmi_usb",
+  "type": "object",
+  "properties": {
+    "driveLetter": {
+      "type": "string",
+      "pattern": "^[A-Z]:$"
+    },
+    "volumeName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "volumeSerial": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fileSystem": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "driveLetter",
+    "fileSystem",
+    "volumeName",
+    "volumeSerial"
+  ],
+  "additionalProperties": false
+}

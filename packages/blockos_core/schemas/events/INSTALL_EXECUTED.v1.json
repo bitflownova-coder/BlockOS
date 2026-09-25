@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.INSTALL_EXECUTED.v1",
+  "title": "INSTALL_EXECUTED payload (docs/16 section 3)",
+  "x-blockos-source": "gatekeeper",
+  "type": "object",
+  "properties": {
+    "stagingId": {
+      "type": "string",
+      "pattern": "^[0-9a-f-]{36}$"
+    },
+    "releaseKey": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "softwareId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,31}$"
+    },
+    "releaseSequence": {
+      "type": "integer"
+    },
+    "version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "installNonce": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "exitCode": {
+      "type": "integer"
+    },
+    "installationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "recordTxHash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^0x[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "exitCode",
+    "installNonce",
+    "installationId",
+    "recordTxHash",
+    "releaseKey",
+    "releaseSequence",
+    "softwareId",
+    "stagingId",
+    "version"
+  ],
+  "additionalProperties": false
+}

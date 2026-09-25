@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.FILE_CREATED.v1",
+  "title": "FILE_CREATED payload (docs/16 section 3)",
+  "x-blockos-source": "watchdog",
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "isDirectory": {
+      "type": "boolean"
+    },
+    "sizeBytes": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^0x[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "isDirectory",
+    "path",
+    "sha256",
+    "sizeBytes"
+  ],
+  "additionalProperties": false
+}

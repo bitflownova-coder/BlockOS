@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.CUSTODY_ACTION.v1",
+  "title": "CUSTODY_ACTION payload (docs/16 section 3)",
+  "x-blockos-source": "custody",
+  "type": "object",
+  "properties": {
+    "actorUserId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "actorUsername": {
+      "type": "string"
+    },
+    "actorRole": {
+      "type": "string"
+    },
+    "action": {
+      "enum": [
+        "INVESTIGATION_CREATED",
+        "INVESTIGATION_SCOPE_CHANGED",
+        "FORENSIC_RUN",
+        "FINDING_RECORDED",
+        "INVESTIGATION_CONCLUDED",
+        "REPORT_EXPORTED",
+        "REPORT_DOWNLOADED",
+        "ALERT_ACKNOWLEDGED",
+        "ALERT_RESOLVED",
+        "ALERT_FALSE_POSITIVE",
+        "CHAIN_ACTION_REQUESTED",
+        "CHAIN_ACTION_CONFIRMED",
+        "CHAIN_ACTION_FAILED",
+        "ENROLMENT_APPROVED",
+        "ENROLMENT_REJECTED",
+        "USER_CREATED",
+        "USER_UPDATED",
+        "LOGIN_SUCCEEDED",
+        "LOGIN_FAILED"
+      ]
+    },
+    "targetType": {
+      "enum": [
+        "investigation",
+        "finding",
+        "report",
+        "alert",
+        "publisher",
+        "key",
+        "release",
+        "device",
+        "user",
+        "forensic_run"
+      ]
+    },
+    "targetId": {
+      "type": "string"
+    },
+    "details": {
+      "type": "object"
+    },
+    "chainActionId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f-]{36}$"
+    },
+    "txHash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^0x[0-9a-f]{64}$"
+    },
+    "correlationId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "action",
+    "actorRole",
+    "actorUserId",
+    "actorUsername",
+    "chainActionId",
+    "correlationId",
+    "details",
+    "targetId",
+    "targetType",
+    "txHash"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.USER_LOGON.v1",
+  "title": "USER_LOGON payload (docs/16 section 3)",
+  "x-blockos-source": "security_log",
+  "type": "object",
+  "properties": {
+    "windowsEventId": {
+      "const": 4624
+    },
+    "recordId": {
+      "type": "integer"
+    },
+    "targetUser": {
+      "type": "string"
+    },
+    "targetDomain": {
+      "type": "string"
+    },
+    "logonType": {
+      "enum": [
+        2,
+        7,
+        10,
+        11
+      ]
+    },
+    "sourceIp": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "logonId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "logonId",
+    "logonType",
+    "recordId",
+    "sourceIp",
+    "targetDomain",
+    "targetUser",
+    "windowsEventId"
+  ],
+  "additionalProperties": false
+}

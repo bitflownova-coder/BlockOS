@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.SOFTWARE_INSTALLED.v1",
+  "title": "SOFTWARE_INSTALLED payload (docs/16 section 3)",
+  "x-blockos-source": "registry",
+  "type": "object",
+  "properties": {
+    "softwareKey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registryPath": {
+      "type": "string"
+    },
+    "displayName": {
+      "type": "string"
+    },
+    "displayVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "publisher": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "installLocation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "baseline": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "baseline",
+    "displayName",
+    "displayVersion",
+    "installLocation",
+    "publisher",
+    "registryPath",
+    "softwareKey"
+  ],
+  "additionalProperties": false
+}

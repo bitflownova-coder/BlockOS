@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.ADMIN_LOGON.v1",
+  "title": "ADMIN_LOGON payload (docs/16 section 3)",
+  "x-blockos-source": "security_log",
+  "type": "object",
+  "properties": {
+    "windowsEventId": {
+      "const": 4672
+    },
+    "recordId": {
+      "type": "integer"
+    },
+    "subjectUser": {
+      "type": "string"
+    },
+    "subjectDomain": {
+      "type": "string"
+    },
+    "logonId": {
+      "type": "string"
+    },
+    "privileges": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "logonId",
+    "privileges",
+    "recordId",
+    "subjectDomain",
+    "subjectUser",
+    "windowsEventId"
+  ],
+  "additionalProperties": false
+}

@@ -230,6 +230,50 @@ def check_api_freeze(rep: Report) -> None:
     )
 
 
+def check_event_schemas(rep: Report) -> None:
+    """Event schema v1 (frozen at M5 exit) <-> docs/16 section 3: same event types; every payload field named in a
+    row's Payload column is in the schema, and every schema field is named somewhere in that row."""
+    import json
+    import re
+
+    doc = (REPO_ROOT / "docs" / "16-event-and-alert-catalogue.md").read_text(encoding="utf-8")
+    section = doc[doc.index("## 3. Event types") : doc.index("## 4. Alert model")]
+    rows: dict[str, tuple[set[str], set[str]]] = {}
+    for line in section.splitlines():
+        m = re.match(r"^\| ([A-Z_]+) \|", line)
+        if not m:
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        tick = re.compile(r"`([A-Za-z][A-Za-z0-9]*)`")
+        rows[m.group(1)] = (set(tick.findall(cells[2])), set(tick.findall(line)))
+    schema_dir = REPO_ROOT / "packages" / "blockos_core" / "schemas" / "events"
+    schemas = {
+        p.name.removesuffix(".v1.json"): p
+        for p in schema_dir.glob("*.v1.json")
+        if p.name != "envelope.v1.json"
+    }
+    problems = []
+    if set(schemas) != set(rows):
+        problems.append(f"event types differ: docs-only {sorted(set(rows) - set(schemas))}, "
+                        f"schema-only {sorted(set(schemas) - set(rows))}")  # fmt: skip
+    for name in sorted(set(schemas) & set(rows)):
+        schema = json.loads(schemas[name].read_text(encoding="utf-8"))
+        props = set(schema["properties"])
+        values = {
+            str(v)
+            for spec in schema["properties"].values()
+            for v in [*spec.get("enum", []), spec.get("const")]
+        }
+        payload_col, whole_row = rows[name]
+        payload_col -= values  # backticked enum/const values documented in the row are not field names
+        if payload_col - props:
+            problems.append(f"{name}: documented but not in schema {sorted(payload_col - props)}")
+        if props - whole_row:
+            problems.append(f"{name}: in schema but not documented {sorted(props - whole_row)}")
+    rep.add("event-schema drift", "FAIL" if problems else "PASS",
+            "; ".join(problems)[:300] or f"{len(schemas)} event types")  # fmt: skip
+
+
 def main() -> int:
     rep = Report("check_interfaces")
     findings = forbidden_imports(REPO_ROOT)
@@ -240,7 +284,7 @@ def main() -> int:
         check_docs25(rep, abis)
     check_openapi(rep)
     check_api_freeze(rep)
-    rep.add("event-schema drift", "SKIPPED", "implemented in M5 (F-M5-02)")
+    check_event_schemas(rep)
     rep.print()
     return 1 if rep.failed else 0
 

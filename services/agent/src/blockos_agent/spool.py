@@ -17,7 +17,10 @@ from typing import Any
 
 from blockos_core import canonical, hashchain
 from blockos_core.errors import BlockOSError
+from blockos_core.events import validate_envelope
 from blockos_core.hashing import from_hex, to_hex
+
+from .faults import maybe_fail
 
 SCHEMA_VERSION = "1"
 
@@ -230,6 +233,7 @@ class Spool:
                     occurred_at=occurred_at or canonical.now(), source=source, severity=severity,
                     payload=payload, prev_hash=from_hex(state["last_chain_hash"], 32),
                 )  # fmt: skip
+                validate_envelope(env)  # never chain an event that violates its v1 schema (docs/16 section 2)
                 chained = hashchain.chain(env)
                 conn.execute(
                     "INSERT INTO events(epoch, seq, event_type, occurred_at, canonical_json, event_hash, chain_hash)"
@@ -237,6 +241,7 @@ class Spool:
                     (int(state["epoch"]), seq, event_type, env["occurredAt"], chained.canonical_json,
                      chained.event_hash, chained.chain_hash),
                 )  # fmt: skip
+                maybe_fail("append_after_insert")  # TEST-AGENT-031: a crash here must leave no gap
                 values = {"last_seq": str(seq), "last_chain_hash": chained.chain_hash}
                 if not state.get("open_batch_first_seq"):
                     values |= {"open_batch_first_seq": str(seq), "open_batch_started_at": env["occurredAt"]}

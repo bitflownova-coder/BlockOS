@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.event.envelope.v1",
+  "title": "Event envelope (docs/16 section 2)",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "deviceId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,31}$"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "eventType": {
+      "enum": [
+        "ADMIN_LOGON",
+        "AGENT_STARTED",
+        "AGENT_STOPPED",
+        "AUDIT_POLICY_CHANGED",
+        "CUSTODY_ACTION",
+        "FILE_CREATED",
+        "FILE_DELETED",
+        "FILE_MODIFIED",
+        "INSTALLER_DETECTED",
+        "INSTALL_EXECUTED",
+        "PROCESS_STARTED",
+        "SEQUENCE_RESET",
+        "SERVICE_INSTALLED",
+        "SOFTWARE_INSTALLED",
+        "SOFTWARE_REMOVED",
+        "UNVERIFIED_EXECUTION",
+        "USB_INSERTED",
+        "USER_LOGON",
+        "VERIFICATION_RESULT"
+      ]
+    },
+    "occurredAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z$"
+    },
+    "source": {
+      "enum": [
+        "watchdog",
+        "security_log",
+        "system_log",
+        "wmi_usb",
+        "wmi_process",
+        "registry",
+        "gatekeeper",
+        "agent",
+        "custody"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "INFO",
+        "WARNING",
+        "HIGH",
+        "CRITICAL"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    },
+    "prevHash": {
+      "type": "string",
+      "pattern": "^0x[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "deviceId",
+    "epoch",
+    "eventType",
+    "occurredAt",
+    "payload",
+    "prevHash",
+    "schemaVersion",
+    "seq",
+    "severity",
+    "source"
+  ],
+  "additionalProperties": false
+}
