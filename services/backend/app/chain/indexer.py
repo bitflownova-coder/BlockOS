@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from blockos_core import ids
-from blockos_core.enums import RevocationReason
+from blockos_core.enums import RevocationReason, VerificationCode
 from blockos_core.errors import BlockOSError
 from blockos_core.hashing import keccak_text, to_hex
 from sqlalchemy.engine import Connection
@@ -214,7 +214,20 @@ class Indexer:
             execute(conn, "UPDATE releases SET status = 'REVOKED', revoked_at = :ts, revoke_reason = :r,"
                           " revoked_by = :actor, last_event_block = :b WHERE release_key = :k",
                     ts=ts, r=a["reason"], actor=a["actor"], b=block, k=a["releaseKey"])  # fmt: skip
-        # AuditAnchor projections (devices, installations, batches) arrive in M3/M5.
+        elif event == "DeviceEnrolled":
+            execute(conn, "INSERT INTO devices (device_id, lifecycle_status, epoch, agent_address, enrolled_at,"
+                          " enrolled_tx_hash) VALUES (:d, 'ACTIVE', :e, :a, :ts, :tx) ON CONFLICT (device_id) DO UPDATE"
+                          " SET lifecycle_status = 'ACTIVE', epoch = :e, agent_address = :a, enrolled_at = :ts,"
+                          " enrolled_tx_hash = :tx, disabled_at = NULL, disabled_tx_hash = NULL",
+                    d=a["deviceId"], e=int(a["epoch"]), a=a["agent"], ts=ts, tx=tx)  # fmt: skip
+        elif event == "DeviceUnenrolled":
+            execute(conn, "UPDATE devices SET lifecycle_status = 'DISABLED', disabled_at = :ts, disabled_tx_hash = :tx"
+                          " WHERE device_id = :d AND epoch = :e", d=a["deviceId"], e=int(a["epoch"]), ts=ts, tx=tx)  # fmt: skip
+        elif event == "InstallationRecorded":
+            execute(conn, "INSERT INTO installations VALUES (:i, :d, :e, :rk, :c, :n, :ts, :tx, :b) ON CONFLICT DO NOTHING",
+                    i=a["installationId"], d=a["deviceId"], e=int(a["epoch"]), rk=a["releaseKey"],
+                    c=VerificationCode(int(a["code"])).name, n=a["installNonce"], ts=ts, tx=tx, b=block)  # fmt: skip
+        # BatchAnchored (audit_batches.chain_confirmed) arrives in M5.
 
     def run_forever(self, stop: threading.Event) -> None:
         interval = self.poll_interval

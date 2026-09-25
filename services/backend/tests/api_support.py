@@ -15,6 +15,7 @@ from urllib.parse import urlsplit, urlunsplit
 import pytest
 from app.auth import hash_password, reset_rate_limits
 from app.config import Settings
+from app.device_auth import reset_replay_cache
 from app.main import create_app
 from blockos_core.signing import address_of
 from dotenv import load_dotenv
@@ -28,7 +29,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(REPO_ROOT / ".env", override=False)
 BASE_URL = os.environ.get("BLOCKOS_DB_URL", "")
 TABLES = ("chain_actions", "verification_results", "release_signers", "releases", "software", "publisher_keys",
-          "users", "publishers", "chain_events", "indexer_state")  # fmt: skip
+          "users", "publishers", "chain_events", "indexer_state", "alerts", "enrollment_requests", "devices",
+          "installations")  # fmt: skip
 PASSWORDS = {
     "SYSTEM_ADMINISTRATOR": "Test-SysAdmin-2026",
     "SECURITY_ADMINISTRATOR": "Test-SecAdmin-2026",
@@ -117,5 +119,6 @@ def make_api(tmp_path: Path, rpc_url: str = "http://127.0.0.1:8545") -> Iterator
                               " (:id, :u, :d, :h, :r)"), {"id": str(uuid.uuid4()), "u": USERNAMES[role], "d": USERNAMES[role],
                                                          "h": hash_password(PASSWORDS[role]), "r": role})  # fmt: skip
     reset_rate_limits()
+    reset_replay_cache()
     with TestClient(app) as client:
         yield Api(client, chain, relayer_key, settings, {})

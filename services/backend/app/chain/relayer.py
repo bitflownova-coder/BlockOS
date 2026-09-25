@@ -64,7 +64,14 @@ def _release_status(expected: int) -> Callable[[ChainService, dict[str, Any], in
     return check
 
 
+def _device_enrolled(svc: ChainService, p: dict[str, Any], block: int) -> bool:
+    dev = svc.reader().call("AuditAnchor", "getDevice", ids.to_bytes32(p["deviceId"]), block=block)
+    return bool(dev[0]) and str(dev[2]).lower() == p["agent"].lower() and int(dev[3]) == 0  # ACTIVE
+
+
 REASONS = {"COMPROMISED": 1, "LOST": 2, "ROTATED": 3, "VULNERABLE": 5, "OTHER": 6}
+DEV_CHAIN_ID = 31337
+FAUCET_WEI = 10**18  # 1 ETH (docs/08 section 5, dev faucet)
 
 ACTIONS: dict[str, ActionSpec] = {
     "registerPublisher": ActionSpec(
@@ -79,6 +86,10 @@ ACTIONS: dict[str, ActionSpec] = {
     "revokeRelease": ActionSpec(
         "SoftwareRegistry", "revokeRelease", "ReleaseRevoked",
         lambda p: [_b32(p["releaseKey"]), REASONS[p["reason"]]], _release_status(2),
+    ),
+    "enrollDevice": ActionSpec(
+        "AuditAnchor", "enrollDevice", "DeviceEnrolled",
+        lambda p: [ids.to_bytes32(p["deviceId"]), Web3.to_checksum_address(p["agent"])], _device_enrolled,
     ),
 }  # fmt: skip
 
@@ -112,6 +123,7 @@ class Relayer:
         self.publish = publish
         self._send_lock = threading.Lock()
         self.poll_interval = 0.5
+        self.on_confirmed: dict[str, Callable[[dict[str, Any]], None]] = {"enrollDevice": self._enrolled}
 
     # ------------------------------------------------------------------ enqueue (API side)
     def enqueue(self, action: str, params: dict[str, Any], idempotency_key: str, user_id: str | None,
@@ -253,9 +265,29 @@ class Relayer:
         done = False
         for p in pending:
             if indexed is not None and indexed >= int(p["block_number"]):
-                self._update(str(p["id"]), status="CONFIRMED")
+                body = self._update(str(p["id"]), status="CONFIRMED")
+                hook = self.on_confirmed.get(body["action"])
+                if hook is not None:
+                    hook(body)
                 done = True
         return done
+
+    def _enrolled(self, action: dict[str, Any]) -> None:
+        """enrollDevice CONFIRMED: approve the request, then (chain 31337 only) fund the agent key."""
+        params = action["params"]
+        with self.db.engine.begin() as conn:
+            execute(conn, "UPDATE enrollment_requests SET status = 'APPROVED', decided_at = now()"
+                          " WHERE id = :id AND status = 'PENDING_ENROLMENT'", id=params["requestId"])  # fmt: skip
+        self.publish(
+            "devices", "device.enrollment", {"deviceId": params["deviceId"], "status": "APPROVED"}, None
+        )
+        reader = self.chain.reader()
+        if reader.deployments.chain_id != DEV_CHAIN_ID:
+            log.info("dev faucet skipped (not chain 31337)", extra={"deviceId": params["deviceId"]})
+            return
+        agent = Web3.to_checksum_address(params["agent"])
+        if int(reader.w3.eth.get_balance(agent)) < FAUCET_WEI:
+            reader.w3.provider.make_request("hardhat_setBalance", [agent, hex(FAUCET_WEI)])  # type: ignore[arg-type]
 
     def run_forever(self, stop: threading.Event) -> None:
         interval = self.poll_interval

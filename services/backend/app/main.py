@@ -23,7 +23,7 @@ from .chain.service import ChainService
 from .config import Settings, load_settings
 from .db import Database
 from .logging_setup import setup_logging
-from .routes import auth_users, publishers, software, system
+from .routes import auth_users, devices, publishers, software, system
 from .ws import Hub
 
 log = structlog.get_logger("backend")
@@ -94,7 +94,7 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
         return JSONResponse(status_code=422, content=BlockOSError("BLK-DB-007", "request validation failed",
                                                                  details).to_body(cid))  # fmt: skip
 
-    for router in (system.router, auth_users.router, publishers.router, software.router):
+    for router in (system.router, auth_users.router, publishers.router, software.router, devices.router):
         app.include_router(router)
 
     @app.websocket("/ws")

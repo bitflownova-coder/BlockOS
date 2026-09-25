@@ -46,3 +46,28 @@ def test_tuple_types_are_canonicalised() -> None:
         }
     ]
     assert abi_signatures(abi)["function"] == {"f((bool,bytes32)[])"}
+
+
+def test_frozen_api_change_is_detected(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    import json
+
+    import check_interfaces
+    from _common import Report
+
+    current = json.loads(
+        (check_interfaces.REPO_ROOT / "services/backend/openapi.json").read_text(encoding="utf-8")
+    )
+    frozen = json.loads(json.dumps(current))
+    snapshot = tmp_path / "openapi.frozen-test.json"
+    snapshot.write_text(json.dumps(frozen), encoding="utf-8")
+    monkeypatch.setattr(check_interfaces, "FROZEN_API", [snapshot])
+    rep = Report("t")
+    check_interfaces.check_api_freeze(rep)
+    assert not rep.failed
+    path = next(iter(frozen["paths"]))
+    method = next(iter(frozen["paths"][path]))
+    frozen["paths"][path][method]["operationId"] = "renamed"
+    snapshot.write_text(json.dumps(frozen), encoding="utf-8")
+    rep = Report("t")
+    check_interfaces.check_api_freeze(rep)
+    assert rep.failed

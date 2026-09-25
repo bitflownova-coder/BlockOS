@@ -190,6 +190,30 @@ def check_openapi(rep: Report) -> None:
     rep.add("TS API types == openapi.json", "PASS" if same else "FAIL", "" if same else "run npm run gen:api")
 
 
+FROZEN_API = sorted((REPO_ROOT / "services" / "backend").glob("openapi.frozen-*.json"))
+
+
+def check_api_freeze(rep: Report) -> None:
+    """docs/26 section 4: operations and components frozen at a milestone exit must stay byte-identical."""
+    import json
+
+    current = json.loads((REPO_ROOT / "services" / "backend" / "openapi.json").read_text(encoding="utf-8"))
+    problems: list[str] = []
+    for snapshot in FROZEN_API:
+        frozen = json.loads(snapshot.read_text(encoding="utf-8"))
+        for path, ops in frozen["paths"].items():
+            for method, op in ops.items():
+                if current["paths"].get(path, {}).get(method) != op:
+                    problems.append(f"{snapshot.stem}: {method.upper()} {path}")
+        for name, schema in frozen["components"]["schemas"].items():
+            if current["components"]["schemas"].get(name) != schema:
+                problems.append(f"{snapshot.stem}: component {name}")
+    status = "FAIL" if problems else ("PASS" if FROZEN_API else "SKIPPED")
+    rep.add(
+        "frozen API contract unchanged", status, "; ".join(problems)[:300] or f"{len(FROZEN_API)} snapshot(s)"
+    )
+
+
 def main() -> int:
     rep = Report("check_interfaces")
     findings = forbidden_imports(REPO_ROOT)
@@ -199,6 +223,7 @@ def main() -> int:
         check_docs03(rep, abis)
         check_docs25(rep, abis)
     check_openapi(rep)
+    check_api_freeze(rep)
     rep.add("event-schema drift", "SKIPPED", "implemented in M5 (F-M5-02)")
     rep.print()
     return 1 if rep.failed else 0
