@@ -379,10 +379,12 @@ def merkle_proof_endpoint(batch_id: str, seq: int, user: ProofViewers, request: 
         b = must(one(conn, "SELECT * FROM audit_batches WHERE batch_id = :b", b=batch_id.lower()), "batch")
         if not b["first_seq"] <= seq <= b["last_seq"]:
             raise BlockOSError("BLK-DB-004", "seq is outside the batch")
-        stored = rows(conn, "SELECT seq, event_hash FROM audit_events WHERE device_id = :d AND epoch = :e AND seq"
+        stored = rows(conn, "SELECT seq, canonical_json FROM audit_events WHERE device_id = :d AND epoch = :e AND seq"
                             " BETWEEN :a AND :z ORDER BY seq", d=b["device_id"], e=b["epoch"], a=b["first_seq"],
                       z=b["last_seq"])  # fmt: skip
-    hashes = [s["event_hash"] for s in stored]
+    hashes = [
+        sha256_hex(s["canonical_json"].encode("utf-8")) for s in stored
+    ]  # ADR-001: leaves from the bytes
     index = [s["seq"] for s in stored].index(seq) if seq in [s["seq"] for s in stored] else None
     if index is None:
         raise BlockOSError("BLK-DB-004", "event not stored (MISSING)")

@@ -139,15 +139,26 @@ def test_api_080_merkle_proof_against_the_onchain_root(api: Api, tmp_path: Path)
     assert proof["valid"] is True and proof["onchainRoot"] == batch["merkle_root"]
     steps = [ProofStep(p["hash"], p["position"]) for p in proof["proof"]]
     assert verify_proof(proof["leaf"], steps, proof["onchainRoot"])  # anyone can check it offline
-    # a malicious DBA (who can bypass any trigger) edits the stored hash: the proof no longer verifies on chain.
+    # a malicious DBA (who can bypass any trigger) edits the evidence itself: the leaf is recomputed from the stored
+    # bytes (ADR-001), so the proof no longer verifies on chain.
     # blockos_allow_tamper() exists only in _dev/_demo/_eval databases, so this test sets the session flag itself.
-    with api.client.app.state.db.engine.begin() as conn:  # type: ignore[attr-defined]
-        from sqlalchemy import text
+    from sqlalchemy import text
 
+    with api.client.app.state.db.engine.begin() as conn:  # type: ignore[attr-defined]
         conn.execute(text("SELECT set_config('blockos.allow_tamper', 'on', true)"))
-        conn.execute(text("UPDATE audit_events SET event_hash = :h WHERE seq = 5"), {"h": "0x" + "77" * 32})
+        conn.execute(text("UPDATE audit_events SET canonical_json = replace(canonical_json, 'demo-', 'safe-')"
+                          " WHERE seq = 5"))  # fmt: skip
     bad = api.client.get(f"/api/v1/audit/batches/{batch['batch_id']}/proof/5",
                          headers=api.headers("FORENSIC_INVESTIGATOR")).json()  # fmt: skip
-    assert bad["valid"] is False
+    assert bad["valid"] is False and bad["computedRoot"] != bad["onchainRoot"]
+    # editing only the stored hash no longer affects the proof (the evidence bytes are intact); forensic step 2c
+    # reports that row as TAMPERED instead (TEST-TAMPER-001)
+    with api.client.app.state.db.engine.begin() as conn:  # type: ignore[attr-defined]
+        conn.execute(text("SELECT set_config('blockos.allow_tamper', 'on', true)"))
+        conn.execute(text("UPDATE audit_events SET canonical_json = replace(canonical_json, 'safe-', 'demo-'),"
+                          " event_hash = :h WHERE seq = 5"), {"h": "0x" + "77" * 32})  # fmt: skip
+    hash_only = api.client.get(f"/api/v1/audit/batches/{batch['batch_id']}/proof/5",
+                               headers=api.headers("FORENSIC_INVESTIGATOR")).json()  # fmt: skip
+    assert hash_only["valid"] is True
     assert api.client.get(f"/api/v1/audit/batches/{batch['batch_id']}/proof/5",
                           headers=api.headers("SYSTEM_ADMINISTRATOR")).status_code == 403  # fmt: skip

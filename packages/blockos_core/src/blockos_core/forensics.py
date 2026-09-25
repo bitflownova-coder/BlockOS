@@ -201,7 +201,9 @@ def verify_window(
         # step 4
         stored = [by_seq.get(s) for s in range(anchor.first_seq, anchor.last_seq + 1)]
         complete = all(s is not None for s in stored)
-        computed_root = merkle_root([s.event_hash for s in stored if s is not None]) if complete else None
+        # ADR-001: leaves are recomputed from the evidence bytes; no hash stored in the database is trusted here
+        leaves = [sha256_hex(s.canonical_json.encode("utf-8")) for s in stored if s is not None]
+        computed_root = merkle_root(leaves) if complete else None
         last = stored[-1] if stored else None
         computed_last = last.chain_hash.lower() if last is not None else None
         linkage_ok = anchor.previous_batch_root.lower() == prev_root.lower()

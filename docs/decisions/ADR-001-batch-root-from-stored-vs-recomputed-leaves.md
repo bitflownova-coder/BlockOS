@@ -1,6 +1,6 @@
 # ADR-001 — Forensic batch root: stored `event_hash` leaves vs leaves recomputed from the evidence bytes
 
-- **Status:** PROPOSED
+- **Status:** ACCEPTED
 - **Date:** 2026-09-25
 - **Author:** Claude
 - **Related tasks:** T-M5-09 (certify DEMO-7 Part A), T-M5-01 (`forensics.verify_window`), T-M5-06 (API-AUDIT-05)
@@ -68,4 +68,4 @@ docs/07 §6.2 step 4 and §6.5, docs/08 API-AUDIT-05, `packages/blockos_core/src
 `services/backend/app/routes/audit.py` (proof), `services/backend/tests/test_tamper_m5.py`, core forensic tests.
 
 ## Decision (filled in by the user)
-*pending*
+ACCEPTED — 2026-09-25 — Option 1 (recompute leaves from the evidence bytes in step 4 and API-AUDIT-05).

@@ -177,7 +177,7 @@ Publishers register software and releases **only through `blockos-publish`** (th
 | API-AUDIT-02 | `GET /audit/events/{deviceId}/{epoch}/{seq}` | SEC, SYS, FOR | — | `200 event (+ canonicalJson, batchId, hashes)` | — |
 | API-AUDIT-03 | `GET /audit/batches` | SEC, SYS, FOR | `?deviceId&epoch&state` | `200 {items}` | — |
 | API-AUDIT-04 | `GET /audit/batches/{batchId}` | SEC, SYS, FOR | — | `200 {batch, onchain: getBatch() fresh, match: bool}` | R |
-| API-AUDIT-05 | `GET /audit/batches/{batchId}/proof/{seq}` | FOR, SEC | — | `200 {leaf, proof:[{hash, position}], computedRoot, onchainRoot, anchorTxHash, anchorBlock, valid}` | R |
+| API-AUDIT-05 | `GET /audit/batches/{batchId}/proof/{seq}` | FOR, SEC | — | `200 {leaf, proof:[{hash, position}], computedRoot, onchainRoot, anchorTxHash, anchorBlock, valid}`; leaves are `SHA-256(canonical_json)` of the stored rows (ADR-001) | R |
 
 ### 4.9 Investigations, forensics and reports
 

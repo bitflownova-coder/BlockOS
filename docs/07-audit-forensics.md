@@ -143,7 +143,8 @@ Known-answer roots for 1, 2, 3, 4, 5 and 100 leaves are in `TEST-CORE-007`. Proo
      themselves TAMPERED are CHAIN_INVALID ("downstream continuity broken") until the next
      batch boundary whose anchored lastChainHash re-establishes a trusted checkpoint
 4. For each batch:
-     computed_root = merkle_root([stored event_hash for seq in range])   # MISSING → batch cannot match
+     computed_root = merkle_root([SHA-256(stored canonical_json) for seq in range])   # MISSING → batch cannot match
+     (ADR-001: leaves are recomputed from the evidence bytes; the stored event_hash is only compared in step 2c)
      onchain: root, lastChainHash, previousBatchRoot
      batch VERIFIED iff computed_root == onchain.root
                     and computed last chain hash == onchain.lastChainHash
@@ -186,7 +187,7 @@ This is the core RQ3 result. The DB-only baseline in E3 misses the full consiste
 
 ### 6.5 Merkle membership proof (FR-101)
 
-`GET /api/v1/audit/batches/{batchId}/proof/{seq}` returns `{leaf, proof[], root, onchainRoot, anchorTx, block}`. Anyone can verify it offline with `blockos_core.merkle.verify_proof`. It is included in evidence reports for key events.
+`GET /api/v1/audit/batches/{batchId}/proof/{seq}` returns `{leaf, proof[], root, onchainRoot, anchorTx, block}`. The leaf and siblings are `SHA-256(canonical_json)` of the stored rows (ADR-001), so an edit to the evidence makes the proof fail against the on-chain root. Anyone can verify it offline with `blockos_core.merkle.verify_proof`. It is included in evidence reports for key events.
 
 ### 6.6 Forensic verification sequence
 

@@ -87,9 +87,13 @@ def test_core_040_column_copy_and_content_edits_are_tampered() -> None:
     # canonical_json edited without recomputing its hash -> TAMPERED (2c)
     r = verify_window(DEVICE, EPOCH, [_edit(e, "harmless.txt") if e.seq == 7 else e for e in EVENTS], ANCHORS)
     assert _status(r)[7] == "TAMPERED" and r.overall_status == "TAMPERED"
-    # step 4 roots are computed over the STORED event hashes, which still match the anchor: the event-level
-    # check (2c) is what localises this edit ("batch TAMPERED where applicable", TEST-TAMPER-001)
-    assert [b.status for b in r.batches] == ["VERIFIED", "VERIFIED"]
+    # ADR-001: step 4 recomputes the leaves from the evidence bytes, so the batch holding seq 7 (6-10) no longer
+    # matches its anchor (the stale stored hash is not trusted); the earlier batch is untouched
+    assert [b.status for b in r.batches] == ["VERIFIED", "TAMPERED"]
+    assert (
+        r.batches[1].computed_root != r.batches[1].onchain_root
+        and r.batches[1].reason_code == "BLK-FORENSIC-001"
+    )
 
 
 def test_core_040_rehashed_event_breaks_the_chain_at_that_seq() -> None:

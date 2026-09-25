@@ -198,7 +198,7 @@ flowchart LR
 | T-M5-06 | F-M5-06 | Migration 0005 (`audit_events`, `audit_batches`, `heartbeats`, `investigations`, `forensic_*` DDL); EVENTS/BATCH outbox; API-INGEST-01/02; `BatchAnchored` projection; API-AUDIT-01…05 (Merkle proof); API-FOR-10 + API-FOR-06; ALR-17 | T-M5-01, 05 | docs/08 §4.7–4.9 | TEST-API-070, 071, 080 | DONE |
 | T-M5-07 | F-M5-07 | Heartbeat (30 s) and API-AGENT-03; health monitor (ONLINE/WARNING/OFFLINE, 2 min start grace); ALR-13/14/24; SCR-09 (basic) | T-M5-06 | docs/06 §7.4, docs/17 FAIL-02/04 | TEST-AGENT-032, TEST-API-072, 073 | DONE |
 | T-M5-08 | F-M5-08 | API-DEV-06 disable (`unenrollDevice`); re-enrolment with a new epoch and SEQUENCE_RESET; alert rules ALR-11…22 (and the "auto: …" resolution rule) | T-M5-06, 07 | docs/06 §8.1, docs/16 §4.3 | TEST-API-062, 063, 091 | DONE |
-| T-M5-09 | F-M5-09 | `demo_generate_events`, `demo_tamper`; tamper tests; FAIL-01/02/04/05/06/07/12/14; certify DEMO-7A | T-M5-01…08 | docs/17, docs/11 DEMO-7 Part A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014 (**admin**: 014 process part), TEST-DEMO-007 A | BLOCKED (DEMO-7A on ADR-001; admin tier of TEST-FAIL-014 needs elevation) |
+| T-M5-09 | F-M5-09 | `demo_generate_events`, `demo_tamper`; tamper tests; FAIL-01/02/04/05/06/07/12/14; certify DEMO-7A | T-M5-01…08 | docs/17, docs/11 DEMO-7 Part A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014 (**admin**: 014 process part), TEST-DEMO-007 A | PARTIAL (DEMO-7A PASS 82/82 after ADR-001; admin tier of TEST-FAIL-014 BLOCKED: needs elevation) |
 
 **M5 implementation notes (2026-09-25):**
 - **Pulled forward:** the hash chain and the AuditWriter entered in M3 (the gatekeeper's events needed them). The DB-only log-verification baseline (`evaluation/baselines/db_only_log_verify.py`) was pulled forward from F-M7-04 so that TEST-TAMPER-005 can show the baseline being fooled by a consistent rewrite.
@@ -225,6 +225,7 @@ flowchart LR
 - **T-M5-09, TEST-FAIL-004 / FAIL-02:** the health monitor uses an injected clock instead of docs/17's "thresholds scaled ×0.1"; the frozen thresholds are unchanged.
 - **T-M5-09, TEST-FAIL-006:** the anchor revert after unenrolment is `BLK-AUTH-006` (see the FAIL-06 note). NOT_ANCHORED is a batch-level result (docs/07 step 4); the old epoch's unanchored batch is reported as a NOT_ANCHORED batch and the run is INCOMPLETE. The failed batch's report reaches the backend after re-enrolment, because a disabled device cannot ingest.
 - **T-M5-09, BLOCKED:** DEMO-7 Part A certifies 80/82: the batch-root and Merkle-proof rows fail because docs/07 §6.2 step 4 (stored `event_hash` leaves) contradicts docs/11 DEMO-7 for the documented `--mode modify` tamper: see ADR-001 (PROPOSED). The admin tier of TEST-FAIL-014 (and the live tiers of TEST-AGENT-021/024) needs an elevated session.
+- **ADR-001 ACCEPTED (2026-09-25, Option 1):** forensic step 4 and API-AUDIT-05 recompute the Merkle leaves as `SHA-256(canonical_json)` of the stored rows. TEST-CORE-040's canonical-only edit now expects the batch TAMPERED, and TEST-API-080 tampers with the evidence bytes (a hash-only edit no longer affects the proof; step 2c still flags it). DEMO-7 Part A certifies 82/82.
 
 ## 6. M3–M8 — Features (refined at each milestone start)
 
@@ -252,7 +253,7 @@ flowchart LR
 | F-M5-06 | M5 | Outbox upload; ingest of events and batches; audit API; Merkle proof endpoint; API-FOR-10 | TEST-API-070, 071, 080 | DONE |
 | F-M5-07 | M5 | Heartbeat, health monitor, ALR-13/14/24, SCR-09 (basic) | TEST-AGENT-032, TEST-API-072, 073 | DONE |
 | F-M5-08 | M5 | Device disable and re-enrolment (epochs), SEQUENCE_RESET, alert rules ALR-11 … 22 | TEST-API-062, 063, 091 | DONE |
-| F-M5-09 | M5 | Tamper harness and scripts (`demo_generate_events`, `demo_tamper`); FAIL tests; certify DEMO-7A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014, TEST-DEMO-007 (Part A) | BLOCKED (DEMO-7A on ADR-001; admin tier of TEST-FAIL-014 needs elevation) |
+| F-M5-09 | M5 | Tamper harness and scripts (`demo_generate_events`, `demo_tamper`); FAIL tests; certify DEMO-7A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014, TEST-DEMO-007 (Part A) | PARTIAL (DEMO-7A PASS 82/82 after ADR-001; admin tier of TEST-FAIL-014 BLOCKED: needs elevation) |
 | F-M6-01 | M6 | Investigations API, runs, findings, conclude | TEST-API-081, 082 | TODO |
 | F-M6-02 | M6 | CUSTODY-LOG writer, sealer and anchorer; custody actions across the API | TEST-API-083 | TODO |
 | F-M6-03 | M6 | Evidence reports (HTML + JSON) and download verification | TEST-API-120 | TODO |
