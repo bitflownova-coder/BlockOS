@@ -167,13 +167,22 @@ flowchart LR
 
 | Task | Feature | Description | Depends | Acceptance criteria | Tests | Status |
 |---|---|---|---|---|---|---|
-| T-M4-01 | F-M4-01, 02 | Relayer actions `addKey`, `revokeKey`, `suspendPublisher`, `reinstatePublisher` and `revokePublisher` (4-part rule, each with a getter check), plus API-PUB-04/05/06, API-KEY-01/02 and API-KEY-03 | M3 | Each action is CONFIRMED only when the receipt, event, getter and indexer all agree; `confirmPublisherId` is enforced | TEST-API-012, 014, 020, 021 | TODO |
-| T-M4-02 | F-M4-03, 06 | `blockos-publish resign` and the FAIL-11/13 CLI explanations (already registered by …; next sequence and `previousReleaseKey`) | M3 | Re-sign appends to the signer history and sets the status back to PENDING; exit code 3 with decoded messages | TEST-CLI-004, TEST-FAIL-011, 013 | TODO |
-| T-M4-03 | F-M4-04 | `blockos_core.verification.evaluate_trust_only`; migration 0004 (`device_software`, docs/04 §3.4); a managed row projected from TRUSTED `InstallationRecorded`; the re-evaluation job (indexer-event and 60 s triggers); REEVALUATION results written on change; ALR-10 with auto-resolve | T-M4-01 | docs/05 §6 exactly | TEST-INT-020 | TODO |
-| T-M4-04 | F-M4-05 | API-SW-04 provenance (REGISTERED, APPROVED, REVOKED, RESIGNED and SIGNER_KEY_REVOKED events) + SCR-07 skeleton | T-M4-01 | The provenance timeline renders from chain-event read models | (E2E in M6) | TODO |
-| T-M4-05 | F-M4-01, 02 | SCR-03 lifecycle actions: suspend, reinstate, revoke (type-to-confirm), add key, revoke key (reason + replacement, COMPROMISED guidance listing signed releases) | T-M4-01 | Per docs/09 SCR-03 | E2E smoke | TODO |
-| T-M4-06 | F-M4-06 | FAIL-09 (lost key) and FAIL-10 (compromised key, rogue release) flows | T-M4-01…03 | The verdict sequences in docs/17 | TEST-FAIL-009, 010 | TODO |
-| T-M4-07 | F-M4-06 | `seed_demo` stages 6–7; `demo_drop genuine-1.2.0`; certify DEMO-6 | T-M4-01…06 | `certify_demo --demos 1-6` PASS | TEST-DEMO-006 | TODO |
+| T-M4-01 | F-M4-01, 02 | Relayer actions `addKey`, `revokeKey`, `suspendPublisher`, `reinstatePublisher` and `revokePublisher` (4-part rule, each with a getter check), plus API-PUB-04/05/06, API-KEY-01/02 and API-KEY-03 | M3 | Each action is CONFIRMED only when the receipt, event, getter and indexer all agree; `confirmPublisherId` is enforced | TEST-API-012, 014, 020, 021 | DONE |
+| T-M4-02 | F-M4-03, 06 | `blockos-publish resign` and the FAIL-11/13 CLI explanations (already registered by …; next sequence and `previousReleaseKey`) | M3 | Re-sign appends to the signer history and sets the status back to PENDING; exit code 3 with decoded messages | TEST-CLI-004, TEST-FAIL-011, 013 | DONE |
+| T-M4-03 | F-M4-04 | `blockos_core.verification.evaluate_trust_only`; migration 0004 (`device_software`, docs/04 §3.4); a managed row projected from TRUSTED `InstallationRecorded`; the re-evaluation job (indexer-event and 60 s triggers); REEVALUATION results written on change; ALR-10 with auto-resolve | T-M4-01 | docs/05 §6 exactly | TEST-INT-020 | DONE |
+| T-M4-04 | F-M4-05 | API-SW-04 provenance (REGISTERED, APPROVED, REVOKED, RESIGNED and SIGNER_KEY_REVOKED events) + SCR-07 skeleton | T-M4-01 | The provenance timeline renders from chain-event read models | (E2E in M6) | DONE |
+| T-M4-05 | F-M4-01, 02 | SCR-03 lifecycle actions: suspend, reinstate, revoke (type-to-confirm), add key, revoke key (reason + replacement, COMPROMISED guidance listing signed releases) | T-M4-01 | Per docs/09 SCR-03 | E2E smoke | DONE |
+| T-M4-06 | F-M4-06 | FAIL-09 (lost key) and FAIL-10 (compromised key, rogue release) flows | T-M4-01…03 | The verdict sequences in docs/17 | TEST-FAIL-009, 010 | DONE |
+| T-M4-07 | F-M4-06 | `seed_demo` stages 6–7; `demo_drop genuine-1.2.0`; certify DEMO-6 | T-M4-01…06 | `certify_demo --demos 1-6` PASS | TEST-DEMO-006 | DONE |
+
+**M4 implementation notes (2026-09-25).** None of these is an architecture deviation, and none needs an ADR:
+- **T-M4-01:** API-KEY-03 (`GET /keys/{keyAddress}`) and API-SW-04 (`GET /software/{id}/provenance`) are docs/08 endpoints that had not been delivered. M4 adds them because SCR-03 (the FAIL-10 review list) and SCR-07 need them.
+- **T-M4-03, managed items:** minimal `device_software` rows for BlockOS-installed items are projected by the indexer from TRUSTED `InstallationRecorded` events, which are chain-sourced; docs/04 §4 lists "ingest, re-evaluation" as writers. The row key is `sha256("blockos-managed/" + softwareId)`. The M5 registry collector (F-M5-04) must link or merge these rows with their Uninstall entries.
+- **T-M4-03, re-evaluation:** the job uses `blockos_core.verification.evaluate_trust_only`, the frozen check order with the on-chain fileHash (integrity NOT_CHECKED). An unreachable chain skips the whole pass, so the chain never produces a verdict change it can't back.
+- **T-M4-03, ALR-10:** ALR-10 also auto-resolves when the release is no longer the installed one (an upgrade), which keeps its dedupe key `{deviceId}|{releaseKey}` meaningful.
+- **T-M4-03, defect fixed:** the M2 `ReleaseReSigned` projection used one SQL parameter as both a value and a comparison. PostgreSQL rejected it with AmbiguousParameter, which stalled the indexer on the first re-sign. The fix uses separate parameters, and TEST-INT-020 now asserts the signer-history read model.
+- **T-M4-06:** FAIL-10's rogue release is modelled as one approved before the compromise was discovered. Only an APPROVED release can verify as KEY_REVOKED; a PENDING one stops at step 2 (NOT_APPROVED).
+- **T-M4-07:** the E2E helper reuses one session per role, because the growing suite exceeded the docs/10 login limit of 10 per minute per IP. The backend limit is unchanged.
 
 ## 6. M3–M8 — Features (refined at each milestone start)
 
@@ -187,12 +196,12 @@ flowchart LR
 | F-M3-06 | M3 | Verification-result ingest, alert engine (ALR-01…09), alerts API, WebSocket hub | TEST-API-090, 092, 093 | DONE |
 | F-M3-07 | M3 | SCR-11 (basic), SCR-17 | TEST-E2E-006 | DONE |
 | F-M3-08 | M3 | FAIL-03 and FAIL-08 behaviour and tests; `chain_ctl` and RPC proxy; seed stages 0–5 with devices; certify DEMO-2B … 5 | TEST-FAIL-003, 008, TEST-DEMO-002…005 | DONE |
-| F-M4-01 | M4 | Key management API and UI | TEST-API-020, 021 | TODO |
-| F-M4-02 | M4 | Publisher lifecycle API and UI (suspend, reinstate, revoke) | TEST-API-012, 014 | TODO |
-| F-M4-03 | M4 | `blockos-publish resign` | TEST-CLI-004 | TODO |
-| F-M4-04 | M4 | Re-evaluation job, minimal `device_software` for managed items, ALR-10 with auto-resolve | TEST-INT-020 | TODO |
-| F-M4-05 | M4 | SCR-07 skeleton | — (E2E in M6) | TODO |
-| F-M4-06 | M4 | FAIL-09, 10, 11, 13; certify DEMO-6 | TEST-FAIL-009…011, 013, TEST-DEMO-006 | TODO |
+| F-M4-01 | M4 | Key management API and UI | TEST-API-020, 021 | DONE |
+| F-M4-02 | M4 | Publisher lifecycle API and UI (suspend, reinstate, revoke) | TEST-API-012, 014 | DONE |
+| F-M4-03 | M4 | `blockos-publish resign` | TEST-CLI-004 | DONE |
+| F-M4-04 | M4 | Re-evaluation job, minimal `device_software` for managed items, ALR-10 with auto-resolve | TEST-INT-020 | DONE |
+| F-M4-05 | M4 | SCR-07 skeleton | — (E2E in M6) | DONE |
+| F-M4-06 | M4 | FAIL-09, 10, 11, 13; certify DEMO-6 | TEST-FAIL-009…011, 013, TEST-DEMO-006 | DONE |
 | F-M5-01 | M5 | Core: Merkle, hash chain, `forensics.verify_window` | TEST-CORE-006…008, 040, 041 | TODO |
 | F-M5-02 | M5 | Event schemas v1, normaliser, AuditWriter, spool | TEST-CORE-051, TEST-AGENT-031 | TODO |
 | F-M5-03 | M5 | Collectors: Watchdog, Security, System, USB, Process (+ UNVERIFIED_EXECUTION), privilege matrix | TEST-AGENT-020…024, 026 | TODO |

@@ -101,7 +101,14 @@ The snapshot is `services/backend/openapi.json`. `scripts/check_interfaces` enfo
 - API-INGEST-03
 - API-ALR-01…05
 
-Two additive fields were also frozen: `VerificationRecordOut.userMessage` and `ReleaseDetailOut.readModelMatchesChain`. The snapshots are `services/backend/openapi.frozen-m2.json` and `openapi.frozen-m3.json`. `check_interfaces` ("frozen API contract (additive only)") fails the build when anything in a snapshot is removed or changed; new fields and operations are allowed, as docs/08 §8 permits.
+Two additive fields were also frozen: `VerificationRecordOut.userMessage` and `ReleaseDetailOut.readModelMatchesChain`. The snapshots are `services/backend/openapi.frozen-m2.json` and `openapi.frozen-m3.json`.
+
+**Freeze record:** the 7 operations delivered in M4 were frozen on **2026-09-25 at the M4 exit**. They are:
+- API-PUB-04/05/06
+- API-KEY-01/02/03
+- API-SW-04
+
+The snapshot is `services/backend/openapi.frozen-m4.json`. `check_interfaces` ("frozen API contract (additive only)") fails the build when anything in a snapshot is removed or changed; new fields and operations are allowed, as docs/08 §8 permits.
 
 An **ACCEPTED** change to a frozen **contract** interface requires the complete cascade, in this order, within one change set:
 
