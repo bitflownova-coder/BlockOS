@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -110,7 +111,9 @@ def main() -> int:
             "BLOCKED",
             "session not elevated: admin-tier tests skipped (docs/19 section 1)",
         )
-    step(rep, "pytest", [PY, "-m", "pytest", "-q", *markers])
+    # a fresh temp root per run: an elevated run leaves an Administrator-owned pytest-current link behind
+    basetemp = Path(tempfile.gettempdir()) / f"blockos-pytest-{os.getpid()}"
+    step(rep, "pytest", [PY, "-m", "pytest", "-q", f"--basetemp={basetemp}", *markers])
 
     # Contracts
     step(rep, "hardhat compile", ["npx", "hardhat", "compile"], cwd=CONTRACTS)

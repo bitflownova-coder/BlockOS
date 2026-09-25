@@ -243,7 +243,7 @@ M5 is PASS (elevated gate). The gap analysis at M6 start found 16 docs/08 operat
 | T-M6-08 | F-M6-05/06 | Trust-graph and provenance API assertions for the demo dataset | M4 | Nodes/edges match chain state | TEST-API-100, 101 | DONE |
 | T-M6-09 | F-M6-07 | Forensic screens SCR-12 (list), SCR-13 (workspace, stepper, findings, custody trail), SCR-14 (integrity view, proof dialog), SCR-15 (timeline incl. unmonitored intervals), SCR-19 (reports) | T-M6-03…05 | docs/09 screen specs incl. loading/empty/error/offline | TEST-E2E-010 | DONE |
 | T-M6-10 | F-M6-05/06/08/09 | SCR-06 complete, SCR-07 complete + SCR-08, SCR-09 complete (Recharts sparkline), SCR-18 Explorer, SCR-02 CTI + tiles, SCR-16 admin users | T-M6-06…08 | docs/09 specs | TEST-E2E-002…005, 020…023 | PARTIAL (SCR-06 Export PNG BLOCKED on ADR-002) |
-| T-M6-11 | F-M6-10 | Responsive (1280×720, 1024, 768) and chain-offline E2E; certify DEMO-7 Part B; `certify_demo --all`; gate | all | docs/13 M6 exit | TEST-E2E-030, 031, TEST-DEMO-007 (Part B) | TODO |
+| T-M6-11 | F-M6-10 | Responsive (1280×720, 1024, 768) and chain-offline E2E; certify DEMO-7 Part B; `certify_demo --all`; gate | all | docs/13 M6 exit | TEST-E2E-030, 031, TEST-DEMO-007 (Part B) | DONE |
 
 **M6 implementation notes (2026-09-25):**
 - **T-M6-01, custody enrolment:** the backend itself creates the custody key if missing and, when CUSTODY-LOG is not enrolled with it, asks the relayer to `enrollDevice` it at start (docs/07 §9 "through the relayer"); `bootstrap_dev`/`reset_dev` therefore need no extra step. The custody epoch is the device row's epoch (1 on a fresh chain).
@@ -284,16 +284,16 @@ M5 is PASS (elevated gate). The gap analysis at M6 start found 16 docs/08 operat
 | F-M5-07 | M5 | Heartbeat, health monitor, ALR-13/14/24, SCR-09 (basic) | TEST-AGENT-032, TEST-API-072, 073 | DONE |
 | F-M5-08 | M5 | Device disable and re-enrolment (epochs), SEQUENCE_RESET, alert rules ALR-11 … 22 | TEST-API-062, 063, 091 | DONE |
 | F-M5-09 | M5 | Tamper harness and scripts (`demo_generate_events`, `demo_tamper`); FAIL tests; certify DEMO-7A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014, TEST-DEMO-007 (Part A) | DONE |
-| F-M6-01 | M6 | Investigations API, runs, findings, conclude | TEST-API-081, 082 | TODO |
-| F-M6-02 | M6 | CUSTODY-LOG writer, sealer and anchorer; custody actions across the API | TEST-API-083 | TODO |
-| F-M6-03 | M6 | Evidence reports (HTML + JSON) and download verification | TEST-API-120 | TODO |
-| F-M6-04 | M6 | Spool export and spool-assisted localisation | TEST-TAMPER-006 | TODO |
-| F-M6-05 | M6 | Trust Graph complete (SCR-06) | TEST-API-100, TEST-E2E-020 | TODO |
-| F-M6-06 | M6 | Provenance complete (SCR-07), SCR-08 | TEST-API-101, TEST-E2E-004, 021 | TODO |
-| F-M6-07 | M6 | Forensic screens SCR-12, 13, 14, 15, 19 | TEST-E2E-010 | TODO |
-| F-M6-08 | M6 | SCR-09 complete, SCR-18 Explorer | TEST-API-110, TEST-E2E-022, 023 | TODO |
-| F-M6-09 | M6 | Security Center complete + CTI; SCR-16 admin | TEST-CORE-050, TEST-API-121, TEST-E2E-002, 003 | TODO |
-| F-M6-10 | M6 | Responsive and offline E2E; certify DEMO-7B; full certification | TEST-E2E-030, 031, TEST-DEMO-007 (Part B) | TODO |
+| F-M6-01 | M6 | Investigations API, runs, findings, conclude | TEST-API-081, 082 | DONE |
+| F-M6-02 | M6 | CUSTODY-LOG writer, sealer and anchorer; custody actions across the API | TEST-API-083 | DONE |
+| F-M6-03 | M6 | Evidence reports (HTML + JSON) and download verification | TEST-API-120 | DONE |
+| F-M6-04 | M6 | Spool export and spool-assisted localisation | TEST-TAMPER-006 | DONE |
+| F-M6-05 | M6 | Trust Graph complete (SCR-06) | TEST-API-100, TEST-E2E-020 | PARTIAL (Export PNG, ADR-002) |
+| F-M6-06 | M6 | Provenance complete (SCR-07), SCR-08 | TEST-API-101, TEST-E2E-004, 021 | DONE |
+| F-M6-07 | M6 | Forensic screens SCR-12, 13, 14, 15, 19 | TEST-E2E-010 | DONE |
+| F-M6-08 | M6 | SCR-09 complete, SCR-18 Explorer | TEST-API-110, TEST-E2E-022, 023 | DONE |
+| F-M6-09 | M6 | Security Center complete + CTI; SCR-16 admin | TEST-CORE-050, TEST-API-121, TEST-E2E-002, 003 | DONE |
+| F-M6-10 | M6 | Responsive and offline E2E; certify DEMO-7B; full certification | TEST-E2E-030, 031, TEST-DEMO-007 (Part B) | DONE |
 | F-M7-01 | M7 | Permission sweep and PUBLISHER scoping | TEST-API-004, 130 | TODO |
 | F-M7-02 | M7 | Observability completeness and correlation propagation | TEST-API-140 | TODO |
 | F-M7-03 | M7 | Remaining failure tests (FAIL-15, 16) and a full FAIL regression | TEST-FAIL-015, 016 (+ all) | TODO |

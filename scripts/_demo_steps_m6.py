@@ -6,13 +6,13 @@ TEST-E2E-010 (Playwright); this step certifies the demo data end to end through 
 
 from __future__ import annotations
 
-import hashlib
 import urllib.request
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from _demo import API, call, login, wait_for
 from blockos_core import canonical
+from blockos_core.hashing import sha256_hex
 
 Row = tuple[str, str, str]
 DEVICE = "LAB-PC-01"
@@ -72,7 +72,7 @@ def demo7b(_agent: Any = None) -> list[Row]:
     ok = True
     for fmt, stored in (("html", report["htmlSha256"]), ("json", report["jsonSha256"])):
         data, header = _download(token, report["id"], fmt)
-        actual = "0x" + hashlib.sha256(data).hexdigest()
+        actual = sha256_hex(data)
         ok = ok and actual == stored == header
     rows.append(("report exported; both files re-hash to the stored SHA-256", _ok(ok),
                  f"{report['fileNames']['html']} {report['htmlSha256'][:14]}…"))  # fmt: skip
