@@ -23,9 +23,19 @@ DEMOS = {
     "7A": "DEMO-7 Part A audit tamper (M5)",
     "7B": "DEMO-7 Part B investigation + report (M6)",
 }
-IMPLEMENTED = ("1", "2A", "2B", "3", "4", "5", "6", "7A")
-AGENT_DEMOS = ("2B", "3", "4", "5", "6", "7A")
-START_STAGE = {"1": 1, "2A": 2, "2B": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7A": 3}  # DEMO-7: any stage >= 3
+IMPLEMENTED = ("1", "2A", "2B", "3", "4", "5", "6", "7A", "7B")
+AGENT_DEMOS = ("2B", "3", "4", "5", "6", "7A", "7B")
+START_STAGE = {
+    "1": 1,
+    "2A": 2,
+    "2B": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7A": 3,
+    "7B": 3,
+}  # DEMO-7: any stage >= 3
 Step = tuple[
     str, Callable[..., list[tuple[str, str, str]]], bool
 ]  # (demo key, step, needs the running agent)
@@ -37,6 +47,7 @@ def plan(selection: list[str]) -> list[Step]:
     from _demo_steps_m3 import demo2b_held, demo2b_install, demo3, demo4, demo5
     from _demo_steps_m4 import demo6
     from _demo_steps_m5 import demo7a
+    from _demo_steps_m6 import demo7b
 
     steps: list[Step] = []
     if "1" in selection:
@@ -52,7 +63,10 @@ def plan(selection: list[str]) -> list[Step]:
         (key, fn, True)
         for key, fn in (("3", demo3), ("4", demo4), ("5", demo5), ("6", demo6), ("7A", demo7a))
         if key in selection
+        or (key == "7A" and "7B" in selection)  # Part B continues Part A's tampered evidence
     ]
+    if "7B" in selection:
+        steps.append(("7B", demo7b, True))
     return steps
 
 
