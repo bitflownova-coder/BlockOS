@@ -57,5 +57,8 @@ class Heartbeater:
             self.sent += 1
             return True
         except (BackendUnreachable, BackendError) as exc:  # the agent keeps running (P6)
-            log.warning("heartbeat not delivered", extra={"error": str(exc)})
+            log.warning(
+                "heartbeat not delivered",
+                extra={"code": getattr(exc, "code", "BLK-AGENT-013"), "error": str(exc)},
+            )
             return False

@@ -195,5 +195,5 @@ class HealthMonitor:
             try:
                 self.step()
             except Exception:  # the job never dies; the next tick retries
-                log.exception("health monitor step failed")
+                log.exception("health monitor step failed", extra={"code": "BLK-DB-008"})
             stop.wait(self.poll_interval)

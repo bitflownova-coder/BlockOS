@@ -28,9 +28,9 @@ ABI_DIR = REPO / "packages" / "abi"
 RPC = "http://127.0.0.1:8545"
 
 
-def node_up() -> bool:
+def node_up(rpc: str = RPC) -> bool:
     try:
-        return Web3(Web3.HTTPProvider(RPC, request_kwargs={"timeout": 2})).eth.chain_id == 31337
+        return Web3(Web3.HTTPProvider(rpc, request_kwargs={"timeout": 2})).eth.chain_id == 31337
     except Exception:
         return False
 
@@ -97,8 +97,8 @@ def _artifact(name: str) -> dict[str, Any]:
     return json.loads((ARTIFACTS / f"{name}.sol" / f"{name}.json").read_text(encoding="utf-8"))
 
 
-def deploy_fresh(tmp_dir: Path, extra_security_admin: str | None = None) -> Chain:
-    w3 = Web3(Web3.HTTPProvider(RPC))
+def deploy_fresh(tmp_dir: Path, extra_security_admin: str | None = None, rpc: str = RPC) -> Chain:
+    w3 = Web3(Web3.HTTPProvider(rpc))
     admin, sec = w3.eth.accounts[10], w3.eth.accounts[11]
     # The dev node lives across many test runs: top up the harness accounts (never #0/#1, the dev/demo roots).
     for account in (admin, sec):
@@ -135,7 +135,7 @@ def deploy_fresh(tmp_dir: Path, extra_security_admin: str | None = None) -> Chai
     path.write_text(
         json.dumps({"chainId": 31337, "abiVersion": "1.0.0", "contracts": refs}), encoding="utf-8"
     )
-    reader = ChainReader(RPC, load_deployments(path), abi_dir=ABI_DIR)
+    reader = ChainReader(rpc, load_deployments(path), abi_dir=ABI_DIR)
     return Chain(w3, admin, sec, contracts, path, reader)
 
 

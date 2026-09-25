@@ -151,7 +151,7 @@ class Installer:
             else:
                 exit_code = self.runner(Path(row.staged_path))
         except OSError as exc:
-            log.error("launch failed: %s", exc)
+            log.error("launch failed: %s", exc, extra={"code": "BLK-AGENT-012"})
             exit_code = -1
         record: InstallRecord | None = None
         try:

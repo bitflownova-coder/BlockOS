@@ -105,6 +105,10 @@ class Indexer:
             )
             raise self.halted
         first = int(state["last_indexed_block"]) + 1
+        if latest < first - 1:  # the chain is shorter than what was indexed: it restarted (FAIL-15)
+            self.halted = BlockOSError("BLK-CHAIN-008", "chain height below the indexed block (chain restarted?)",
+                                       {"block": first - 1, "latest": latest})  # fmt: skip
+            raise self.halted
         if first > latest:
             return 0
         parent = to_hex(bytes(w3.eth.get_block(first)["parentHash"]))
@@ -293,7 +297,7 @@ class Indexer:
                     continue
                 self.chain.reset()  # chain unreachable (FAIL-03): retry later
             except Exception:
-                log.exception("indexer step failed")
+                log.exception("indexer step failed", extra={"code": "BLK-CHAIN-011"})
             stop.wait(interval)
 
     def _behind(self) -> bool:

@@ -31,7 +31,7 @@ class AgentApi:
         self.key = key
         self.client = httpx.Client(base_url=api_url, timeout=10.0, transport=transport)
 
-    def request(self, method: str, path: str, body: Any = None) -> Any:
+    def request(self, method: str, path: str, body: Any = None, correlation_id: str | None = None) -> Any:
         full = API_PREFIX + path
         raw = b"" if body is None else json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ts = canonical.now()
@@ -42,6 +42,8 @@ class AgentApi:
         }
         if body is not None:
             headers["Content-Type"] = "application/json"
+        if correlation_id is not None:  # docs/25 section 5.2 (not part of the signed material)
+            headers["X-Correlation-Id"] = correlation_id
         try:
             resp = self.client.request(method, full, content=raw or None, headers=headers)
         except httpx.TransportError as exc:

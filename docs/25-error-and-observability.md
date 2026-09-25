@@ -40,6 +40,7 @@ Every component — logs, alerts, API responses, the CLI, the dashboard and demo
 | BLK-CHAIN-008 | Indexer parent-hash mismatch (chain restarted or reorganised) | indexer | — | ALR-23 (HIGH) |
 | BLK-CHAIN-009 | Deployments changed (new trust root); indexer refuses to run | indexer | — | ALR-23 (HIGH) |
 | BLK-CHAIN-010 | Nonce conflict / replacement transaction underpriced (the relayer re-syncs the nonce and retries once) | relayer, agent | 409 | — |
+| BLK-CHAIN-011 | Backend chain worker (indexer, chain monitor, re-evaluation) failed unexpectedly; logged with the exception and retried (added in M7, T-M7-02) | indexer, monitor, re-evaluation | — | — |
 
 ### 2.2 CHAIN — registry contract errors (1xx)
 
@@ -105,6 +106,8 @@ Verdict codes are **results, not failures of the API**. `POST /verify` returns t
 | BLK-AGENT-009 | Keystore unlock failed | — |
 | BLK-AGENT-010 | Event queue overflow (file events dropped and counted) | ALR-24 |
 | BLK-AGENT-011 | Enrolment request rejected or expired | — |
+| BLK-AGENT-012 | Gatekeeper or installer processing failure (unexpected; the file stays staged and is retried) (added in M7, T-M7-02) | — |
+| BLK-AGENT-013 | Backend unreachable: heartbeat or upload deferred to the outbox (added in M7, T-M7-02) | — |
 
 ### 2.5 ANCHOR
 
@@ -166,6 +169,7 @@ Verdict codes are **results, not failures of the API**. `POST /verify` returns t
 | BLK-DB-005 | Immutable record modification blocked by trigger (indicates a bug) | 500 |
 | BLK-DB-006 | Invalid application state transition | 409 |
 | BLK-DB-007 | Request validation failed | 422 |
+| BLK-DB-008 | Backend worker failed unexpectedly (health monitor); logged with the exception and retried (added in M7, T-M7-02) | — |
 
 ### 2.9 CLI (`blockos-publish`)
 

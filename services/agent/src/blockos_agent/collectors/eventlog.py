@@ -123,7 +123,7 @@ class EventLogCollector(ThreadedCollector):
                     extra={"code": "BLK-AGENT-004", "collector": self.name},
                 )
                 return DISABLED_NO_PRIVILEGE
-            log.exception("collector failed to open %s", self.channel)
+            log.exception("collector failed to open %s", self.channel, extra={"code": "BLK-AGENT-005"})
             return FAILED
 
     @property

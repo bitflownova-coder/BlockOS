@@ -272,11 +272,33 @@ M6 is PASS. The user approved "start M7". The gap analysis at M7 start found:
 | Task | Feature | Description | Depends | Acceptance criteria | Tests | Status |
 |---|---|---|---|---|---|---|
 | T-M7-01 | F-M7-01 | Permission sweep: every docs/08 operation × {anonymous, SYS, SEC, PUB, FOR} against docs/10 §3.1 (2xx/404 vs 401/403); PUBLISHER scoping sweep over every "own" endpoint with an out-of-scope publisher | M6 | Every cell matches the matrix; any code mismatch fixed in code (the matrix is the spec) | TEST-API-130, TEST-API-004 | DONE |
-| T-M7-02 | F-M7-02 | Correlation propagation and structured logs:<br>• a malformed `X-Correlation-Id` is replaced by a new UUID, and a WARNING is logged;<br>• the agent sends `X-Correlation-Id` per upload batch, anchor attempt and gatekeeper flow;<br>• ingest stores it in `audit_events.correlation_id`, and ingest-derived alerts carry it;<br>• the relayer, indexer and custody log as their own services (`logs/<service>.jsonl`), with `txHash`, `correlationId` and the action id on every state transition | M6 | One correlationId is found in agent log → backend request log → DB rows → alert; one relayer flow is traced request → chain_actions → relayer log with txHash → CUSTODY_ACTION payload; every log line satisfies docs/25 §5.1 (required fields; a `BLK-*` code on WARNING and above) | TEST-API-140 | TODO |
-| T-M7-03 | F-M7-03 | FAIL-15 and FAIL-16:<br>• FAIL-15: a dedicated Hardhat node is restarted and the contracts redeployed, so the backend refuses to index (BLK-CHAIN-009), with ALR-23 HIGH, `/health/ready` 503 and `/chain/status.indexerHalted`.<br>• FAIL-16: the relayer maps `Web3RPCError` insufficient funds to FAILED BLK-CHAIN-007 and raises ALR-23 HIGH; BLK-CHAIN-006 actions from the last hour are reconciled every 30 s (mined later → CONFIRMED).<br>• Full FAIL regression. | M6 | docs/17 §2 FAIL-15/16 behaviour observed; every TEST-FAIL-001…016 passes | TEST-FAIL-015, 016 (+ all) | TODO |
+| T-M7-02 | F-M7-02 | Correlation propagation and structured logs:<br>• a malformed `X-Correlation-Id` is replaced by a new UUID, and a WARNING is logged;<br>• the agent sends `X-Correlation-Id` per upload batch, anchor attempt and gatekeeper flow;<br>• ingest stores it in `audit_events.correlation_id`, and ingest-derived alerts carry it;<br>• the relayer, indexer and custody log as their own services (`logs/<service>.jsonl`), with `txHash`, `correlationId` and the action id on every state transition | M6 | One correlationId is found in agent log → backend request log → DB rows → alert; one relayer flow is traced request → chain_actions → relayer log with txHash → CUSTODY_ACTION payload; every log line satisfies docs/25 §5.1 (required fields; a `BLK-*` code on WARNING and above) | TEST-API-140 | DONE |
+| T-M7-03 | F-M7-03 | FAIL-15 and FAIL-16:<br>• FAIL-15: a dedicated Hardhat node is restarted and the contracts redeployed, so the backend refuses to index (BLK-CHAIN-009), with ALR-23 HIGH, `/health/ready` 503 and `/chain/status.indexerHalted`.<br>• FAIL-16: the relayer maps `Web3RPCError` insufficient funds to FAILED BLK-CHAIN-007 and raises ALR-23 HIGH; BLK-CHAIN-006 actions from the last hour are reconciled every 30 s (mined later → CONFIRMED).<br>• Full FAIL regression. | M6 | docs/17 §2 FAIL-15/16 behaviour observed; every TEST-FAIL-001…016 passes | TEST-FAIL-015, 016 (+ all) | DONE |
 | T-M7-04 | F-M7-04 | Evaluation harness:<br>• `scripts/eval_env.py`, `scripts/run_eval.ps1` (+ `run_eval.py`), seed 20261005;<br>• `evaluation/baselines/db_only_verify.py` (`db_only_registry` in `blockos_eval`);<br>• E1–E6 drivers, `evaluation/load/agent_load.py`, `ingest_replay.py`;<br>• the TEST-TAMPER-007 campaign harness;<br>• `evaluation/analysis/*.py` (pandas + matplotlib; bootstrap CI with numpy);<br>• pandas, matplotlib and numpy installed at pinned versions | T-M7-02 | Each experiment runs end to end at reduced size (smoke) in pytest; the analysis regenerates every chart from CSVs only | TEST-PERF-001…008 (smoke), TEST-TAMPER-007 | TODO |
 | T-M7-05 | F-M7-05 | Run E1–E6 with the docs/12 §2 methodology (full sizes); commit raw CSVs, charts and `env.json` under `evaluation/results/<run>/`; deviations in `DEVIATIONS.md` | T-M7-04 | Results reproduce from `run_eval.ps1 all`; nothing edited by hand | — | TODO |
 | T-M7-06 | F-M7-06 | NFR measured-value report (docs/15 §3 status column: met / not met with the value and its source); TEST-DEMO-008 (`reset_demo` returns to the post-seed state reproducibly, with the duration asserted against NFR-005 and recorded); TEST-DEMO-009 (`bootstrap_dev` from a clean clone → running environment, `check_env` PASS) | T-M7-05 | Each NFR TARGET has a measured value; both demo tests pass | TEST-DEMO-008, 009, TEST-PERF-004, 005 | TODO |
+
+**M7 implementation notes (2026-09-26):**
+- **T-M7-01:**
+  - The sweep derives the operation list from the application's OpenAPI document, so a new endpoint without a matrix row fails the test.
+  - Writes are probed with a missing resource or an invalid body, so no state changes; an allowed role gets 404/409/422 (authorised), a forbidden one 403 BLK-AUTH-002.
+  - The code matched docs/10 §3.1 on every cell, and no code change was needed.
+- **T-M7-02, service names:** the indexer, relayer and custody workers run inside the backend process, and now log as their own services to `logs/indexer|relayer|custody.jsonl` (`blockos_core.logging.configure_logging(routes=…)`).
+  - `blockos install` logs as `install`.
+  - The publisher CLI and the scripts use `service_logger` (their own `./logs/<service>.jsonl`, console unchanged).
+- **T-M7-02, correlation IDs:**
+  - A malformed `X-Correlation-Id` is replaced by a fresh UUID with a WARNING (BLK-DB-007), because the DB columns are UUID. The M2 health tests used non-UUID sample values; they now use UUIDs with the same assertions, and a new test covers the replacement.
+  - The agent keeps an anchor attempt's correlationId in the BATCH outbox payload under the reserved key `_correlationId`, removed before upload (the frozen API bodies forbid extra fields), and sends it as the header.
+- **T-M7-02, new codes:** four codes were added to docs/25 (docs/24 §2 MAY): BLK-CHAIN-011, BLK-DB-008, BLK-AGENT-012 and BLK-AGENT-013 (unexpected worker failures, and "backend unreachable"). The static half of TEST-API-140 requires a code on every WARNING-or-higher log call, and every code literal must be catalogued exactly once.
+- **T-M7-03, FAIL-16:** web3 7 raises node refusals as `Web3RPCError`, not `ValueError`, and Hardhat's wording is "doesn't have enough funds". Both are now mapped to BLK-CHAIN-007.
+  - The insufficient-funds ALR-23 uses dedupe `relayer|{hour}` rather than docs/16's `chain|{hour}`: the chain monitor auto-resolves `chain|…` on reachability, which would clear a funding problem within seconds. It resolves on the next successful send.
+  - The monitor now resolves only `chain|…` keys.
+- **T-M7-03, FAIL-15:**
+  - A restart under a running backend leaves the chain shorter than the indexed height. The indexer now halts with BLK-CHAIN-008 (previously it waited silently until the new chain grew past the old height).
+  - A backend started after a redeploy halts with BLK-CHAIN-009 (the deployments file carries `deployedAt`).
+  - `/chain/status` no longer returns 500 when the deployment's contracts are gone (custody status is `null`).
+  - The dashboard shows "⚠ indexer halted (BLK-…)".
+  - The test runs its own Hardhat node on a free port, so the shared node is never restarted.
 
 ## 6. M3–M8 — Features (refined at each milestone start)
 
@@ -316,8 +338,8 @@ M6 is PASS. The user approved "start M7". The gap analysis at M7 start found:
 | F-M6-09 | M6 | Security Center complete + CTI; SCR-16 admin | TEST-CORE-050, TEST-API-121, TEST-E2E-002, 003 | DONE |
 | F-M6-10 | M6 | Responsive and offline E2E; certify DEMO-7B; full certification | TEST-E2E-030, 031, TEST-DEMO-007 (Part B) | DONE |
 | F-M7-01 | M7 | Permission sweep and PUBLISHER scoping | TEST-API-004, 130 | TODO |
-| F-M7-02 | M7 | Observability completeness and correlation propagation | TEST-API-140 | TODO |
-| F-M7-03 | M7 | Remaining failure tests (FAIL-15, 16) and a full FAIL regression | TEST-FAIL-015, 016 (+ all) | TODO |
+| F-M7-02 | M7 | Observability completeness and correlation propagation | TEST-API-140 | DONE |
+| F-M7-03 | M7 | Remaining failure tests (FAIL-15, 16) and a full FAIL regression | TEST-FAIL-015, 016 (+ all) | DONE |
 | F-M7-04 | M7 | Evaluation harness and baselines (DB-only verifier, DB-only log verifier, load generators) | TEST-PERF-001…008 | TODO |
 | F-M7-05 | M7 | Run E1–E6; analysis scripts; charts | — | TODO |
 | F-M7-06 | M7 | NFR measured-value report; reset-time and bootstrap certification | TEST-DEMO-008, 009 | TODO |

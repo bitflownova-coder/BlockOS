@@ -1,9 +1,10 @@
 import json
 import logging
+import pathlib
 
 import pytest
 from blockos_core.errors import BlockOSError
-from blockos_core.logging import JsonLinesFormatter, format_timestamp
+from blockos_core.logging import JsonLinesFormatter, configure_logging, format_timestamp, service_logger
 
 
 def _record(**extra: object) -> logging.LogRecord:
@@ -44,3 +45,45 @@ def test_blockos_error_body_and_code_validation() -> None:
     }
     with pytest.raises(ValueError):
         BlockOSError("BLK-VAL-001", "bad area")
+
+
+def test_routed_loggers_write_their_own_service_file(tmp_path: pathlib.Path) -> None:
+    """docs/25 section 5.1: the backend process hosts the indexer, relayer and custody workers; each logs as itself."""
+    configure_logging("backend", tmp_path, routes={"relayer": "relayer", "indexer": "indexer"}, stderr=False)
+    try:
+        logging.getLogger("relayer").info("sent", extra={"txHash": "0x" + "ab" * 32})
+        logging.getLogger("indexer.sub").warning("halt", extra={"code": "BLK-CHAIN-009"})
+        logging.getLogger("backend").info("request")
+        for handler in logging.getLogger().handlers:
+            handler.flush()
+
+        def lines(name: str) -> list[dict[str, object]]:
+            return [
+                json.loads(x) for x in (tmp_path / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+
+        assert [(e["service"], e["message"]) for e in lines("relayer")] == [("relayer", "sent")]
+        assert [(e["service"], e["code"]) for e in lines("indexer")] == [("indexer", "BLK-CHAIN-009")]
+        assert [(e["service"], e["message"]) for e in lines("backend")] == [("backend", "request")]
+    finally:
+        configure_logging("backend", None, stderr=False)
+
+
+def test_unknown_routed_service_rejected() -> None:
+    with pytest.raises(ValueError):
+        JsonLinesFormatter("backend", {"x": "not-a-service"})
+
+
+def test_service_logger_writes_its_own_file_without_touching_root(tmp_path: pathlib.Path) -> None:
+    root_handlers = list(logging.getLogger().handlers)
+    log = service_logger("publisher-cli", tmp_path)
+    assert service_logger("publisher-cli", tmp_path) is log and len(log.handlers) == 1  # idempotent
+    log.error("release failed", extra={"code": "BLK-CLI-005"})
+    for handler in log.handlers:
+        handler.flush()
+    entry = json.loads((tmp_path / "publisher-cli.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+    assert (entry["service"], entry["level"], entry["code"]) == ("publisher-cli", "ERROR", "BLK-CLI-005")
+    assert logging.getLogger().handlers == root_handlers
+    for handler in list(log.handlers):
+        log.removeHandler(handler)
+        handler.close()

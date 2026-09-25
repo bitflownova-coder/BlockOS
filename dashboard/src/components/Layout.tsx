@@ -49,6 +49,16 @@ export function Layout() {
           chain-derived values are marked ⚠ stale.
         </div>
       )}
+      {chain.data?.indexerHalted && (
+        <div
+          role="alert"
+          data-testid="indexer-halted-banner"
+          className="bg-amber-700 px-4 py-2 text-sm text-white"
+        >
+          ⚠ indexer halted ({chain.data.indexerHalted}) — read models are frozen; verdicts, gatekeeping and
+          anchoring still use the chain directly. Recovery: scripts/reset_dev.
+        </div>
+      )}
       {expiringSoon && (
         <div className="bg-amber-100 px-4 py-1 text-sm text-amber-900">
           Your session expires in under 2 minutes.

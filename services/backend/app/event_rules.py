@@ -30,6 +30,7 @@ def _raise(conn: Connection, changed: Changed, env: dict[str, Any], rule: str, s
     alert, created = raise_alert(
         conn, rule=rule, severity=severity, title=title, description=description or title, dedupe_key=dedupe,
         device_id=env["deviceId"], related_event={"deviceId": env["deviceId"], "epoch": env["epoch"], "seq": env["seq"]},
+        correlation_id=env.get("_correlationId"),
     )  # fmt: skip
     changed.append((alert, "alert.created" if created else "alert.updated"))
 

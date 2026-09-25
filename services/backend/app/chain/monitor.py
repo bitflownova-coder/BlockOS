@@ -61,7 +61,9 @@ class ChainMonitor:
                 changed.append((alert, "alert.created" if created else "alert.updated"))
             elif reachable:
                 self.first_failure = None
-                for row in auto_resolve(conn, "ALR-23", f"chain reachable again at block {block}"):
+                for row in auto_resolve(
+                    conn, "ALR-23", f"chain reachable again at block {block}", dedupe_prefix="chain|"
+                ):  # not the relayer-funds alert (FAIL-16)
                     changed.append((row, "alert.updated"))
             else:
                 now = self.clock()
@@ -80,5 +82,5 @@ class ChainMonitor:
             try:
                 self.step()
             except Exception:
-                log.exception("chain monitor step failed")
+                log.exception("chain monitor step failed", extra={"code": "BLK-CHAIN-011"})
             stop.wait(self.poll_interval)

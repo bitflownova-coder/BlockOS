@@ -263,7 +263,8 @@ class Gatekeeper:
             "fileHash": file_hash, "installerState": state,
         })  # fmt: skip
         log.info("verdict", extra={"stagingId": staging_id, "verdict": result.verdict, "installerState": state,
-                                   "releaseKey": result.release_key})  # fmt: skip
+                                   "releaseKey": result.release_key, "correlationId": result.correlation_id,
+                                   "deviceId": self.cfg.device_id})  # fmt: skip
 
     def quarantine(self, row: StagedFile, result: VerificationResult) -> Path:
         source_dir = Path(row.staged_path).parent
@@ -311,12 +312,12 @@ class Gatekeeper:
                 if staging_id:
                     self.verify(staging_id)
             except Exception:
-                log.exception("gatekeeper failed on %s", path)
+                log.exception("gatekeeper failed on %s", path, extra={"code": "BLK-AGENT-012"})
         for staging_id in self.due_for_reverify():
             try:
                 self.verify(staging_id)
             except Exception:
-                log.exception("re-verification failed for %s", staging_id)
+                log.exception("re-verification failed for %s", staging_id, extra={"code": "BLK-AGENT-012"})
 
 
 def _read_manifest(path: Path) -> tuple[str | None, ReleaseManifest | None]:
@@ -348,4 +349,4 @@ def _write_placeholder(original: Path, staging_id: str) -> None:
             encoding="utf-8",
         )
     except OSError:
-        log.warning("could not write placeholder for %s", original)
+        log.warning("could not write placeholder for %s", original, extra={"code": "BLK-AGENT-007"})

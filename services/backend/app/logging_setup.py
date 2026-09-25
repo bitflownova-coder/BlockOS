@@ -8,9 +8,12 @@ from pathlib import Path
 import structlog
 from blockos_core.logging import configure_logging
 
+WORKER_SERVICES = {"indexer": "indexer", "relayer": "relayer", "custody": "custody"}
+
 
 def setup_logging(log_dir: Path | None) -> None:
-    configure_logging("backend", log_dir)
+    # the worker threads log as their own services (docs/25 section 5.1): logs/indexer|relayer|custody.jsonl
+    configure_logging("backend", log_dir, routes=WORKER_SERVICES)
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,

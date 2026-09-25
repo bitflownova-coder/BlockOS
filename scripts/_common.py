@@ -129,6 +129,18 @@ class Report:
             k: sum(1 for r in self.rows if r[1] == k) for k in ("PASS", "FAIL", "WARN", "SKIPPED", "BLOCKED")
         }
         print("  " + "  ".join(f"{k}={v}" for k, v in counts.items()))
+        self._log()
+
+    def _log(self) -> None:
+        """docs/25 section 5.1: service "scripts" writes JSON lines to ./logs/scripts.jsonl (one per result row)."""
+        from blockos_core.logging import service_logger
+
+        log = service_logger("scripts", REPO_ROOT / "logs")
+        for check, result, detail in self.rows:
+            log.info(
+                "check",
+                extra={"report": self.title, "check": check, "result": result, "detail": detail[:300]},
+            )
 
     @property
     def failed(self) -> bool:

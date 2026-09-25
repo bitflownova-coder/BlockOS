@@ -17,6 +17,7 @@ Later batches wait while an earlier one is PENDING_ANCHOR (not yet due) or FAILE
 from __future__ import annotations
 
 import logging
+import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -36,7 +37,7 @@ BACKOFF_S = (10, 30, 90)
 UNREACHABLE_RETRY_S = 30
 
 
-def report_batch(spool: Spool, batch_id: str) -> None:
+def report_batch(spool: Spool, batch_id: str, correlation_id: str | None = None) -> None:
     """Queue a BATCH upload for the batch's current state (API-INGEST-02; idempotent per batchId + state)."""
     with spool._lock:
         row = spool.db.execute("SELECT * FROM batches WHERE batch_id = ?", (batch_id,)).fetchone()
@@ -49,6 +50,7 @@ def report_batch(spool: Spool, batch_id: str) -> None:
         "lastChainHash": b["last_chain_hash"], "previousBatchRoot": b["previous_batch_root"], "state": b["state"],
         "sealedAt": b["sealed_at"], "anchorTxHash": b["anchor_tx_hash"], "anchorBlock": b["anchor_block"],
         "lastErrorCode": b["last_error_code"],
+        **({"_correlationId": correlation_id} if correlation_id else {}),
     })  # fmt: skip
 
 
@@ -143,6 +145,7 @@ class Anchorer:
         self.key = device_key
         self.device_id = device_id
         self.clock = clock
+        self.correlation_id: str | None = None  # one per anchor attempt (docs/25 section 5.2)
 
     def _update(self, batch_id: str, **fields: Any) -> None:
         sets = ", ".join(f"{k} = :{k}" for k in fields)
@@ -153,13 +156,17 @@ class Anchorer:
         self._update(b["batch_id"], state="ANCHORED", anchor_tx_hash=tx, anchor_block=block, anchored_at=canonical.now(),
                      last_error_code=None, next_attempt_at=None)  # fmt: skip
         self.spool.set(last_anchored_seq=str(b["last_seq"]), last_anchored_root=b["merkle_root"])
-        report_batch(self.spool, b["batch_id"])
-        log.info("batch anchored", extra={"batchId": b["batch_id"], "txHash": tx})
+        report_batch(self.spool, b["batch_id"], self.correlation_id)
+        log.info(
+            "batch anchored",
+            extra={"batchId": b["batch_id"], "txHash": tx, "correlationId": self.correlation_id},
+        )
 
     def _failed(self, b: dict[str, Any], code: str) -> None:
         self._update(b["batch_id"], state="FAILED_ANCHOR", last_error_code=code, next_attempt_at=None)
-        report_batch(self.spool, b["batch_id"])
-        log.error("batch FAILED_ANCHOR", extra={"batchId": b["batch_id"], "code": code})
+        report_batch(self.spool, b["batch_id"], self.correlation_id)
+        log.error("batch FAILED_ANCHOR", extra={"batchId": b["batch_id"], "code": code,
+                                                "correlationId": self.correlation_id})  # fmt: skip
 
     def pending(self) -> list[dict[str, Any]]:
         """Batches of the CURRENT epoch only: after re-enrolment the old epoch's key has lost the AGENT role, so its
@@ -187,6 +194,7 @@ class Anchorer:
         return outcomes
 
     def _anchor_one(self, b: dict[str, Any]) -> str:
+        self.correlation_id = str(uuid.uuid4())
         try:
             tx, block = anchor_batch(self.chain, self.key, self.device_id, b)
             self._anchored(b, tx, block)

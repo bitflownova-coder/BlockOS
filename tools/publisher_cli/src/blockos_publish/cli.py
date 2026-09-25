@@ -18,6 +18,7 @@ from blockos_core import canonical, ids
 from blockos_core.enums import KeyStatus, PublisherStatus
 from blockos_core.errors import BlockOSError
 from blockos_core.hashing import sha256_file
+from blockos_core.logging import service_logger
 from blockos_core.signing import (
     ReleaseFields,
     address_of,
@@ -348,10 +349,15 @@ def _is(exc: BaseException, name: str) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # docs/25 section 5.1: service "publisher-cli", JSON lines in ./logs/ for CLI runs (the console stays human)
+    log = service_logger("publisher-cli", Path("logs"))
+    command = next((a for a in (sys.argv[1:] if argv is None else argv) if not a.startswith("-")), "")
     try:
         app(args=argv, standalone_mode=False)
+        log.info("command completed", extra={"command": command})
         return 0
     except BlockOSError as exc:
+        log.error(exc.message, extra={"code": exc.code, "command": command, "details": exc.details})
         chain_code = exc.details.get("code") if exc.code == "BLK-CLI-005" else None
         message = {"code": exc.code, "message": exc.message, "details": exc.details}
         if chain_code:

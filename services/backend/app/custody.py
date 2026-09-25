@@ -32,6 +32,7 @@ from blockos_core.signing import address_of, create_keystore, load_keystore
 from eth_account import Account
 from sqlalchemy.engine import Connection
 from web3 import Web3
+from web3.exceptions import BadFunctionCallOutput
 
 from .db import Database, execute, one, rows
 
@@ -128,7 +129,7 @@ def record_now(db: Database, action: str, target_type: str, target_id: str, **kw
         with db.engine.begin() as conn:
             return record(conn, action, target_type, target_id, **kw)
     except Exception:  # custody must never break the action it records
-        log.exception("custody record failed", extra={"action": action})
+        log.exception("custody record failed", extra={"code": "BLK-ANCHOR-009", "action": action})
         return None
 
 
@@ -171,7 +172,7 @@ class Custody:
         """API-SYS-03 custodyDeviceStatus: ACTIVE, PENDING_ENROLMENT, NOT_ENROLLED or None (chain unreachable)."""
         try:
             active, agent, _ = self.chain_device()
-        except BlockOSError:
+        except (BlockOSError, BadFunctionCallOutput):  # unreachable, or no contract code (FAIL-15 restart)
             return None
         if active and agent == self.address.lower():
             return "ACTIVE"
@@ -307,5 +308,5 @@ class Custody:
             except BlockOSError as exc:
                 log.warning("custody step deferred", extra={"code": exc.code})
             except Exception:
-                log.exception("custody step failed")
+                log.exception("custody step failed", extra={"code": "BLK-ANCHOR-009"})
             stop.wait(self.poll_interval)

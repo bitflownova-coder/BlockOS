@@ -99,14 +99,20 @@ class Api:
 
 
 def make_api(
-    tmp_path: Path, rpc_url: str = "http://127.0.0.1:8545", db_url: str | None = None
+    tmp_path: Path,
+    rpc_url: str = "http://127.0.0.1:8545",
+    db_url: str | None = None,
+    deploy_rpc: str | None = None,
 ) -> Iterator[Api]:
+    """`deploy_rpc` is the node the contracts are deployed on (default: the dev node); `rpc_url` is what the backend
+    uses (it may be a proxy in front of it, FAIL-03, or a dedicated node, FAIL-15)."""
     if not BASE_URL or "CHANGE_ME" in BASE_URL:
         pytest.skip("BLOCKOS_DB_URL not configured")
-    if not node_up():
+    if not node_up(deploy_rpc or "http://127.0.0.1:8545"):
         pytest.skip("Hardhat node not running")
     relayer_key = bytes(Account.create().key)
-    chain = deploy_fresh(tmp_path, extra_security_admin=address_of(relayer_key))
+    chain = deploy_fresh(tmp_path, extra_security_admin=address_of(relayer_key),
+                         rpc=deploy_rpc or "http://127.0.0.1:8545")  # fmt: skip
     keys_dir = tmp_path / "keys" / "backend"
     keys_dir.mkdir(parents=True)
     store = Account.encrypt(relayer_key, "api-test", kdf="scrypt", iterations=2**10)  # low cost: tests only

@@ -164,7 +164,7 @@ def export_report(investigation_id: uuid.UUID, user: Investigator, request: Requ
         except BlockOSError:
             raise
         except Exception as exc:
-            log.exception("report generation failed")
+            log.exception("report generation failed", extra={"code": "BLK-FORENSIC-008"})
             raise BlockOSError("BLK-FORENSIC-008", f"report generation failed: {type(exc).__name__}") from exc
         html_sha = sha256_hex(html_bytes)
         names = file_names(inv["case_number"], version)

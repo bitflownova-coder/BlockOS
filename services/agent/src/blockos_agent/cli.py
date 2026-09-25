@@ -159,7 +159,7 @@ def cmd_seal_now(args: argparse.Namespace) -> int:
 
 def cmd_install(args: argparse.Namespace) -> int:
     cfg = _config(args)
-    configure_logging("agent", None)
+    configure_logging("install", cfg.logs_dir)  # docs/25 section 5.1: service "install"
     spool = Spool(cfg.spool_path)
     try:
         identity = load_identity(cfg)

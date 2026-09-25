@@ -47,6 +47,16 @@ log = structlog.get_logger("backend")
 DASHBOARD_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"]  # docs/10 section 2 (CORS)
 
 
+def _uuid_or_none(value: str | None) -> str | None:
+    """A supplied X-Correlation-Id is used only if it is a UUID (docs/25 section 5.1; the DB columns are UUID)."""
+    if not value:
+        return None
+    try:
+        return str(uuid.UUID(value))
+    except ValueError:
+        return None
+
+
 def create_app(settings: Settings | None = None, start_workers: bool = True) -> FastAPI:
     settings = settings or load_settings()
     setup_logging(settings.log_dir)
@@ -103,8 +113,12 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
 
     @app.middleware("http")
     async def correlation(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
-        correlation_id = request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
+        supplied = request.headers.get("X-Correlation-Id")
+        correlation_id = _uuid_or_none(supplied) or str(uuid.uuid4())
         request_id = str(uuid.uuid4())
+        if supplied and correlation_id != supplied.lower():  # docs/25 section 5.1: correlationId is a UUID
+            log.warning("malformed X-Correlation-Id replaced", code="BLK-DB-007", correlationId=correlation_id,
+                        requestId=request_id, supplied=supplied[:64])  # fmt: skip
         request.state.correlation_id = correlation_id
         started = time.perf_counter()
         response = await call_next(request)

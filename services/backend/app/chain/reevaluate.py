@@ -83,7 +83,7 @@ class Reevaluator:
         for rk in sorted({m["managed_release_key"] for m in managed}):
             result = evaluate_trust_only(rk, self._source())
             if result.verdict == VERIFICATION_UNAVAILABLE:
-                log.warning("re-evaluation skipped: chain unavailable")
+                log.warning("re-evaluation skipped: chain unavailable", extra={"code": "BLK-CHAIN-001"})
                 return 0  # fail closed: no verdict changes from an unreachable chain
             results[rk] = result
         changes = 0
@@ -159,5 +159,5 @@ class Reevaluator:
                 if self.due():
                     self.run_once()
             except Exception:
-                log.exception("re-evaluation pass failed")
+                log.exception("re-evaluation pass failed", extra={"code": "BLK-CHAIN-011"})
             stop.wait(self.poll_interval)

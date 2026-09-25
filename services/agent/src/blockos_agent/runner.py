@@ -11,6 +11,7 @@ import logging
 import os
 import threading
 import time
+import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -106,8 +107,11 @@ class Uploader:
         body = {"deviceId": self.spool.get("device_id"), "epoch": epoch, "events": [
             {"seq": r["seq"], "canonicalJson": r["canonical_json"], "eventHash": r["event_hash"],
              "chainHash": r["chain_hash"]} for r in chunk]}  # fmt: skip
+        cid = str(uuid.uuid4())  # one correlationId per upload batch (docs/25 section 5.2)
         try:
-            self.api.request("POST", "/ingest/events", body)
+            self.api.request("POST", "/ingest/events", body, correlation_id=cid)
+            log.info("events uploaded", extra={"correlationId": cid, "deviceId": body["deviceId"],
+                                               "firstSeq": chunk[0]["seq"], "lastSeq": chunk[-1]["seq"]})  # fmt: skip
             self._mark_uploaded(epoch, chunk[-1]["seq"])
             self.events_attempts, self.backend_reachable = 0, True
             return len(chunk)
@@ -117,7 +121,9 @@ class Uploader:
             if exc.code == "BLK-INGEST-002" and isinstance(last, int):
                 self._mark_uploaded(epoch, last)  # the backend already holds <= last: resend from last + 1
                 return 0
-            log.warning("event upload rejected", extra={"code": exc.code, "status": exc.status})
+            log.warning(
+                "event upload rejected", extra={"code": exc.code, "status": exc.status, "correlationId": cid}
+            )
         except BackendUnreachable:
             self.backend_reachable = False
         self.events_attempts += 1
@@ -135,9 +141,14 @@ class Uploader:
             path = {"VERIFICATION": "/ingest/verification-results", "BATCH": "/ingest/batches"}.get(
                 item["kind"]
             )
+            payload = _loads(item["payload_json"])
+            # the flow's correlationId: a verification result carries its own; an anchor attempt stores it in the
+            # outbox payload under a reserved key that is not part of the API body
+            cid = payload.pop("_correlationId", None) or payload.get("correlationId") or str(uuid.uuid4())
             try:
                 if path:
-                    self.api.request("POST", path, _loads(item["payload_json"]))
+                    self.api.request("POST", path, payload, correlation_id=cid)
+                    log.info("uploaded", extra={"kind": item["kind"], "correlationId": cid})
                 self.spool.outbox_sent(int(item["id"]))
                 sent += 1
             except (BackendUnreachable, BackendError) as exc:
@@ -146,7 +157,10 @@ class Uploader:
                 later = canonical.format_timestamp(datetime.now(UTC) + timedelta(seconds=delay))
                 self.spool.outbox_retry(int(item["id"]), attempts, later)
                 if isinstance(exc, BackendError):
-                    log.warning("upload rejected", extra={"code": exc.code, "status": exc.status})
+                    log.warning(
+                        "upload rejected",
+                        extra={"code": exc.code, "status": exc.status, "correlationId": cid},
+                    )
                 break  # keep upload order
         return sent
 
@@ -215,7 +229,7 @@ class AgentRunner:
             try:
                 self.sealer.seal()
             except Exception:
-                log.exception("seal-now failed")
+                log.exception("seal-now failed", extra={"code": "BLK-AGENT-006"})
         self.sealer.tick()
         self.anchorer.tick()
         self.uploader.flush()
@@ -246,7 +260,10 @@ class AgentRunner:
             self.sealer.seal()
             self.anchorer.tick()
         except Exception:
-            log.exception("shutdown seal/anchor failed; the batch is anchored on the next start")
+            log.exception(
+                "shutdown seal/anchor failed; the batch is anchored on the next start",
+                extra={"code": "BLK-AGENT-006"},
+            )
         try:
             self.uploader.flush()
         finally:

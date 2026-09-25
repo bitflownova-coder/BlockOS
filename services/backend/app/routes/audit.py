@@ -21,6 +21,7 @@ from sqlalchemy.engine import Connection
 
 from ..alerts import alert_json, auto_resolve, raise_alert
 from ..auth import User, require_roles
+from ..common import correlation_id as correlation_of
 from ..common import next_cursor, page, ts
 from ..db import execute, must, one, rows
 from ..device_auth import SignedRequest, require_active_device, signed_request
@@ -104,6 +105,7 @@ def _continuity_violation(request: Request, device_id: str, epoch: int, exc: Blo
             conn, rule="ALR-22", severity="HIGH", title=f"Audit sequence gap/conflict from {device_id} at seq {seq}",
             description=f"Ingest continuity was violated {counts[(device_id, epoch)]} times in a row: {exc.message}.",
             dedupe_key=f"{device_id}|{epoch}|{seq}", device_id=device_id, error_code="BLK-INGEST-002",
+            correlation_id=correlation_of(request),
         )  # fmt: skip
     request.app.state.hub.publish(
         "alerts", "alert.created" if created else "alert.updated", alert_json(alert)
@@ -114,6 +116,7 @@ def _ingest(
     body: IngestEvents, signed: SignedRequest, request: Request, new_envs: list[dict[str, Any]]
 ) -> Any:
     hub = request.app.state.hub
+    cid = correlation_of(request)  # docs/25 section 5.2: the upload's correlationId reaches rows and alerts
     accepted = duplicates = 0
     with request.app.state.db.engine.begin() as conn:
         device = require_active_device(conn, signed)
@@ -148,7 +151,7 @@ def _ingest(
                     title=f"Audit sequence gap/conflict from {body.device_id} at seq {e.seq}",
                     description="A different payload was uploaded for an already-ingested sequence number.",
                     dedupe_key=f"{body.device_id}|{body.epoch}|{e.seq}", device_id=body.device_id,
-                    error_code="BLK-INGEST-008",
+                    error_code="BLK-INGEST-008", correlation_id=cid,
                 )  # fmt: skip
                 conflict = alert
                 break
@@ -161,14 +164,14 @@ def _ingest(
             execute(
                 conn,
                 "INSERT INTO audit_events (device_id, epoch, seq, event_type, occurred_at, source, severity, payload,"
-                " prev_hash, canonical_json, event_hash, chain_hash) VALUES (:d, :ep, :s, :t, :at, :src, :sev,"
-                " CAST(:p AS jsonb), :prev, :cj, :eh, :ch)",
+                " prev_hash, canonical_json, event_hash, chain_hash, correlation_id) VALUES (:d, :ep, :s, :t, :at, :src,"
+                " :sev, CAST(:p AS jsonb), :prev, :cj, :eh, :ch, :cid)",
                 d=body.device_id, ep=body.epoch, s=e.seq, t=env["eventType"],
                 at=canonical.parse_timestamp(env["occurredAt"]), src=env["source"], sev=env["severity"],
                 p=json.dumps(env["payload"]), prev=env["prevHash"], cj=e.canonical_json, eh=e.event_hash,
-                ch=e.chain_hash,
+                ch=e.chain_hash, cid=cid,
             )  # fmt: skip
-            new_envs.append(env)
+            new_envs.append({**env, "_correlationId": cid})  # for the alert rules only; not stored
             accepted += 1
             last = e.seq
         else:

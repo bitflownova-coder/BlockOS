@@ -14,6 +14,7 @@ import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from blockos_core import canonical, ids
@@ -25,15 +26,23 @@ from eth_typing import HexStr
 from requests import exceptions as req_exc
 from sqlalchemy.engine import Connection
 from web3 import Web3
-from web3.exceptions import ContractLogicError, TimeExhausted
+from web3.exceptions import ContractLogicError, TimeExhausted, TransactionNotFound, Web3RPCError
 from web3.logs import DISCARD
 
 from .. import custody
+from ..alerts import alert_json, auto_resolve, raise_alert
 from ..db import Database, execute, must, one, rows
 from .service import ChainService
 
 log = logging.getLogger("relayer")
 RECEIPT_TIMEOUT_S = 60
+RECONCILE_S = 30.0  # FAIL-16: re-check actions FAILED with BLK-CHAIN-006 in the last hour
+FUNDS_MARKERS = ("insufficient funds", "enough funds")  # geth / Hardhat wording of the same node error
+
+
+def send_error_code(exc: Exception) -> str:
+    """docs/17 FAIL-16: a node refusing the send for lack of funds is BLK-CHAIN-007; any other refusal BLK-CHAIN-010."""
+    return "BLK-CHAIN-007" if any(m in str(exc).lower() for m in FUNDS_MARKERS) else "BLK-CHAIN-010"
 
 
 @dataclass(frozen=True)
@@ -175,6 +184,9 @@ class Relayer:
         self.publish = publish
         self._send_lock = threading.Lock()
         self.poll_interval = 0.5
+        self.receipt_timeout_s: float = RECEIPT_TIMEOUT_S
+        self.reconcile_interval = RECONCILE_S
+        self._last_reconcile = 0.0
         self.on_confirmed: dict[str, Callable[[dict[str, Any]], None]] = {"enrollDevice": self._enrolled}
 
     # ------------------------------------------------------------------ enqueue (API side)
@@ -215,6 +227,8 @@ class Relayer:
                 custody.record_chain_action(conn, "CHAIN_ACTION_FAILED", row, custody.SYSTEM)
             body = action_json(row, self.indexed_block(conn))
         self.publish("chain-actions", "action.updated", body, user_id)
+        log.info(f"chain action {action} requested", extra={"correlationId": correlation_id, "actionId": action_id,
+                 "status": status})  # fmt: skip
         if error:
             raise BlockOSError(str(error["code"]), f"transaction would revert: {error.get('error')}",
                                {**error, "chainAction": body})  # fmt: skip
@@ -258,6 +272,13 @@ class Relayer:
             if fields.get("status") in ("CONFIRMED", "FAILED"):
                 custody.record_chain_action(conn, f"CHAIN_ACTION_{fields['status']}", row, custody.SYSTEM)
             body = action_json(row, self.indexed_block(conn))
+        # docs/25 section 5.2: every transition carries the correlationId and the txHash (tx <-> correlation mapping)
+        failed = row["status"] == "FAILED"
+        (log.warning if failed else log.info)(
+            f"chain action {row['action']} {row['status']}",
+            extra={"code": row.get("error_code") if failed else None, "correlationId": str(row["correlation_id"]),
+                   "txHash": row.get("tx_hash"), "actionId": action_id, "blockNumber": row.get("block_number")},
+        )  # fmt: skip
         self.publish(
             "chain-actions", "action.updated", body, str(row["requested_by"]) if row["requested_by"] else None
         )
@@ -266,6 +287,9 @@ class Relayer:
     def step(self) -> bool:
         """Process at most one queued action and confirm submitted ones. Returns True if work was done."""
         worked = self._confirm_submitted()
+        if time.monotonic() - self._last_reconcile >= self.reconcile_interval:
+            self._last_reconcile = time.monotonic()
+            worked = self._reconcile_timeouts() or worked
         with self.db.engine.begin() as conn:
             row = one(conn, "SELECT * FROM chain_actions WHERE status = 'QUEUED' ORDER BY created_at LIMIT 1"
                             " FOR UPDATE SKIP LOCKED")  # fmt: skip
@@ -296,16 +320,23 @@ class Relayer:
                 tx_hash = "0x" + bytes(reader.w3.eth.send_raw_transaction(signed.raw_transaction)).hex()
             except (req_exc.ConnectionError, req_exc.Timeout, ConnectionError):
                 return  # stays QUEUED
-            except ValueError as exc:
-                code = "BLK-CHAIN-007" if "insufficient funds" in str(exc).lower() else "BLK-CHAIN-010"
+            except (ValueError, Web3RPCError) as exc:  # web3 7 raises node refusals as Web3RPCError
+                code = send_error_code(exc)
                 self._update(
                     action_id, status="FAILED", error_code=code, error_detail={"error": str(exc)[:300]}
                 )
+                if code == "BLK-CHAIN-007":
+                    self._funds_alert(row, sender)
                 return
         self._update(action_id, status="SUBMITTED", tx_hash=tx_hash)
+        self._funds_restored()
         try:
-            receipt = reader.w3.eth.wait_for_transaction_receipt(HexStr(tx_hash), timeout=RECEIPT_TIMEOUT_S)
+            receipt = reader.w3.eth.wait_for_transaction_receipt(
+                HexStr(tx_hash), timeout=self.receipt_timeout_s
+            )
         except TimeExhausted:
+            log.warning("relayer receipt timeout", extra={"code": "BLK-CHAIN-006", "txHash": tx_hash,
+                        "correlationId": str(row["correlation_id"]), "actionId": action_id})  # fmt: skip
             self._update(
                 action_id, status="FAILED", error_code="BLK-CHAIN-006", error_detail={"txHash": tx_hash}
             )
@@ -338,6 +369,65 @@ class Relayer:
                 self._update(str(p["id"]), status="CONFIRMED")
                 done = True
         return done
+
+    def _funds_alert(self, row: dict[str, Any], sender: str) -> None:
+        """FAIL-16: ALR-23 HIGH. Its dedupe key is `relayer|{hour}`, not the monitor's `chain|{hour}`, so the
+        reachability auto-resolution does not clear it; the next successful send does."""
+        hour = datetime.now(UTC).strftime("%Y-%m-%dT%H")
+        log.error("relayer has insufficient funds", extra={"code": "BLK-CHAIN-007", "actionId": str(row["id"]),
+                  "correlationId": str(row["correlation_id"])})  # fmt: skip
+        with self.db.engine.begin() as conn:
+            alert, created = raise_alert(
+                conn, rule="ALR-23", severity="HIGH", title="Relayer has insufficient funds",
+                description=f"The relayer {sender} cannot pay for transactions (BLK-CHAIN-007). Security-admin"
+                " actions fail until it is funded (dev: scripts/fund_accounts).",
+                dedupe_key=f"relayer|{hour}", error_code="BLK-CHAIN-007", correlation_id=str(row["correlation_id"]),
+            )  # fmt: skip
+        self.publish("alerts", "alert.created" if created else "alert.updated", alert_json(alert), None)
+
+    def _funds_restored(self) -> None:
+        with self.db.engine.begin() as conn:
+            resolved = auto_resolve(conn, "ALR-23", "relayer transaction sent", dedupe_prefix="relayer|")
+        for alert in resolved:
+            self.publish("alerts", "alert.updated", alert_json(alert), None)
+
+    def _reconcile_timeouts(self) -> bool:
+        """FAIL-16 recovery: an action FAILED with BLK-CHAIN-006 whose transaction was mined later is corrected to
+        CONFIRMED once the four completion conditions hold (receipt, event, getter, indexed)."""
+        with self.db.engine.begin() as conn:
+            timed_out = rows(conn, "SELECT * FROM chain_actions WHERE status = 'FAILED' AND error_code = 'BLK-CHAIN-006'"
+                                   " AND updated_at > now() - interval '1 hour'")  # fmt: skip
+            indexed = self.indexed_block(conn)
+        fixed = False
+        for row in timed_out:
+            tx_hash = (row.get("error_detail") or {}).get("txHash") or row.get("tx_hash")
+            if not tx_hash:
+                continue
+            spec = ACTIONS[row["action"]]
+            try:
+                reader = self.chain.reader()
+                receipt = reader.w3.eth.get_transaction_receipt(HexStr(tx_hash))
+            except TransactionNotFound:
+                continue  # still not mined
+            except (BlockOSError, req_exc.ConnectionError, req_exc.Timeout, ConnectionError):
+                return fixed  # chain unreachable: next pass
+            block = int(receipt["blockNumber"])
+            contract = reader.contracts[spec.contract]
+            events = getattr(contract.events, spec.event)().process_receipt(receipt, errors=DISCARD)
+            params = dict(row["params"])
+            if receipt["status"] != 1 or not events or not spec.verify(self.chain, params, block):
+                continue
+            if indexed is None or indexed < block:
+                continue  # (4) not yet indexed: a later pass confirms it
+            hook = self.on_confirmed.get(str(row["action"]))
+            if hook is not None:
+                hook({"id": str(row["id"]), "action": row["action"], "params": params})
+            log.info("relayer action reconciled after receipt timeout", extra={"txHash": tx_hash,
+                     "correlationId": str(row["correlation_id"]), "actionId": str(row["id"])})  # fmt: skip
+            self._update(str(row["id"]), status="CONFIRMED", block_number=block, tx_hash=tx_hash, error_code=None,
+                         error_detail={"reconciled": "BLK-CHAIN-006", "txHash": tx_hash})  # fmt: skip
+            fixed = True
+        return fixed
 
     def _enrolled(self, action: dict[str, Any]) -> None:
         """enrollDevice CONFIRMED: approve the request, then (chain 31337 only) fund the agent key."""
