@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ r.case.caseNumber }} v{{ r.version }} — BlockOS evidence report</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #111827; margin: 24px; font-size: 13px; line-height: 1.45; }
+  h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 15px; border-bottom: 1px solid #d1d5db; padding-bottom: 3px; margin-top: 22px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 6px; } th, td { border: 1px solid #e5e7eb; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; font-weight: 600; } .mono { font-family: Consolas, monospace; font-size: 11px; word-break: break-all; }
+  .VERIFIED { color: #166534; } .TAMPERED, .MISSING { color: #b91c1c; font-weight: 600; } .CHAIN_INVALID { color: #b45309; font-weight: 600; }
+  .NOT_ANCHORED { color: #4b5563; } .meta td:first-child { width: 190px; font-weight: 600; } .footer { margin-top: 28px; border-top: 2px solid #111827; padding-top: 8px; }
+  @media print { body { margin: 0; } h2 { break-after: avoid; } tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<h1>BlockOS evidence report — {{ r.case.caseNumber }} (version {{ r.version }})</h1>
+<div>{{ r.case.title }}</div>
+
+<h2>1. Case metadata</h2>
+<table class="meta">
+  <tr><td>Case number</td><td>{{ r.case.caseNumber }}</td></tr>
+  <tr><td>Title</td><td>{{ r.case.title }}</td></tr>
+  <tr><td>Description</td><td>{{ r.case.description }}</td></tr>
+  <tr><td>Investigator</td><td>{{ r.case.investigator.display_name or r.case.investigator.username }} ({{ r.case.investigator.role }})</td></tr>
+  <tr><td>Device / epoch</td><td>{{ r.case.deviceId }} / {{ r.run.epoch }}</td></tr>
+  <tr><td>Time window</td><td>{{ r.case.windowStart }} — {{ r.case.windowEnd }}</td></tr>
+  <tr><td>Created / concluded</td><td>{{ r.case.createdAt }} / {{ r.case.concludedAt }}</td></tr>
+  <tr><td>Status at export</td><td>{{ r.case.status }}</td></tr>
+</table>
+
+<h2>2. Environment</h2>
+<table class="meta">
+  <tr><td>Chain ID</td><td>{{ r.environment.chainId }}</td></tr>
+  {% for name, address in r.environment.contracts.items() %}<tr><td>{{ name }}</td><td class="mono">{{ address }}</td></tr>{% endfor %}
+  <tr><td>Verification block B</td><td>{{ r.environment.verificationBlock }}</td></tr>
+  <tr><td>BlockOS version</td><td>{{ r.environment.blockosVersion }}</td></tr>
+  <tr><td>Generated at</td><td>{{ r.environment.generatedAt }}</td></tr>
+</table>
+
+<h2>3. Verification steps</h2>
+<table>
+  <tr><th>Step</th><th>Input</th><th>Output</th></tr>
+  <tr><td>5 Event hashes</td><td>{{ r.steps.events }} events, seq {{ r.steps.seqRange[0] }}–{{ r.steps.seqRange[1] }}</td><td>{% for s, n in r.steps.eventStatuses.items() %}{{ s }}: {{ n }} {% endfor %}</td></tr>
+  <tr><td>6 Hash chain</td><td>ordered by seq from the anchored checkpoint</td><td>first anomaly: {{ r.steps.summary.firstAnomalySeq if r.steps.summary else '—' }}</td></tr>
+  <tr><td>7 Merkle roots</td><td>{{ r.steps.batches }} batches, leaves recomputed from the evidence bytes</td><td>{% for s, n in r.steps.batchStatuses.items() %}{{ s }}: {{ n }} {% endfor %}</td></tr>
+  <tr><td>8–9 Anchors and linkage</td><td>AuditAnchor at block {{ r.environment.verificationBlock }}</td><td>see section 4</td></tr>
+  <tr><td>10 Localisation</td><td>run {{ r.run.id }} ({{ r.run.evidenceSource }})</td><td class="{{ r.run.overallStatus }}">{{ r.run.overallStatus }}</td></tr>
+</table>
+
+<h2>4. Anchors</h2>
+<table>
+  <tr><th>Batch</th><th>Seq</th><th>On-chain root</th><th>Computed root</th><th>Anchor tx / block</th><th>Anchored</th><th>Status</th></tr>
+  {% for a in r.anchors %}
+  <tr><td class="mono">{{ a.batchId }}</td><td>{{ a.firstSeq }}–{{ a.lastSeq }}</td><td class="mono">{{ a.onchainRoot or '—' }}</td>
+      <td class="mono">{{ a.computedRoot or '—' }}</td><td class="mono">{{ a.anchorTxHash or '—' }} / {{ a.anchorBlock or '—' }}</td>
+      <td>{{ a.anchoredAt or '—' }}</td><td class="{{ a.status }}">{{ a.status }}{% if not a.linkageOk %} (linkage broken){% endif %}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>5. Event status table</h2>
+<table>
+  <tr><th>Seq</th><th>Time</th><th>Type</th><th>Status</th><th>Reason</th><th>Expected / actual hash</th></tr>
+  {% for e in r.events %}
+  <tr><td>{{ e.seq }}</td><td>{{ e.occurredAt or '—' }}</td><td>{{ e.eventType or '—' }}</td><td class="{{ e.status }}">{{ e.status }}</td>
+      <td>{{ e.reasonCode or '' }}</td><td class="mono">{% if e.expectedHash %}{{ e.expectedHash[:18] }}… / {{ (e.actualHash or '—')[:18] }}…{% endif %}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>6. Merkle proofs</h2>
+{% if r.proofs %}
+<table>
+  <tr><th>Seq</th><th>Leaf</th><th>Computed root</th><th>On-chain root</th><th>Valid</th></tr>
+  {% for p in r.proofs %}
+  <tr><td>{{ p.seq }}</td><td class="mono">{{ p.leaf or '—' }}</td><td class="mono">{{ p.computedRoot or '—' }}</td><td class="mono">{{ p.onchainRoot or '—' }}</td>
+      <td class="{{ 'VERIFIED' if p.valid else 'TAMPERED' }}">{{ 'yes' if p.valid else 'no' }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p>No event is referenced by a finding.</p>{% endif %}
+
+<h2>7. Findings</h2>
+{% for f in r.findings %}
+<p><strong class="{{ 'TAMPERED' if f.severity in ('HIGH', 'CRITICAL') else '' }}">[{{ f.severity }}] {{ f.title }}</strong> — {{ f.author }}, {{ f.createdAt }}<br>{{ f.body }}
+{% if f.refs %}<br><span class="mono">refs: {% for x in f.refs %}{{ x.type }}:{{ x.id }} {% endfor %}</span>{% endif %}</p>
+{% else %}<p>No findings.</p>{% endfor %}
+
+<h2>8. Conclusion</h2>
+<p>{{ r.conclusion or '—' }}</p>
+
+<h2>9. Custody trail (CUSTODY-LOG)</h2>
+<table>
+  <tr><th>Seq</th><th>Time</th><th>Action</th><th>Actor</th><th>Anchor</th></tr>
+  {% for c in r.custodyTrail %}
+  <tr><td>{{ c.seq }}</td><td>{{ c.occurredAt }}</td><td>{{ c.action }}</td><td>{{ c.actorUsername }} ({{ c.actorRole }})</td>
+      <td class="mono">{% if c.anchored %}{{ c.anchorTxHash }} / block {{ c.anchorBlock }}{% else %}pending anchor{% endif %}</td></tr>
+  {% endfor %}
+</table>
+<p>The export itself is recorded as REPORT_EXPORTED on CUSTODY-LOG and anchored with the export; its sequence number and the
+SHA-256 of this HTML file are shown on the dashboard report receipt.</p>
+
+<div class="footer">
+  <strong>10. Integrity:</strong> SHA-256 of the JSON evidence bundle <span class="mono">{{ r.case.caseNumber }}-v{{ r.version }}.json</span>:
+  <span class="mono">{{ json_sha256 }}</span>
+</div>
+</body>
+</html>

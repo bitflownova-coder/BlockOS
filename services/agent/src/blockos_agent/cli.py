@@ -11,6 +11,7 @@ from blockos_core import canonical
 from blockos_core.errors import BlockOSError
 from blockos_core.logging import configure_logging
 
+from .api import AgentApi
 from .chain import AgentChain
 from .config import AgentConfig, load_config
 from .enroll import enroll
@@ -83,6 +84,21 @@ def cmd_status(args: argparse.Namespace) -> int:
             )
             if not ok:
                 return EXIT_USAGE
+        if (
+            args.export_spool
+        ):  # FR-105: upload {seq, eventHash} of anchored events for spool-assisted forensics
+            from .spool_export import export_spool
+
+            if args.from_seq is None or args.to_seq is None:
+                print("--export-spool needs --from-seq and --to-seq")
+                return EXIT_USAGE
+            identity = load_identity(cfg)
+            out = export_spool(
+                spool, AgentApi(cfg.api_url, cfg.device_id, identity.key), args.from_seq, args.to_seq
+            )
+            print(
+                f"spool export {out['exportId']}: seq {out['firstSeq']}-{out['lastSeq']} ({out['count']} events)"
+            )
         if args.reverify:
             if running_pid(cfg) is not None:
                 Gatekeeper(cfg, spool, AgentChain(cfg).reader).request_reverify()
@@ -182,6 +198,11 @@ def agent_main(argv: list[str] | None = None) -> int:
         "--retry-anchor", metavar="BATCH_ID", help="re-queue a FAILED_ANCHOR batch (docs/17 FAIL-06)"
     )
     p.add_argument("--json", action="store_true")
+    p.add_argument(
+        "--export-spool", action="store_true", help="upload anchored {seq, eventHash} pairs (FR-105)"
+    )
+    p.add_argument("--from-seq", type=int)
+    p.add_argument("--to-seq", type=int)
     p.set_defaults(func=cmd_status)
     p = sub.add_parser("seal-now", help="seal the open audit batch now and anchor it")
     p.set_defaults(func=cmd_seal_now)

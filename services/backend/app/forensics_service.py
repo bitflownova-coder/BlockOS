@@ -30,17 +30,26 @@ def _anchor(t: Any) -> Anchor:
 
 
 def create_run(db: Database, *, device_id: str, epoch: int, window_start: datetime, window_end: datetime,
-               user_id: str, investigation_id: str | None = None) -> str:  # fmt: skip
+               user_id: str, investigation_id: str | None = None, spool: dict[str, Any] | None = None) -> str:  # fmt: skip
+    """`spool`: an agent spool export ({exportId, firstSeq, lastSeq, items: {seq: eventHash}}) used as the second
+    evidence copy (docs/07 section 6.2 step 2d, FR-105); the run's evidence source is then DB+SPOOL."""
     run_id = str(uuid.uuid4())
     with db.engine.begin() as conn:
         execute(conn, "INSERT INTO forensic_runs (id, investigation_id, device_id, epoch, window_start, window_end,"
-                      " evidence_source, started_by, started_at) VALUES (:id, :inv, :d, :e, :ws, :we, 'DB', :u, now())",
-                id=run_id, inv=investigation_id, d=device_id, e=epoch, ws=window_start, we=window_end, u=user_id)  # fmt: skip
+                      " evidence_source, started_by, started_at) VALUES (:id, :inv, :d, :e, :ws, :we, :src, :u, now())",
+                id=run_id, inv=investigation_id, d=device_id, e=epoch, ws=window_start, we=window_end,
+                src="DB+SPOOL" if spool else "DB", u=user_id)  # fmt: skip
+    if spool:
+        _SPOOLS[run_id] = spool
     return run_id
+
+
+_SPOOLS: dict[str, dict[str, Any]] = {}  # run id -> spool export, handed from the request to the run thread
 
 
 def execute_run(db: Database, chain: Any, publish: Any, run_id: str) -> str:
     """Run to completion. Returns overall_status. Never raises for chain outages (UNAVAILABLE instead)."""
+    spool = _SPOOLS.pop(run_id, None)
     with db.engine.connect() as conn:
         run = rows(conn, "SELECT * FROM forensic_runs WHERE id = :id", id=run_id)[0]
     device, epoch = run["device_id"], int(run["epoch"])
@@ -79,10 +88,16 @@ def execute_run(db: Database, chain: Any, publish: Any, run_id: str) -> str:
             events.append(
                 StoredEvent(int(r["seq"]), r["canonical_json"], r["event_hash"], r["chain_hash"], columns)
             )
-    report = verify_window(device, epoch, events, selected, preceding=preceding, unanchored=unanchored)
+    spool_copy = {int(k): str(v) for k, v in spool["items"].items()} if spool else None
+    report = verify_window(device, epoch, events, selected, preceding=preceding, unanchored=unanchored,
+                           spool_copy=spool_copy)  # fmt: skip
+    export = None
+    if spool:  # docs/07 section 6.6: the export used is recorded in the run summary (and its custody record)
+        export = {"exportId": spool["exportId"], "firstSeq": spool["firstSeq"], "lastSeq": spool["lastSeq"],
+                  "count": len(spool["items"])}  # fmt: skip
     first = selected[0].first_seq if selected else None
     last = selected[-1].last_seq if selected else None
-    _complete(db, run_id, report, block, first, last, publish)
+    _complete(db, run_id, report, block, first, last, publish, spool_export=export)
     return report.overall_status
 
 
@@ -93,8 +108,10 @@ def _ts(value: datetime) -> str:
 
 
 def _complete(db: Database, run_id: str, report: ForensicReport, block: int | None, first: int | None,
-              last: int | None, publish: Any = None) -> None:  # fmt: skip
-    summary = report.summary
+              last: int | None, publish: Any = None, spool_export: dict[str, Any] | None = None) -> None:  # fmt: skip
+    summary = dict(report.summary)
+    if spool_export:
+        summary["spoolExport"] = spool_export
     with db.engine.begin() as conn:
         for e in report.events:
             execute(conn, "INSERT INTO forensic_event_results VALUES (:r, :ep, :s, :st, :rc, :b, :xh, :ah)",
@@ -119,6 +136,8 @@ def _complete(db: Database, run_id: str, report: ForensicReport, block: int | No
             details["blockNumber"] = block
         if run and run["investigation_id"]:
             details["investigationId"] = str(run["investigation_id"])
+        if spool_export:
+            details["spoolExportId"] = str(spool_export["exportId"])
         custody.record(conn, "FORENSIC_RUN", "forensic_run", run_id,
                        actor=custody.actor_by_id(conn, str(run["started_by"]) if run else None), details=details)  # fmt: skip
         alert = None

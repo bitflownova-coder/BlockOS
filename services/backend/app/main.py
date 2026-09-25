@@ -28,7 +28,18 @@ from .custody import Custody
 from .db import Database
 from .health import HealthMonitor
 from .logging_setup import setup_logging
-from .routes import alerts, audit, auth_users, devices, forensics, publishers, software, system
+from .routes import (
+    alerts,
+    audit,
+    auth_users,
+    devices,
+    forensics,
+    investigations,
+    publishers,
+    reports,
+    software,
+    system,
+)
 from .ws import Hub
 
 log = structlog.get_logger("backend")
@@ -85,6 +96,7 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
     app.state.reevaluator = reevaluator
     app.state.health = health
     app.state.custody = custody
+    forensics.set_spool_dir(settings.data_dir)
     app.add_middleware(CORSMiddleware, allow_origins=DASHBOARD_ORIGINS, allow_methods=["*"], allow_headers=["*"],
                        expose_headers=["X-Correlation-Id", "X-BlockOS-Chain"])  # fmt: skip
 
@@ -134,6 +146,8 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
         alerts.router,
         audit.router,
         forensics.router,
+        investigations.router,
+        reports.router,
     ):
         app.include_router(router)
 

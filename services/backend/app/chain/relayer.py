@@ -326,16 +326,16 @@ class Relayer:
 
     def _confirm_submitted(self) -> bool:
         with self.db.engine.begin() as conn:
-            pending = rows(conn, "SELECT id, block_number FROM chain_actions WHERE status = 'SUBMITTED'"
+            pending = rows(conn, "SELECT * FROM chain_actions WHERE status = 'SUBMITTED'"
                                  " AND block_number IS NOT NULL")  # fmt: skip
             indexed = self.indexed_block(conn)
         done = False
         for p in pending:
             if indexed is not None and indexed >= int(p["block_number"]):
-                body = self._update(str(p["id"]), status="CONFIRMED")
-                hook = self.on_confirmed.get(body["action"])
-                if hook is not None:
-                    hook(body)
+                hook = self.on_confirmed.get(str(p["action"]))
+                if hook is not None:  # side effects first: CONFIRMED is only visible once they are done
+                    hook({"id": str(p["id"]), "action": p["action"], "params": p["params"]})
+                self._update(str(p["id"]), status="CONFIRMED")
                 done = True
         return done
 
