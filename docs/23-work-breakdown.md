@@ -257,6 +257,27 @@ M5 is PASS (elevated gate). The gap analysis at M6 start found 16 docs/08 operat
 - **T-M6-10:** SCR-06 "Export PNG" was BLOCKED on ADR-002; ADR-002 was ACCEPTED on 2026-09-25 and the button now uses `html-to-image` 1.11.13 (pinned) with React Flow's documented fit-to-image approach; TEST-E2E-020 asserts a non-empty PNG download. Recharts (approved) is pinned at 3.10.1.
 - **T-M6-11, DEMO-7 Part B:** certification drives docs/11 steps 5–7 through the API over Part A's tampered evidence (selecting 7B runs 7A first); the same workflow in the UI is TEST-E2E-010. The certify test that guards "unimplemented demos are BLOCKED" now withdraws 7B from IMPLEMENTED, because every demo is implemented.
 
+## 5e. M7 — Task breakdown (refined at M7 start, 2026-09-26)
+
+M6 is PASS. The user approved "start M7". The gap analysis at M7 start found:
+- **Tests:** no TEST-API-004/130/140, TEST-FAIL-015/016, TEST-TAMPER-007, TEST-PERF-* or TEST-DEMO-008/009.
+- **Relayer:** "insufficient funds" is raised by web3 7 as `Web3RPCError`, which is not a `ValueError`, so the BLK-CHAIN-007 mapping never fires and the action stays QUEUED. There is no ALR-23 for insufficient funds and no reconciliation pass for BLK-CHAIN-006.
+- **Correlation IDs:**
+  - the agent sends no `X-Correlation-Id`;
+  - `audit_events.correlation_id` is never written;
+  - a non-UUID header would reach UUID columns;
+  - the indexer, relayer and custody workers log as `backend` without `txHash` or `correlationId`.
+- **Evaluation:** the harness is absent apart from the DB-only log baseline, and pandas/matplotlib/numpy (approved in docs/14 §3) are not installed.
+
+| Task | Feature | Description | Depends | Acceptance criteria | Tests | Status |
+|---|---|---|---|---|---|---|
+| T-M7-01 | F-M7-01 | Permission sweep: every docs/08 operation × {anonymous, SYS, SEC, PUB, FOR} against docs/10 §3.1 (2xx/404 vs 401/403); PUBLISHER scoping sweep over every "own" endpoint with an out-of-scope publisher | M6 | Every cell matches the matrix; any code mismatch fixed in code (the matrix is the spec) | TEST-API-130, TEST-API-004 | DONE |
+| T-M7-02 | F-M7-02 | Correlation propagation and structured logs:<br>• a malformed `X-Correlation-Id` is replaced by a new UUID, and a WARNING is logged;<br>• the agent sends `X-Correlation-Id` per upload batch, anchor attempt and gatekeeper flow;<br>• ingest stores it in `audit_events.correlation_id`, and ingest-derived alerts carry it;<br>• the relayer, indexer and custody log as their own services (`logs/<service>.jsonl`), with `txHash`, `correlationId` and the action id on every state transition | M6 | One correlationId is found in agent log → backend request log → DB rows → alert; one relayer flow is traced request → chain_actions → relayer log with txHash → CUSTODY_ACTION payload; every log line satisfies docs/25 §5.1 (required fields; a `BLK-*` code on WARNING and above) | TEST-API-140 | TODO |
+| T-M7-03 | F-M7-03 | FAIL-15 and FAIL-16:<br>• FAIL-15: a dedicated Hardhat node is restarted and the contracts redeployed, so the backend refuses to index (BLK-CHAIN-009), with ALR-23 HIGH, `/health/ready` 503 and `/chain/status.indexerHalted`.<br>• FAIL-16: the relayer maps `Web3RPCError` insufficient funds to FAILED BLK-CHAIN-007 and raises ALR-23 HIGH; BLK-CHAIN-006 actions from the last hour are reconciled every 30 s (mined later → CONFIRMED).<br>• Full FAIL regression. | M6 | docs/17 §2 FAIL-15/16 behaviour observed; every TEST-FAIL-001…016 passes | TEST-FAIL-015, 016 (+ all) | TODO |
+| T-M7-04 | F-M7-04 | Evaluation harness:<br>• `scripts/eval_env.py`, `scripts/run_eval.ps1` (+ `run_eval.py`), seed 20261005;<br>• `evaluation/baselines/db_only_verify.py` (`db_only_registry` in `blockos_eval`);<br>• E1–E6 drivers, `evaluation/load/agent_load.py`, `ingest_replay.py`;<br>• the TEST-TAMPER-007 campaign harness;<br>• `evaluation/analysis/*.py` (pandas + matplotlib; bootstrap CI with numpy);<br>• pandas, matplotlib and numpy installed at pinned versions | T-M7-02 | Each experiment runs end to end at reduced size (smoke) in pytest; the analysis regenerates every chart from CSVs only | TEST-PERF-001…008 (smoke), TEST-TAMPER-007 | TODO |
+| T-M7-05 | F-M7-05 | Run E1–E6 with the docs/12 §2 methodology (full sizes); commit raw CSVs, charts and `env.json` under `evaluation/results/<run>/`; deviations in `DEVIATIONS.md` | T-M7-04 | Results reproduce from `run_eval.ps1 all`; nothing edited by hand | — | TODO |
+| T-M7-06 | F-M7-06 | NFR measured-value report (docs/15 §3 status column: met / not met with the value and its source); TEST-DEMO-008 (`reset_demo` returns to the post-seed state reproducibly, with the duration asserted against NFR-005 and recorded); TEST-DEMO-009 (`bootstrap_dev` from a clean clone → running environment, `check_env` PASS) | T-M7-05 | Each NFR TARGET has a measured value; both demo tests pass | TEST-DEMO-008, 009, TEST-PERF-004, 005 | TODO |
+
 ## 6. M3–M8 — Features (refined at each milestone start)
 
 | Feature | Milestone | Description | Tests | Status |
