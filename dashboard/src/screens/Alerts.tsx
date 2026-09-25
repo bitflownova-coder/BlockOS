@@ -1,6 +1,7 @@
-// SCR-11 Alerts (basic, docs/09 section 5, WF-11): triage list + detail with lifecycle actions.
+// SCR-11 Alerts (docs/09 section 5, WF-11): triage list (URL filters) + detail with lifecycle actions and links.
 // SEC and SYS acknowledge; only SEC resolves or marks a false positive (docs/10 section 3).
 import { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { api, ApiError } from "../api/client";
 import { useAlert, useAlerts } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
@@ -21,10 +22,27 @@ const SEVERITIES = ["", "CRITICAL", "HIGH", "WARNING", "INFO"];
 export function Alerts() {
   const { session } = useAuth();
   const role = session!.user.role;
-  const [statusKey, setStatusKey] = useState<keyof typeof STATUS>("OPEN+ACK");
-  const [severity, setSeverity] = useState("");
+  const [params, setParams] = useSearchParams();
+  const statusParam = params.get("status") ?? "OPEN+ACK";
+  const statusKey = (statusParam in STATUS ? statusParam : "OPEN+ACK") as keyof typeof STATUS;
+  const severity = params.get("severity") ?? "";
+  const deviceId = params.get("deviceId") ?? "";
+  const rule = params.get("rule") ?? "";
+  const setParam = (k: string, v: string) => {
+    const next = new URLSearchParams(params);
+    if (v) next.set(k, v);
+    else next.delete(k);
+    setParams(next);
+  };
+  const setStatusKey = (v: string) => setParam("status", v === "OPEN+ACK" ? "" : v);
+  const setSeverity = (v: string) => setParam("severity", v);
   const [selected, setSelected] = useState<string | null>(null);
-  const list = useAlerts({ status: STATUS[statusKey], severity: severity || undefined });
+  const list = useAlerts({
+    status: STATUS[statusKey],
+    severity: severity || undefined,
+    deviceId: deviceId || undefined,
+    rule: rule || undefined,
+  });
   const items = (list.data?.items ?? []).filter(
     (a) => statusKey !== "OPEN+ACK" || a.status === "OPEN" || a.status === "ACKNOWLEDGED",
   );
@@ -40,7 +58,7 @@ export function Alerts() {
               aria-label="Status filter"
               className="rounded border px-2 py-1"
               value={statusKey}
-              onChange={(e) => setStatusKey(e.target.value as keyof typeof STATUS)}
+              onChange={(e) => setStatusKey(e.target.value)}
             >
               {Object.keys(STATUS).map((k) => (
                 <option key={k}>{k}</option>
@@ -62,6 +80,20 @@ export function Alerts() {
               ))}
             </select>
           </label>
+          <input
+            aria-label="Device filter"
+            className="w-32 rounded border px-2 py-1"
+            placeholder="Device"
+            value={deviceId}
+            onChange={(e) => setParam("deviceId", e.target.value)}
+          />
+          <input
+            aria-label="Rule filter"
+            className="w-24 rounded border px-2 py-1"
+            placeholder="Rule"
+            value={rule}
+            onChange={(e) => setParam("rule", e.target.value)}
+          />
         </div>
       </div>
       {list.isPending && <Skeleton rows={5} />}
@@ -96,6 +128,7 @@ export function Alerts() {
 
 function AlertDetail({ id, role }: { id: string; role: Parameters<typeof can.resolveAlert>[0] }) {
   const detail = useAlert(id);
+  const navigate = useNavigate();
   const [text, setText] = useState("");
   const [error, setError] = useState<unknown>(null);
   if (detail.isPending) return <Skeleton rows={3} />;
@@ -127,17 +160,45 @@ function AlertDetail({ id, role }: { id: string; role: Parameters<typeof can.res
           <span>×{alert.occurrenceCount}</span>
           {alert.errorCode && <span className="font-mono">{alert.errorCode}</span>}
         </div>
-        <div className="text-xs">
+        <div className="flex flex-wrap gap-3 text-xs" data-testid="related-entities">
           {alert.relatedReleaseKey && (
-            <span className="mr-3">
+            <Link className="text-blue-700 underline" to={`/releases/${alert.relatedReleaseKey}`}>
               release <HashText value={alert.relatedReleaseKey} />
-            </span>
+            </Link>
+          )}
+          {(alert.relatedEvents ?? []).slice(0, 5).map((e) => (
+            <Link
+              key={`${String(e.deviceId)}-${String(e.epoch)}-${String(e.seq)}`}
+              className="text-blue-700 underline"
+              to={`/audit?deviceId=${String(e.deviceId)}&epoch=${String(e.epoch)}`}
+            >
+              event {String(e.deviceId)}/{String(e.epoch)}/{String(e.seq)}
+            </Link>
+          ))}
+          {alert.deviceId && can.manageInvestigations(role) && (
+            <button
+              type="button"
+              className="rounded border px-2 py-0.5 text-blue-700"
+              onClick={() => {
+                const at = new Date(alert.lastSeenAt ?? alert.firstSeenAt).getTime();
+                const q = new URLSearchParams({
+                  new: "1",
+                  deviceId: alert.deviceId!,
+                  from: new Date(at - 30 * 60000).toISOString(),
+                  to: new Date(at + 30 * 60000).toISOString(),
+                  title: `${alert.rule} ${alert.title}`.slice(0, 200),
+                });
+                navigate(`/investigations?${q.toString()}`);
+              }}
+            >
+              Open investigation →
+            </button>
           )}
           {verification && (
-            <span>
+            <Link className="text-blue-700 underline" to="/verifications">
               verification <HashText value={verification.resultId} /> ({verification.verdict}, file{" "}
               {verification.fileName})
-            </span>
+            </Link>
           )}
         </div>
         {alert.resolution && <p className="text-xs">Resolution: {alert.resolution}</p>}

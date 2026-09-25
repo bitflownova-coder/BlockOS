@@ -24,8 +24,16 @@ const VERDICTS = [
 export function Verifications() {
   const [verdict, setVerdict] = useState("");
   const [device, setDevice] = useState("");
+  const [source, setSource] = useState("");
+  const [since, setSince] = useState("");
+  const [from, setFrom] = useState<string | undefined>(undefined); // fixed when the time filter changes
   const [selected, setSelected] = useState<string | null>(null);
-  const list = useVerifications({ verdict: verdict || undefined, deviceId: device.trim() || undefined });
+  const list = useVerifications({
+    verdict: verdict || undefined,
+    deviceId: device.trim() || undefined,
+    from,
+  });
+  const items = (list.data?.items ?? []).filter((v) => !source || v.source === source); // no API source filter
 
   return (
     <div className="space-y-4">
@@ -51,12 +59,39 @@ export function Verifications() {
               </option>
             ))}
           </select>
+          <select
+            aria-label="Source filter"
+            className="rounded border px-2 py-1"
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+          >
+            {["", "AGENT", "API", "REEVALUATION"].map((v) => (
+              <option key={v} value={v}>
+                {v || "All sources"}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Time filter"
+            className="rounded border px-2 py-1"
+            value={since}
+            onChange={(e) => {
+              setSince(e.target.value);
+              const hours = Number(e.target.value);
+              setFrom(hours ? new Date(Date.now() - hours * 3_600_000).toISOString() : undefined);
+            }}
+          >
+            <option value="">Any time</option>
+            <option value="1">Last hour</option>
+            <option value="24">Last 24 h</option>
+            <option value="168">Last 7 days</option>
+          </select>
         </div>
       </div>
       {list.isPending && <Skeleton rows={5} />}
       {list.isError && <ErrorCard error={list.error} onRetry={() => void list.refetch()} />}
-      {list.data && list.data.items.length === 0 && <Empty>No verifications yet.</Empty>}
-      {list.data && list.data.items.length > 0 && (
+      {list.data && items.length === 0 && <Empty>No verifications yet.</Empty>}
+      {list.data && items.length > 0 && (
         <div className="overflow-x-auto rounded border bg-white">
           <table className="w-full text-sm" data-testid="verifications-table">
             <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
@@ -72,7 +107,7 @@ export function Verifications() {
               </tr>
             </thead>
             <tbody>
-              {list.data.items.map((v) => (
+              {items.map((v) => (
                 <tr
                   key={v.resultId}
                   className={`cursor-pointer border-t hover:bg-slate-50 ${selected === v.resultId ? "bg-slate-100" : ""}`}

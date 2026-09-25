@@ -1,6 +1,6 @@
 // SCR-12 Investigations (docs/09 section 5, docs/07 section 8): the case list and case creation (API-FOR-01/02).
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { api, ApiError, type Schemas } from "../api/client";
 import { useInvestigations, type Investigation } from "../api/forensics";
 import { useDevices } from "../api/hooks";
@@ -21,7 +21,8 @@ export function Investigations() {
   const role = session!.user.role;
   const [status, setStatus] = useState("");
   const cases = useInvestigations(status);
-  const [creating, setCreating] = useState(false);
+  const [params] = useSearchParams();
+  const [creating, setCreating] = useState(params.get("new") === "1");
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -95,23 +96,39 @@ export function Investigations() {
           </table>
         </div>
       )}
-      {creating && <CreateModal onClose={() => setCreating(false)} />}
+      {creating && (
+        <CreateModal
+          onClose={() => setCreating(false)}
+          prefill={{
+            deviceId: params.get("deviceId") ?? "",
+            from: params.get("from") ?? "",
+            to: params.get("to") ?? "",
+            title: params.get("title") ?? "",
+          }}
+        />
+      )}
     </div>
   );
 }
 
-function CreateModal({ onClose }: { onClose: () => void }) {
+function CreateModal({
+  onClose,
+  prefill,
+}: {
+  onClose: () => void;
+  prefill: { deviceId: string; from: string; to: string; title: string };
+}) {
   const navigate = useNavigate();
   const devices = useDevices();
   const now = new Date();
   const local = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   const [form, setForm] = useState({
-    title: "",
+    title: prefill.title,
     description: "",
-    deviceId: "",
+    deviceId: prefill.deviceId,
     epoch: "",
-    start: local(new Date(now.getTime() - 30 * 60000)),
-    end: local(new Date(now.getTime() + 5 * 60000)),
+    start: local(prefill.from ? new Date(prefill.from) : new Date(now.getTime() - 30 * 60000)),
+    end: local(prefill.to ? new Date(prefill.to) : new Date(now.getTime() + 5 * 60000)),
   });
   const [error, setError] = useState<unknown>(null);
   const days = (new Date(form.end).getTime() - new Date(form.start).getTime()) / 86400000;
