@@ -387,16 +387,76 @@ def test_fail_014_direct_execution_without_admin_only_alr12(api: Api, tmp_path: 
 
 
 @pytest.mark.admin
-def test_fail_014_admin_tier_unverified_execution() -> None:
+def test_fail_014_admin_tier_unverified_execution(api: Api, tmp_path: Path) -> None:
+    """docs/17 FAIL-14 steps 1-3 (admin tier): a quarantined installer copied to the Desktop and run with `cmd /c`
+    -> UNVERIFIED_EXECUTION (matchedState=QUARANTINED) and ALR-11; its registry entry -> SOFTWARE_INSTALLED, ALR-12."""
     import ctypes
+    import shutil
+    import threading
+    import winreg
+
+    from blockos_agent.collectors import ENABLED
+    from blockos_agent.collectors.registry import RegistryInventoryCollector
+    from blockos_agent.collectors.wmi_sources import ProcessCollector
+    from blockos_agent.gatekeeper import Gatekeeper
+    from blockos_core.chain_reader import ChainReader, load_deployments
+
+    from .test_fail_m3 import Clock as GkClock
 
     if not ctypes.windll.shell32.IsUserAnAdmin():  # type: ignore[attr-defined]
         pytest.skip(
             "admin tier: needs an elevated session (UNVERIFIED_EXECUTION matchedState=QUARANTINED, ALR-11)"
         )
-    pytest.fail(
-        "not implemented for an elevated session yet: run it when elevation is available (M5 BLOCKED item)"
-    )
+    ep = endpoint(api, tmp_path)
+    cfg = AgentConfig(DEVICE, tmp_path / f"agent-{DEVICE}", [tmp_path / "dl"], "http://127.0.0.1:8545",
+                      "http://testserver", api.chain.deployments_path, "x", timings=Timings(move_retries=0))  # fmt: skip
+    cfg.watch_paths[0].mkdir(parents=True, exist_ok=True)
+    clock = GkClock()
+    gk = Gatekeeper(cfg, ep.spool, ChainReader("http://127.0.0.1:8545", load_deployments(cfg.deployments)),
+                    clock=clock)  # fmt: skip
+    name = f"BlockOS-FAIL014A-{tmp_path.name}"[:60]
+    sub = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" + name
+    download = cfg.watch_paths[0] / "setup.cmd"  # no manifest: UNKNOWN_RELEASE -> QUARANTINED
+    download.write_bytes(f'@reg add "HKCU\\{sub}" /v DisplayName /d "{name}" /f >nul\r\n'
+                         "@ping -n 3 127.0.0.1 >nul\r\n".encode())  # fmt: skip
+    gk.notice(download)
+    clock.now += 2.1
+    gk.tick()
+    staged = ep.spool.all_staged()[-1]
+    assert staged.state == "QUARANTINED", staged
+    inventory = RegistryInventoryCollector(ep.spool, ep.spool.append_event)
+    inventory.poll_once()  # baseline
+    desktop = tmp_path / "Desktop"
+    desktop.mkdir()
+    copy = desktop / "setup.cmd"  # 1. the user copies the quarantined file out and runs it directly
+    shutil.copyfile(staged.staged_path, copy)
+    collector = ProcessCollector(ep.spool, ep.spool.append_event, [str(desktop).lower()])
+    assert collector.status == ENABLED
+    stop = threading.Event()
+    collector.start(stop)
+    try:
+        time.sleep(2)  # the WMI subscription is live
+        subprocess.run(["cmd", "/c", str(copy)], check=True)  # noqa: S603, S607
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline and not any(
+            json.loads(e["canonical_json"])["eventType"] == "UNVERIFIED_EXECUTION" for e in ep.spool.events(1)
+        ):
+            time.sleep(0.2)
+        stop.set()
+        assert inventory.poll_once() == (1, 0)  # 3. the installer's registry entry
+        ep.upload()
+        unverified = [json.loads(e["canonical_json"])["payload"] for e in ep.spool.events(1)
+                      if json.loads(e["canonical_json"])["eventType"] == "UNVERIFIED_EXECUTION"]  # fmt: skip
+        assert unverified and unverified[0]["matchedState"] == "QUARANTINED"  # 2.
+        assert unverified[0]["matchedStagingId"] == staged.staging_id
+        assert len(alerts(api, "ALR-11")) == 1
+        assert [a for a in alerts(api, "ALR-12") if name in a["title"]]
+    finally:
+        stop.set()
+        try:
+            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, sub)
+        except OSError:
+            pass
 
 
 # ---------------------------------------------------------------- TEST-FAIL-005 sealing fault
