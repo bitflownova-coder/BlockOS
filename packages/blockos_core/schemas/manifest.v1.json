@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "blockos.manifest.v1",
+  "title": "BlockOS release manifest (docs/05 section 1.2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "publisherId",
+    "softwareId",
+    "releaseSequence",
+    "version",
+    "fileName",
+    "fileHash",
+    "previousReleaseKey",
+    "releaseKey",
+    "chainId",
+    "softwareRegistry",
+    "signer",
+    "signature"
+  ],
+  "properties": {
+    "schema": { "const": "blockos.manifest.v1" },
+    "publisherId": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,31}$" },
+    "softwareId": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,31}$" },
+    "releaseSequence": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+    "version": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+    "fileHash": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+    "previousReleaseKey": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+    "releaseKey": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+    "chainId": { "type": "integer", "minimum": 1 },
+    "softwareRegistry": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" },
+    "signer": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" },
+    "signature": { "type": "string", "pattern": "^0x[0-9a-f]{130}$" }
+  }
+}

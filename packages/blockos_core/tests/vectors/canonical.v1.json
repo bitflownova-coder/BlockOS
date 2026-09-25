@@ -1,0 +1,171 @@
+{
+  "schema": "blockos.vectors.canonical.v1",
+  "generatedBy": "scripts/vectors/gen_canonical.ts (independent of blockos_core.canonical)",
+  "positive": [
+    {
+      "name": "key_order_nested",
+      "input": {
+        "b": 1,
+        "a": {
+          "d": [
+            3,
+            {
+              "z": null,
+              "y": true
+            }
+          ],
+          "c": "x"
+        }
+      },
+      "canonicalHex": "0x7b2261223a7b2263223a2278222c2264223a5b332c7b2279223a747275652c227a223a6e756c6c7d5d7d2c2262223a317d",
+      "sha256": "0xed45e0178e969ddf5d46ba3e98938beb16da48860f92ffd66b1ff338fdf3361b"
+    },
+    {
+      "name": "nfc_keys_and_values",
+      "input": {
+        "name": "école",
+        "été": "café"
+      },
+      "canonicalHex": "0x7b226e616d65223a22c3a9636f6c65222c22c3a974c3a9223a22636166c3a9227d",
+      "sha256": "0xbdaafda0286ca651f431dd60de6c1670b1d1877f000ab239ad5987e5342f721d"
+    },
+    {
+      "name": "non_ascii",
+      "input": {
+        "city": "Zürich",
+        "zh": "中文",
+        "emoji": "🔒"
+      },
+      "canonicalHex": "0x7b2263697479223a225ac3bc72696368222c22656d6f6a69223a22f09f9492222c227a68223a22e4b8ade69687227d",
+      "sha256": "0x6253ea4a4489c7983c2b9241ded807b55ee8d402b0c6c6fca8c11efbb4ec96be"
+    },
+    {
+      "name": "nulls_bools_empty",
+      "input": {
+        "a": null,
+        "b": false,
+        "c": true,
+        "d": [],
+        "e": {}
+      },
+      "canonicalHex": "0x7b2261223a6e756c6c2c2262223a66616c73652c2263223a747275652c2264223a5b5d2c2265223a7b7d7d",
+      "sha256": "0x05015e546c380cc75030798a6807428e2ff9ba958149661c713e2261046bcd5d"
+    },
+    {
+      "name": "integers",
+      "input": {
+        "max": 9007199254740991,
+        "min": -9007199254740991,
+        "zero": 0
+      },
+      "canonicalHex": "0x7b226d6178223a393030373139393235343734303939312c226d696e223a2d393030373139393235343734303939312c227a65726f223a307d",
+      "sha256": "0xb7b2401ddca2165824e98c61890c0aaec470258d3119dd265d02be9438bf47e6"
+    },
+    {
+      "name": "escapes",
+      "input": {
+        "s": "line\nbreak \"q\" \\ tab\t ctrl\u0001 del"
+      },
+      "canonicalHex": "0x7b2273223a226c696e655c6e627265616b205c22715c22205c5c207461625c74206374726c5c75303030312064656c7f227d",
+      "sha256": "0x4b13e7a907cbc1b2ed365dc72949d44874152f5f2e9273aabf9d4ea829c077b5"
+    },
+    {
+      "name": "astral_key_order",
+      "input": {
+        "😀": 1,
+        "�": 2,
+        "a": 0,
+        "é": 3
+      },
+      "canonicalHex": "0x7b2261223a302c22c3a9223a332c22efbfbd223a322c22f09f9880223a317d",
+      "sha256": "0x66355f733f3eb555905d610e58c56ea4ac8cb187f78789f1555a846842c45183"
+    },
+    {
+      "name": "timestamp_string",
+      "input": {
+        "occurredAt": "2026-10-05T10:15:02.123456Z"
+      },
+      "canonicalHex": "0x7b226f636375727265644174223a22323032362d31302d30355431303a31353a30322e3132333435365a227d",
+      "sha256": "0xcf4dfd29bf38f6bc4e5fba4acf5d6b53c46b6102ffbbfa34f6811914ae08b18d"
+    },
+    {
+      "name": "envelope_like",
+      "input": {
+        "schemaVersion": 1,
+        "deviceId": "LAB-PC-01",
+        "epoch": 1,
+        "seq": 42,
+        "eventType": "FILE_CREATED",
+        "occurredAt": "2026-10-05T10:15:02.123456Z",
+        "source": "watchdog",
+        "severity": "INFO",
+        "payload": {
+          "path": "C:\\Users\\alice\\Downloads\\demo-042.txt",
+          "isDirectory": false,
+          "sizeBytes": 12,
+          "sha256": null
+        },
+        "prevHash": "0xabababababababababababababababababababababababababababababababab"
+      },
+      "canonicalHex": "0x7b226465766963654964223a224c41422d50432d3031222c2265706f6368223a312c226576656e7454797065223a2246494c455f43524541544544222c226f636375727265644174223a22323032362d31302d30355431303a31353a30322e3132333435365a222c227061796c6f6164223a7b2269734469726563746f7279223a66616c73652c2270617468223a22433a5c5c55736572735c5c616c6963655c5c446f776e6c6f6164735c5c64656d6f2d3034322e747874222c22736861323536223a6e756c6c2c2273697a654279746573223a31327d2c227072657648617368223a22307861626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162222c22736368656d6156657273696f6e223a312c22736571223a34322c227365766572697479223a22494e464f222c22736f75726365223a227761746368646f67227d",
+      "sha256": "0x89396731a25cb7c4b65f4e75cd963bfae9f5b2abf64c923b4ef014394a04eb65"
+    }
+  ],
+  "negative": [
+    {
+      "name": "float",
+      "inputJson": "{\"x\":1.5}"
+    },
+    {
+      "name": "exponent_float",
+      "inputJson": "{\"x\":1e3}"
+    },
+    {
+      "name": "nan",
+      "inputJson": "{\"x\":NaN}"
+    },
+    {
+      "name": "infinity",
+      "inputJson": "{\"x\":Infinity}"
+    },
+    {
+      "name": "duplicate_after_nfc",
+      "inputJson": "{\"\\u00e9\":1,\"e\\u0301\":2}"
+    }
+  ],
+  "timestamps": {
+    "normalize": [
+      {
+        "input": "2026-10-05T12:15:02.123456+02:00",
+        "expected": "2026-10-05T10:15:02.123456Z"
+      },
+      {
+        "input": "2026-10-05T10:15:02Z",
+        "expected": "2026-10-05T10:15:02.000000Z"
+      },
+      {
+        "input": "2026-10-05T10:15:02.9999999+00:00",
+        "expected": "2026-10-05T10:15:02.999999Z"
+      },
+      {
+        "input": "2026-12-31T23:30:00.5-01:00",
+        "expected": "2027-01-01T00:30:00.500000Z"
+      },
+      {
+        "input": "2026-03-01T00:00:00.000001+05:30",
+        "expected": "2026-02-28T18:30:00.000001Z"
+      }
+    ],
+    "parseAccepts": [
+      "2026-10-05T10:15:02.123456Z",
+      "1970-01-01T00:00:00.000000Z"
+    ],
+    "parseRejects": [
+      "2026-10-05T10:15:02Z",
+      "2026-10-05T10:15:02.123456+00:00",
+      "2026-10-05 10:15:02.123456Z",
+      "2026-10-05T10:15:02.1234567Z",
+      "2026-10-05T10:15:02.12345Z"
+    ]
+  }
+}

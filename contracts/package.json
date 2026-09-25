@@ -6,12 +6,12 @@
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",
-    "coverage": "hardhat coverage && node scripts/coverage-gate.js",
+    "coverage": "hardhat coverage && node scripts/coverage-gate.js && hardhat compile --force --quiet",
     "lint": "solhint --max-warnings 0 \"contracts/**/*.sol\"",
     "node": "hardhat node --hostname 127.0.0.1 --port 8545",
     "deploy": "hardhat run scripts/deploy.ts --network localhost",
-    "vectors": "ts-node --transpile-only -P tsconfig.json ../scripts/vectors/gen_crypto.ts && ts-node --transpile-only -P tsconfig.json ../scripts/vectors/merkle_ref.ts",
-    "vectors:check": "ts-node --transpile-only -P tsconfig.json ../scripts/vectors/gen_crypto.ts --check && ts-node --transpile-only -P tsconfig.json ../scripts/vectors/merkle_ref.ts --check"
+    "vectors": "ts-node --transpile-only -P tsconfig.json ../scripts/vectors/gen_crypto.ts && ts-node --transpile-only -P tsconfig.json ../scripts/vectors/merkle_ref.ts && ts-node --transpile-only -P tsconfig.json ../scripts/vectors/gen_canonical.ts",
+    "vectors:check": "ts-node --transpile-only -P tsconfig.json ../scripts/vectors/gen_crypto.ts --check && ts-node --transpile-only -P tsconfig.json ../scripts/vectors/merkle_ref.ts --check && ts-node --transpile-only -P tsconfig.json ../scripts/vectors/gen_canonical.ts --check"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "5.0.0",
