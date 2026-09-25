@@ -1,0 +1,4 @@
+* text=auto
+*.cmd -text
+demo/artefacts/** -text
+demo/novasoft-identity.txt -text

@@ -1,0 +1,5 @@
+BlockOS demonstration publisher identity document (LOCAL-TEST-ONLY)
+Publisher: NovaSoft Demo Ltd
+Publisher ID: PUB-001
+Purpose: fictional publisher used by the BlockOS final-year project demonstrations (docs/11).
+The SHA-256 of this file is registered on chain as the publisher's certFingerprint.

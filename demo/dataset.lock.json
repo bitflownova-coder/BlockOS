@@ -1,0 +1,18 @@
+{
+  "artefacts": {
+    "demo/artefacts/NovaEditor-1.0.0-setup.cmd": "0xe6d50367fd8044ca255e2488f8b10eba650b71c029a656eaa53970f5117633ac",
+    "demo/artefacts/NovaEditor-1.1.0-setup.cmd": "0x3804ac930f384f1ccb49c443085058065ea15faca35d84402dbb08f64b874d28",
+    "demo/artefacts/NovaEditor-1.2.0-setup.cmd": "0x93c72ecfdb903ca65f642e2fd364f320c3ebf6f95f2541b0b62dcb4a30e44b9b",
+    "demo/artefacts/fake/NovaEditor-1.2.0-setup.cmd": "0x0346fc6daf4dd7dd3f5db14a70f1494b24fbbcf4fec097258c4b28b2cc5e750a"
+  },
+  "certFingerprints": {
+    "PUB-001": "0xd14cb986983ed0291b34f161abb6f73f14e4bb5008891a4c6c2a0f2b5647bc44"
+  },
+  "fixtureKeys": {
+    "LAB-PC-01": "0x5d406eefcA04887D89eA3eD57D48a574e83b1b9B",
+    "LAB-PC-02": "0xc61f4fCfE9513FAb325E46B3Fd89d22Ad345f5Dd",
+    "PUB-001/KEY-A": "0xFB49464Ef5c0C1323f8E95ABb7E626f225eB508E",
+    "PUB-001/KEY-B": "0xcf6F4FBd3ECee067747CB2CE229Ca6d672095DcD",
+    "ShadowWare": "0xEED7CC08ae44b53bC1e62946EA2493B5BA4f9573"
+  }
+}

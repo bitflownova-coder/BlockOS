@@ -105,3 +105,17 @@ def deploy_contracts() -> tuple[bool, str]:
         (line for line in reversed(output) if "already deployed" in line or "PublisherRegistry" in line), ""
     )
     return proc.returncode == 0, (detail or (output[-1] if output else ""))[:160]
+
+
+def export_dev_relayer(env: dict[str, str]) -> tuple[bool, str]:
+    """Write the encrypted dev relayer keystore (Hardhat #1) into <data_dir>/keys/backend (chain 31337 only)."""
+    from _common import run
+
+    proc = run(
+        ["npx", "hardhat", "run", "scripts/export-dev-relayer.ts", "--network", "localhost"],
+        cwd=CONTRACTS,
+        env={k: env[k] for k in ("BLOCKOS_DATA_DIR", "BLOCKOS_KEYSTORE_PASS") if k in env},
+        timeout=300,
+    )
+    lines = (proc.stdout + proc.stderr).strip().splitlines()
+    return proc.returncode == 0, (lines[-1] if lines else "")[:160]

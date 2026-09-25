@@ -1,0 +1,39 @@
+# Demo Master Dataset (docs/11 section 2). FROZEN: changes need an ADR (docs/24 section 3).
+# Every key and password below is LOCAL-TEST-ONLY and valid only on the local chain 31337.
+
+publishers:
+  - id: PUB-001
+    name: NovaSoft Demo Ltd
+    identityDocument: demo/novasoft-identity.txt   # certFingerprint = SHA-256 of this file
+    keys:
+      KEY-A: tests/fixtures/keys/LOCAL-TEST-ONLY-novasoft-key-a.json
+      KEY-B: tests/fixtures/keys/LOCAL-TEST-ONLY-novasoft-key-b.json
+
+attackers:
+  - name: ShadowWare               # never registered
+    key: tests/fixtures/keys/LOCAL-TEST-ONLY-shadowware.json
+
+software:
+  - id: SW-001
+    name: NovaEditor
+    publisher: PUB-001
+
+releases:
+  - { sequence: 1, version: "1.0.0", artefact: demo/artefacts/NovaEditor-1.0.0-setup.cmd, signer: KEY-A, finalState: APPROVED }
+  - { sequence: 2, version: "1.1.0", artefact: demo/artefacts/NovaEditor-1.1.0-setup.cmd, signer: KEY-A, finalState: APPROVED }
+  - { sequence: 3, version: "1.2.0", artefact: demo/artefacts/NovaEditor-1.2.0-setup.cmd, signer: KEY-A, finalState: REVOKED }
+
+fakeReleases:
+  - { claimsSequence: 3, version: "1.2.0", artefact: demo/artefacts/fake/NovaEditor-1.2.0-setup.cmd, signer: ShadowWare }
+
+devices:
+  - { id: LAB-PC-01, key: tests/fixtures/keys/LOCAL-TEST-ONLY-lab-pc-01.json }
+  - { id: LAB-PC-02, key: tests/fixtures/keys/LOCAL-TEST-ONLY-lab-pc-02.json }
+
+users:
+  - { username: sysadmin, role: SYSTEM_ADMINISTRATOR, password: Demo-SysAdmin-2026, displayName: System Administrator }
+  - { username: secadmin, role: SECURITY_ADMINISTRATOR, password: Demo-SecAdmin-2026, displayName: Security Administrator }
+  - { username: novasoft, role: PUBLISHER, password: Demo-Publisher-2026, displayName: NovaSoft Publisher, publisherId: PUB-001 }
+  - { username: investigator, role: FORENSIC_INVESTIGATOR, password: Demo-Investigator-2026, displayName: Forensic Investigator }
+
+fixtureKeyPassphrase: blockos-demo-only

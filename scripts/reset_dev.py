@@ -11,7 +11,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from _chain import deploy_contracts, start_node, stop_node
+from _chain import deploy_contracts, export_dev_relayer, start_node, stop_node
 from _common import (
     DATABASES,
     REPO_ROOT,
@@ -99,6 +99,8 @@ def main() -> int:
     if any(r[0].startswith(("hardhat node", "start hardhat node")) and r[1] == "PASS" for r in rep.rows):
         ok, detail = deploy_contracts()
         rep.add("deploy contracts", "PASS" if ok else "FAIL", detail)
+        ok, detail = export_dev_relayer(env)
+        rep.add("dev relayer keystore", "PASS" if ok else "FAIL", detail)
     else:
         rep.add("deploy contracts", "BLOCKED", "hardhat node not running")
     rep.print()

@@ -97,7 +97,7 @@ def _artifact(name: str) -> dict[str, Any]:
     return json.loads((ARTIFACTS / f"{name}.sol" / f"{name}.json").read_text(encoding="utf-8"))
 
 
-def deploy_fresh(tmp_dir: Path) -> Chain:
+def deploy_fresh(tmp_dir: Path, extra_security_admin: str | None = None) -> Chain:
     w3 = Web3(Web3.HTTPProvider(RPC))
     admin, sec = w3.eth.accounts[10], w3.eth.accounts[11]
     contracts: dict[str, Any] = {}
@@ -117,6 +117,15 @@ def deploy_fresh(tmp_dir: Path) -> Chain:
         receipt = w3.eth.wait_for_transaction_receipt(tx)
         contracts[name] = w3.eth.contract(address=receipt.contractAddress, abi=art["abi"])
         refs[name] = {"address": receipt.contractAddress, "deployBlock": receipt.blockNumber}
+    if extra_security_admin:  # e.g. a relayer key the backend can sign with
+        role = Web3.keccak(text="SECURITY_ADMIN_ROLE")
+        for contract in contracts.values():
+            w3.eth.wait_for_transaction_receipt(
+                contract.functions.grantRole(role, extra_security_admin).transact({"from": admin})
+            )
+        w3.eth.wait_for_transaction_receipt(
+            w3.eth.send_transaction({"from": admin, "to": extra_security_admin, "value": Web3.to_wei(100, "ether")})
+        )
     path = tmp_dir / "deployments.json"
     path.write_text(
         json.dumps({"chainId": 31337, "abiVersion": "1.0.0", "contracts": refs}), encoding="utf-8"

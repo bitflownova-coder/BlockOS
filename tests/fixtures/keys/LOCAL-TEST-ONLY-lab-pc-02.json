@@ -1,0 +1,21 @@
+{
+  "address": "c61f4fCfE9513FAb325E46B3Fd89d22Ad345f5Dd",
+  "crypto": {
+    "cipher": "aes-128-ctr",
+    "cipherparams": {
+      "iv": "8c448a458ac91a37b8f89a15371498f3"
+    },
+    "ciphertext": "61a8b1aaa3dd4b4757b186bbf9a9b71c5ae2dff9ee27fea5c7bdb65b07658329",
+    "kdf": "scrypt",
+    "kdfparams": {
+      "dklen": 32,
+      "n": 262144,
+      "r": 8,
+      "p": 1,
+      "salt": "93032d28b9eabab5f5dba541ed92910f"
+    },
+    "mac": "f767015b31be638074869f842dc49639926dbcb48b82d7ffc6411c1e42767845"
+  },
+  "id": "7205c768-d71e-40ab-8d3d-35d75630a8c2",
+  "version": 3
+}

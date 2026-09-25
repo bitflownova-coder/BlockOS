@@ -1,34 +1,72 @@
-"""BlockOS backend application factory (docs/08). M0 provides health and correlation plumbing only."""
+"""BlockOS backend application factory (docs/08)."""
 
 from __future__ import annotations
 
+import asyncio
+import threading
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from typing import Any
 
 import structlog
-from blockos_core.errors import BlockOSError
-from fastapi import APIRouter, FastAPI, Request, Response
+from blockos_core.errors import BlockOSError, http_status
+from fastapi import FastAPI, Request, Response, WebSocket
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from .chain.indexer import Indexer
+from .chain.relayer import Relayer
+from .chain.service import ChainService
 from .config import Settings, load_settings
+from .db import Database
 from .logging_setup import setup_logging
+from .routes import auth_users, publishers, software, system
+from .ws import Hub
 
 log = structlog.get_logger("backend")
-router = APIRouter(prefix="/api/v1")
+DASHBOARD_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"]  # docs/10 section 2 (CORS)
 
 
-@router.get("/health", tags=["system"], operation_id="apiSys01Health")
-async def health() -> dict[str, str]:
-    """API-SYS-01: liveness."""
-    return {"status": "ok"}
-
-
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, start_workers: bool = True) -> FastAPI:
     settings = settings or load_settings()
     setup_logging(settings.log_dir)
-    app = FastAPI(title="BlockOS Backend", version="0.1.0")
+    db = Database(settings.db_url)
+    chain = ChainService(settings)
+    hub = Hub()
+    relayer = Relayer(db, chain, hub.publish)
+
+    def on_indexed(block: int) -> None:
+        hub.publish("chain", "chain.indexed", {"indexedBlock": block})
+
+    indexer = Indexer(db, chain, on_indexed)
+    stop = threading.Event()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        hub.loop = asyncio.get_running_loop()
+        threads: list[threading.Thread] = []
+        if start_workers:
+            for name, target in (("indexer", indexer.run_forever), ("relayer", relayer.run_forever)):
+                thread = threading.Thread(target=target, args=(stop,), name=name, daemon=True)
+                thread.start()
+                threads.append(thread)
+        yield
+        stop.set()
+        for thread in threads:
+            thread.join(timeout=5)
+
+    app = FastAPI(title="BlockOS Backend", version="0.2.0", lifespan=lifespan)
     app.state.settings = settings
+    app.state.db = db
+    app.state.chain = chain
+    app.state.hub = hub
+    app.state.relayer = relayer
+    app.state.indexer = indexer
+    app.add_middleware(CORSMiddleware, allow_origins=DASHBOARD_ORIGINS, allow_methods=["*"], allow_headers=["*"],
+                       expose_headers=["X-Correlation-Id", "X-BlockOS-Chain"])  # fmt: skip
 
     @app.middleware("http")
     async def correlation(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -38,21 +76,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         started = time.perf_counter()
         response = await call_next(request)
         response.headers["X-Correlation-Id"] = correlation_id
-        log.info(
-            "request",
-            correlationId=correlation_id,
-            requestId=request_id,
-            method=request.method,
-            path=request.url.path,
-            status=response.status_code,
-            durationMs=round((time.perf_counter() - started) * 1000, 3),
-        )
+        log.info("request", correlationId=correlation_id, requestId=request_id, method=request.method,
+                 path=request.url.path, status=response.status_code,
+                 durationMs=round((time.perf_counter() - started) * 1000, 3))  # fmt: skip
         return response
 
     @app.exception_handler(BlockOSError)
     async def blockos_error(request: Request, exc: BlockOSError) -> JSONResponse:
-        # HTTP status per code is mapped from docs/25 once endpoints exist (M2); default is 500.
-        return JSONResponse(status_code=500, content=exc.to_body(request.state.correlation_id))
+        cid = str(getattr(request.state, "correlation_id", ""))
+        log.warning(exc.message, code=exc.code, correlationId=cid, path=request.url.path)
+        return JSONResponse(status_code=http_status(exc.code), content=exc.to_body(cid))
 
-    app.include_router(router)
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+        cid = str(getattr(request.state, "correlation_id", ""))
+        details: dict[str, Any] = {"errors": [{"loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]}
+        return JSONResponse(status_code=422, content=BlockOSError("BLK-DB-007", "request validation failed",
+                                                                 details).to_body(cid))  # fmt: skip
+
+    for router in (system.router, auth_users.router, publishers.router, software.router):
+        app.include_router(router)
+
+    @app.websocket("/ws")
+    async def websocket(ws: WebSocket) -> None:
+        await hub.serve(ws)
+
     return app
