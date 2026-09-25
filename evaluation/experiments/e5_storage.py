@@ -93,6 +93,8 @@ def one_condition(
         cfg = stack.agent_config(device)
         stack.enrol(cfg)
         identity = load_identity(cfg)
+        # the enrolment faucet gives a device 1 ETH, enough for a real device but not for 10,000 per-event anchors
+        stack.chain.w3.provider.make_request("hardhat_setBalance", [identity.address, hex(10**24)])  # type: ignore[union-attr]
         eng = engine()
         pg_before = _pg_sizes(eng)
         spool = Spool(cfg.spool_path)

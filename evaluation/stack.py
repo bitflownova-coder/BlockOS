@@ -124,8 +124,14 @@ class EvalStack:
         return self._token
 
     def _get(self, path: str, auth: bool = True) -> httpx.Response:
-        headers = {"Authorization": f"Bearer {self.token()}"} if auth else {}
-        return httpx.get(f"{self.api_url}/api/v1{path}", headers=headers, timeout=10)
+        for attempt in (1, 2):
+            headers = {"Authorization": f"Bearer {self.token()}"} if auth else {}
+            resp = httpx.get(f"{self.api_url}/api/v1{path}", headers=headers, timeout=10)
+            if resp.status_code == 401 and auth and attempt == 1:
+                self._token = None  # the 30-min session expired during a long experiment: sign in again
+                continue
+            return resp
+        raise AssertionError("unreachable")
 
     def get(self, path: str) -> Any:
         resp = self._get(path)
@@ -133,10 +139,15 @@ class EvalStack:
         return resp.json()
 
     def post(self, path: str, body: Any) -> Any:
-        resp = httpx.post(f"{self.api_url}/api/v1{path}", json=body, timeout=30,
-                          headers={"Authorization": f"Bearer {self.token()}", "Idempotency-Key": str(uuid.uuid4())})  # fmt: skip
-        resp.raise_for_status()
-        return resp.json()
+        for attempt in (1, 2):
+            resp = httpx.post(f"{self.api_url}/api/v1{path}", json=body, timeout=30,
+                              headers={"Authorization": f"Bearer {self.token()}", "Idempotency-Key": str(uuid.uuid4())})  # fmt: skip
+            if resp.status_code == 401 and attempt == 1:
+                self._token = None
+                continue
+            resp.raise_for_status()
+            return resp.json()
+        raise AssertionError("unreachable")
 
     # ---------------------------------------------------------------- agents
     def agent_config(

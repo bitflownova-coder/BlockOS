@@ -114,6 +114,13 @@ def main(run: Run) -> None:
             time.sleep(0.2)
         proc = psutil.Process(agent.pid)
         time.sleep(settle)
+        for _ in range(60):  # the first heartbeat carries the collector matrix
+            device = stack.get(f"/devices/{DEVICE}")
+            if device.get("collectors"):
+                break
+            time.sleep(1)
+        run.write_json(NAME, "collectors", {"collectors": device.get("collectors"), "elevated": _elevated(),
+                                            "health": device.get("healthStatus")})  # fmt: skip
         for run_no in range(1, runs + 1):
             rows += sample(proc, duration, "idle", run_no)
             load = AgentLoad(audited, drop, procs, installer).start()
@@ -123,9 +130,6 @@ def main(run: Run) -> None:
                           "installer_drops": counts.installer_drops, "errors": len(counts.errors),
                           "duration_s": duration})  # fmt: skip
             time.sleep(settle)  # let the load drain before the next idle window
-        device = stack.get(f"/devices/{DEVICE}")
-        run.write_json(NAME, "collectors", {"collectors": device.get("collectors"),
-                                            "elevated": _elevated(), "health": device.get("healthStatus")})  # fmt: skip
     finally:
         if agent is not None and agent.poll() is None:
             agent.send_signal(getattr(signal, "CTRL_BREAK_EVENT", signal.SIGTERM))
@@ -137,8 +141,10 @@ def main(run: Run) -> None:
             log.close()
         stack.stop()
         rmtree(work)
-    run.write_csv(NAME, "samples", rows)
-    run.write_csv(NAME, "load_counts", loads)
+        run.write_csv(
+            NAME, "samples", rows
+        )  # saved even if a later step fails: an hour of samples is never lost
+        run.write_csv(NAME, "load_counts", loads)
     run.deviation(NAME, "process starts run a copy of whoami.exe from a sibling folder of the gatekeeper's drop "
                   "folder: an executable placed in the drop folder is staged (moved) by design, so it cannot be "
                   "started from there. One agent process serves all runs; each load window is followed by a settle "
