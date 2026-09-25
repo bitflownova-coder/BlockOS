@@ -1946,8 +1946,12 @@ export interface components {
             batchId: string | null;
             /** Epoch */
             epoch: number;
+            /** Eventtype */
+            eventType?: string | null;
             /** Expectedhash */
             expectedHash: string | null;
+            /** Occurredat */
+            occurredAt?: string | null;
             /** Reasoncode */
             reasonCode: string | null;
             /** Seq */

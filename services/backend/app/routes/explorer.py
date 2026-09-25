@@ -103,6 +103,25 @@ def _blockos_addresses(reader: Any) -> set[str]:
     return {ref.address.lower() for ref in reader.deployments.contracts.values()}
 
 
+def address_labels(request: Request) -> dict[str, str]:
+    """Known addresses named from the read models (docs/09 SCR-18): keys, device agents, relayer, custody."""
+    labels: dict[str, str] = {}
+    with request.app.state.db.engine.connect() as conn:
+        keys = rows(conn, "SELECT k.key_address, k.status, p.name, (SELECT count(*) FROM publisher_keys o WHERE"
+                          " o.publisher_id = k.publisher_id AND o.added_at <= k.added_at) AS n FROM publisher_keys k JOIN"
+                          " publishers p ON p.publisher_id = k.publisher_id")  # fmt: skip
+        for k in keys:
+            labels[k["key_address"].lower()] = f"KEY-{chr(64 + int(k['n']))} ({k['name']})"
+        for d in rows(conn, "SELECT device_id, agent_address FROM devices WHERE agent_address IS NOT NULL"):
+            labels[d["agent_address"].lower()] = f"{d['device_id']} agent"
+    relayer = request.app.state.chain.relayer_address()
+    if relayer:
+        labels[relayer.lower()] = "relayer"
+    for name, ref in request.app.state.chain.reader().deployments.contracts.items():
+        labels[ref.address.lower()] = name
+    return labels
+
+
 @router.get("/explorer/blocks", operation_id="apiExp01ListBlocks", responses=ERROR_RESPONSES)
 def list_blocks(
     user: CurrentUser, request: Request, fromBlock: int | None = None, limit: int = 20
@@ -134,7 +153,11 @@ def get_block(number: int, user: CurrentUser, request: Request) -> dict[str, Any
         txs.append({"hash": _hex(t["hash"]), "from": t["from"], "to": t.get("to"),
                     "contract": call["contract"] if call else None, "function": call["function"] if call else None,
                     "decodedArgs": call["args"] if call else None, "status": int(receipt["status"])})  # fmt: skip
-    return {"block": _block_json(block, _blockos_addresses(reader)), "transactions": txs}
+    return {
+        "block": _block_json(block, _blockos_addresses(reader)),
+        "transactions": txs,
+        "labels": address_labels(request),
+    }
 
 
 @router.get("/explorer/tx/{tx_hash}", operation_id="apiExp03GetTransaction", responses=ERROR_RESPONSES)
@@ -160,6 +183,7 @@ def get_transaction(tx_hash: str, user: CurrentUser, request: Request) -> dict[s
         "decodedCall": _decode_call(reader, tx.get("to"), tx.get("input")),
         "decodedEvents": _decode_events(reader, receipt),
         "decodedError": _decode_error(reader, tx, int(receipt["blockNumber"])) if status == 0 else None,
+        "labels": address_labels(request),
     }  # fmt: skip
 
 

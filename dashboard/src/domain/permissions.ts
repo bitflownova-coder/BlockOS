@@ -45,6 +45,41 @@ export const SCREENS: ScreenDef[] = [
     available: true,
   },
   {
+    id: "SCR-12",
+    path: "/investigations",
+    label: "Investigations",
+    roles: ["SECURITY_ADMINISTRATOR", "FORENSIC_INVESTIGATOR"],
+    available: true,
+  },
+  {
+    id: "SCR-15",
+    path: "/audit",
+    label: "Audit Timeline",
+    roles: ["SYSTEM_ADMINISTRATOR", "SECURITY_ADMINISTRATOR", "FORENSIC_INVESTIGATOR"],
+    available: true,
+  },
+  {
+    id: "SCR-19",
+    path: "/reports",
+    label: "Reports",
+    roles: ["SECURITY_ADMINISTRATOR", "FORENSIC_INVESTIGATOR"],
+    available: true,
+  },
+  {
+    id: "SCR-18",
+    path: "/explorer",
+    label: "Explorer",
+    roles: ALL,
+    available: true,
+  },
+  {
+    id: "SCR-16",
+    path: "/admin/users",
+    label: "Users",
+    roles: ["SYSTEM_ADMINISTRATOR"],
+    available: true,
+  },
+  {
     id: "SCR-10",
     path: "/devices/enrolment",
     label: "Device Enrolment",
@@ -62,6 +97,9 @@ export const can = {
   acknowledgeAlert: (role: Role) => role === "SECURITY_ADMINISTRATOR" || role === "SYSTEM_ADMINISTRATOR",
   resolveAlert: (role: Role) => role === "SECURITY_ADMINISTRATOR",
   viewHeartbeats: (role: Role) => role === "SYSTEM_ADMINISTRATOR",
+  manageInvestigations: (role: Role) => role === "FORENSIC_INVESTIGATOR",
+  viewProofs: (role: Role) => role === "FORENSIC_INVESTIGATOR" || role === "SECURITY_ADMINISTRATOR",
+  manageUsers: (role: Role) => role === "SYSTEM_ADMINISTRATOR",
 };
 
 export function screenAllowed(path: string, role: Role): boolean {

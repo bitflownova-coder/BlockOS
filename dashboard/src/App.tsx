@@ -10,6 +10,13 @@ import { Alerts } from "./screens/Alerts";
 import { Approvals } from "./screens/Approvals";
 import { DeviceEnrolment } from "./screens/DeviceEnrolment";
 import { Devices } from "./screens/Devices";
+import { AdminUsers } from "./screens/AdminUsers";
+import { AuditTimeline } from "./screens/AuditTimeline";
+import { Explorer } from "./screens/Explorer";
+import { ForensicIntegrityScreen } from "./screens/ForensicIntegrity";
+import { InvestigationWorkspace } from "./screens/InvestigationWorkspace";
+import { Investigations } from "./screens/Investigations";
+import { Reports } from "./screens/Reports";
 import { Provenance } from "./screens/Provenance";
 import { Login } from "./screens/Login";
 import { Publishers } from "./screens/Publishers";
@@ -69,6 +76,15 @@ export function App() {
               <Route path="devices" element={<Devices />} />
               <Route path="devices/:id" element={<Devices />} />
               <Route path="devices/enrolment" element={<DeviceEnrolment />} />
+              <Route path="investigations" element={<Investigations />} />
+              <Route path="investigations/:id" element={<InvestigationWorkspace />} />
+              <Route path="forensics/runs/:runId" element={<ForensicIntegrityScreen />} />
+              <Route path="audit" element={<AuditTimeline />} />
+              <Route path="reports" element={<Reports />} />
+              <Route path="explorer" element={<Explorer />} />
+              <Route path="explorer/block/:n" element={<Explorer />} />
+              <Route path="explorer/tx/:hash" element={<Explorer />} />
+              <Route path="admin/users" element={<AdminUsers />} />
               <Route path="*" element={<div>Page not found.</div>} />
             </Route>
           </Routes>

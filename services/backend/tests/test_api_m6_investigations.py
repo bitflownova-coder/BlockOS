@@ -223,6 +223,7 @@ def test_api_120_report_export_download_and_custody_seal(api: Api, evidence: End
             sha256_hex(by_seq[s]["canonicalJson"].encode()) for s in range(a["firstSeq"], a["lastSeq"] + 1)
         ]
         assert merkle_root(leaves) == a["onchainRoot"] and a["status"] == "VERIFIED"
+        assert a["anchorTxHash"] and a["anchorBlock"]  # the anchoring tx and block (from the indexed BatchAnchored)
     assert bundle["proofs"] and bundle["proofs"][0]["seq"] == 7 and bundle["proofs"][0]["valid"] is True
     # the custody seal: REPORT_EXPORTED is recorded with the hashes and its batch is anchored on chain
     exported = api.sql(

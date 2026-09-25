@@ -14,6 +14,7 @@ export interface E2EState {
   resultId: string;
   stagingId: string;
   disposableDeviceId: string;
+  evidenceSeq: number;
 }
 
 export function state(): E2EState {

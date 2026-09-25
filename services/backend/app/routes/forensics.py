@@ -76,9 +76,10 @@ def get_run(run_id: uuid.UUID, user: Investigators, request: Request, status: st
         batches = rows(
             conn, "SELECT * FROM forensic_batch_results WHERE run_id = :id ORDER BY batch_id", id=str(run_id)
         )
-        events = rows(conn, "SELECT * FROM forensic_event_results WHERE run_id = :id AND (CAST(:s AS text) IS NULL"
-                            " OR status = :s) ORDER BY epoch, seq LIMIT :l OFFSET :o", id=str(run_id), s=status,
-                      l=lim, o=off)  # fmt: skip
+        events = rows(conn, "SELECT r.*, e.event_type, e.occurred_at FROM forensic_event_results r LEFT JOIN audit_events e"
+                            " ON e.device_id = :d AND e.epoch = r.epoch AND e.seq = r.seq WHERE r.run_id = :id AND"
+                            " (CAST(:s AS text) IS NULL OR r.status = :s) ORDER BY r.epoch, r.seq LIMIT :l OFFSET :o",
+                      id=str(run_id), d=run["device_id"], s=status, l=lim, o=off)  # fmt: skip
     return {
         "run": run_json(run),
         "batches": [{"batchId": b["batch_id"], "status": b["status"], "onchainRoot": b["onchain_root"],
@@ -87,7 +88,8 @@ def get_run(run_id: uuid.UUID, user: Investigators, request: Request, status: st
                      "anchorTxHash": b["anchor_tx_hash"], "anchorBlock": b["anchor_block"]} for b in batches],
         "events": {"items": [{"epoch": e["epoch"], "seq": e["seq"], "status": e["status"],
                               "reasonCode": e["reason_code"], "batchId": e["batch_id"],
-                              "expectedHash": e["expected_hash"], "actualHash": e["actual_hash"]} for e in events],
+                              "expectedHash": e["expected_hash"], "actualHash": e["actual_hash"],
+                              "eventType": e["event_type"], "occurredAt": ts(e["occurred_at"])} for e in events],
                    "nextCursor": next_cursor(events, lim, off)},
     }  # fmt: skip
 

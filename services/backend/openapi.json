@@ -2415,6 +2415,17 @@
             "title": "Epoch",
             "type": "integer"
           },
+          "eventType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eventtype"
+          },
           "expectedHash": {
             "anyOf": [
               {
@@ -2425,6 +2436,17 @@
               }
             ],
             "title": "Expectedhash"
+          },
+          "occurredAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurredat"
           },
           "reasonCode": {
             "anyOf": [

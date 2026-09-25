@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import uuid
+from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
@@ -59,6 +60,13 @@ def execute_run(db: Database, chain: Any, publish: Any, run_id: str) -> str:
         block = reader.block_number()
         batch_ids = reader.call("AuditAnchor", "batchesOf", ids.to_bytes32(device), epoch, block=block)
         anchors = [_anchor(reader.call("AuditAnchor", "getBatch", bytes(b), block=block)) for b in batch_ids]
+        with (
+            db.engine.connect() as conn
+        ):  # the Batch struct has no tx: take it from the indexed BatchAnchored event
+            txs = {r["b"]: r for r in rows(conn, "SELECT args->>'batchId' AS b, tx_hash, block_number FROM chain_events"
+                                                 " WHERE event_name = 'BatchAnchored' AND device_id = :d", d=device)}  # fmt: skip
+        anchors = [replace(a, anchor_tx_hash=txs[a.batch_id]["tx_hash"], anchor_block=int(txs[a.batch_id]["block_number"]))
+                   if a.batch_id in txs else a for a in anchors]  # fmt: skip
     except BlockOSError:
         report = unavailable(device, epoch)  # BLK-FORENSIC-009: no partial verdict is presented as VERIFIED
         _complete(db, run_id, report, None, None, None)

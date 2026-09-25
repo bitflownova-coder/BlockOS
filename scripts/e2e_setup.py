@@ -25,6 +25,40 @@ from eth_account import Account
 from web3 import Web3
 
 
+def seed_evidence(device_id: str, device_key: bytes, rpc: str, deployments: str, n: int = 6) -> int:
+    """Anchored audit evidence for the E2E device through the real agent pipeline (spool -> seal -> anchor with the
+    device key -> upload to the dev backend). Returns the anchored last seq."""
+    import tempfile
+
+    from blockos_agent.api import AgentApi
+    from blockos_agent.batching import Anchorer, Sealer
+    from blockos_agent.chain import AgentChain
+    from blockos_agent.config import AgentConfig, Timings
+    from blockos_agent.runner import Uploader
+    from blockos_agent.spool import Spool
+
+    data = Path(tempfile.mkdtemp(prefix="blockos-e2e-"))
+    cfg = AgentConfig(device_id, data, [data / "dl"], rpc, API_ROOT, Path(deployments), "x",
+                      timings=Timings())  # fmt: skip
+    cfg.ensure_dirs()
+    spool = Spool(cfg.spool_path)
+    spool.initialise_epoch(device_id, 1, address_of(device_key))
+    for i in range(n):
+        spool.append_event("FILE_CREATED", "watchdog", "INFO", {
+            "path": f"C:\\Users\\demo\\Documents\\BlockOS-Watched\\e2e-{i:03d}.txt", "isDirectory": False,
+            "sizeBytes": 10 + i, "sha256": None})  # fmt: skip
+    batch = Sealer(spool).seal()
+    if batch is None or Anchorer(spool, AgentChain(cfg), device_key, device_id).tick()[-1] != "ANCHORED":
+        raise SystemExit("e2e setup: evidence batch was not anchored")
+    uploader = Uploader(spool, AgentApi(API_ROOT, device_id, device_key), 300)
+    for _ in range(20):
+        uploader.events_backoff_until = 0.0
+        if uploader.flush() == 0 and spool.outbox_depth() == 0:
+            break
+    spool.close()
+    return int(batch["last_seq"])
+
+
 def main() -> int:
     env = load_env()
     start(Path(env.get("BLOCKOS_DATA_DIR", r"C:\ProgramData\BlockOS")))
@@ -93,9 +127,11 @@ def main() -> int:
     rows, _epoch = enrol_device(disposable, bytes(Account.create().key))
     if any(r[1] != "PASS" for r in rows):
         raise SystemExit(f"e2e setup: disposable device enrolment failed: {rows}")
+    evidence_seq = seed_evidence(device_id, device_key, c.rpc, str(c.deployments))
     print(json.dumps({"publisherId": publisher, "softwareId": software, "releaseKey": release_key,
                       "signer": address_of(key), "deviceId": device_id, "resultId": result.result_id,
-                      "stagingId": staging_id, "disposableDeviceId": disposable}))  # fmt: skip
+                      "stagingId": staging_id, "disposableDeviceId": disposable,
+                      "evidenceSeq": evidence_seq}))  # fmt: skip
     return 0
 
 

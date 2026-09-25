@@ -171,6 +171,8 @@ class ForensicEventResultOut(Out):
     batch_id: str | None
     expected_hash: str | None
     actual_hash: str | None
+    event_type: str | None = None  # M6 (additive): from the stored row, NULL when MISSING
+    occurred_at: str | None = None
 
 
 class ForensicBatchResultOut(Out):
