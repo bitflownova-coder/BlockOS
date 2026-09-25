@@ -12,13 +12,14 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from blockos_core import ids
+from blockos_core import canonical, ids
 from blockos_core.errors import BlockOSError
 from blockos_core.forensics import Anchor, ForensicReport, StoredEvent, unavailable, verify_window
-from blockos_core.hashing import to_hex
+from blockos_core.hashing import sha256_hex, to_hex
 
+from . import custody
 from .alerts import alert_json, raise_alert
-from .db import Database, execute, rows
+from .db import Database, execute, one, rows
 
 log = logging.getLogger("forensics")
 
@@ -110,6 +111,16 @@ def _complete(db: Database, run_id: str, report: ForensicReport, block: int | No
         execute(conn, "UPDATE forensic_runs SET completed_at = now(), overall_status = :o, summary = CAST(:s AS jsonb),"
                       " chain_block_number = :blk, from_seq = :f, to_seq = :t WHERE id = :id",
                 o=report.overall_status, s=json.dumps(summary), blk=block, f=first, t=last, id=run_id)  # fmt: skip
+        run = one(conn, "SELECT started_by, investigation_id FROM forensic_runs WHERE id = :id", id=run_id)
+        details: dict[str, Any] = {"overallStatus": report.overall_status, "deviceId": report.device_id,
+                                   "epoch": report.epoch,
+                                   "summarySha256": sha256_hex(canonical.dumps(summary))}  # fmt: skip
+        if block is not None:
+            details["blockNumber"] = block
+        if run and run["investigation_id"]:
+            details["investigationId"] = str(run["investigation_id"])
+        custody.record(conn, "FORENSIC_RUN", "forensic_run", run_id,
+                       actor=custody.actor_by_id(conn, str(run["started_by"]) if run else None), details=details)  # fmt: skip
         alert = None
         if report.overall_status == "TAMPERED":  # ALR-17 CRITICAL
             anomalies = summary["anomalyCount"]

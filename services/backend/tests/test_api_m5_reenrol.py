@@ -122,7 +122,12 @@ def test_api_063_reenrolment_new_epoch_sequence_reset_alr15(api: Api, tmp_path: 
                      " ORDER BY seq", d=DEVICE)  # fmt: skip
     assert stored[0]["event_type"] == "SEQUENCE_RESET"
     assert stored[0]["payload"] == {"previousEpoch": 1, "newEpoch": 2, "reason": "REENROLLED"}
-    assert [e["seq"] for e in api.sql("SELECT seq FROM audit_events WHERE epoch = 1 ORDER BY seq")] == [
+    assert [
+        e["seq"]
+        for e in api.sql(
+            "SELECT seq FROM audit_events WHERE device_id = :d AND epoch = 1 ORDER BY seq", d=DEVICE
+        )
+    ] == [
         1,
         2,
         3,

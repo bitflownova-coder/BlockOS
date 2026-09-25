@@ -51,6 +51,39 @@ def actor_of(user: Any) -> dict[str, Any]:
     return {"id": str(user.id), "username": str(user.username), "role": str(user.role)}
 
 
+def actor_by_id(conn: Connection, user_id: str | None) -> dict[str, Any]:
+    """The custody actor for a user id (e.g. a chain action's requester); None is the system."""
+    if not user_id:
+        return SYSTEM
+    row = one(conn, "SELECT id, username, role FROM users WHERE id = :id", id=str(user_id))
+    return {"id": str(row["id"]), "username": row["username"], "role": row["role"]} if row else SYSTEM
+
+
+TARGETS = {  # chain action -> (custody targetType, params key of its id)
+    "registerPublisher": ("publisher", "publisherId"), "suspendPublisher": ("publisher", "publisherId"),
+    "reinstatePublisher": ("publisher", "publisherId"), "revokePublisher": ("publisher", "publisherId"),
+    "addKey": ("key", "key"), "revokeKey": ("key", "key"), "approveRelease": ("release", "releaseKey"),
+    "revokeRelease": ("release", "releaseKey"), "enrollDevice": ("device", "deviceId"),
+    "unenrollDevice": ("device", "deviceId"),
+}  # fmt: skip
+
+
+def record_chain_action(
+    conn: Connection, custody_action: str, row: dict[str, Any], actor: dict[str, Any]
+) -> int:
+    """CHAIN_ACTION_REQUESTED / _CONFIRMED / _FAILED for one relayer action row."""
+    target_type, key = TARGETS[str(row["action"])]
+    params = row["params"] or {}
+    details: dict[str, Any] = {"action": str(row["action"]), "status": str(row["status"])}
+    if row.get("error_code"):
+        details["errorCode"] = str(row["error_code"])
+    if row.get("block_number") is not None:
+        details["blockNumber"] = int(row["block_number"])
+    return record(conn, custody_action, target_type, str(params.get(key, "")), actor=actor, details=details,
+                  chain_action_id=str(row["id"]), tx_hash=row.get("tx_hash"),
+                  correlation_id=str(row["correlation_id"]) if row.get("correlation_id") else None)  # fmt: skip
+
+
 def _epoch(conn: Connection) -> int:
     row = one(conn, "SELECT epoch FROM devices WHERE device_id = :d", d=DEVICE)
     return int(row["epoch"]) if row and int(row["epoch"]) > 0 else 1  # a fresh chain enrols epoch 1

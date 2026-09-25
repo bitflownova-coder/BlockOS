@@ -77,7 +77,8 @@ def test_api_070_ingest_validation_duplicates_ordering(api: Api, tmp_path: Path)
     too_many = [ev[0]] * 201
     assert code_of(lambda: post(ep, too_many))[1] in ("BLK-INGEST-010", "BLK-INGEST-002")
     assert post(ep, ev[5:6])["lastIngestedSeq"] == 6
-    stored = api.sql("SELECT seq, event_type, source, severity, payload FROM audit_events ORDER BY seq")
+    stored = api.sql("SELECT seq, event_type, source, severity, payload FROM audit_events WHERE device_id ="
+                     " 'LAB-PC-01' ORDER BY seq")  # fmt: skip
     assert [s["seq"] for s in stored] == [1, 2, 3, 4, 5, 6] and stored[0]["event_type"] == "FILE_CREATED"
     assert stored[0]["payload"]["path"].endswith("demo-000.txt")  # query columns derived from canonical_json
     assert (
@@ -114,7 +115,8 @@ def test_api_071_continuity_conflict_and_forged_device(api: Api, tmp_path: Path)
         "/api/v1/ingest/events", json={"deviceId": "LAB-PC-01", "epoch": 1, "events": ev[1:2]}
     )
     assert unsigned.status_code == 401
-    assert [r["seq"] for r in api.sql("SELECT seq FROM audit_events")] == [1]  # nothing else was stored
+    # nothing else was stored for the device (CUSTODY-LOG keeps its own chain)
+    assert [r["seq"] for r in api.sql("SELECT seq FROM audit_events WHERE device_id = 'LAB-PC-01'")] == [1]
 
 
 def test_api_080_merkle_proof_against_the_onchain_root(api: Api, tmp_path: Path) -> None:

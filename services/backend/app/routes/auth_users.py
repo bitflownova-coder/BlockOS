@@ -9,6 +9,7 @@ from blockos_core.errors import BlockOSError
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
+from .. import custody
 from ..auth import (
     CurrentUser,
     User,
@@ -20,7 +21,7 @@ from ..auth import (
     revoke_token,
     verify_password,
 )
-from ..common import ApiModel, ts
+from ..common import ApiModel, correlation_id, ts
 from ..db import execute, must, one, rows
 from ..schemas import ERROR_RESPONSES, LoginOut, Page, UserOut, UserRecordOut
 
@@ -75,12 +76,23 @@ def login(body: LoginRequest, request: Request) -> dict[str, Any]:
     db = request.app.state.db
     with db.engine.begin() as conn:
         row = one(conn, "SELECT * FROM users WHERE username = :u", u=body.username)
+        failure = None
         if row is None or not verify_password(row["password_hash"], body.password):
-            raise BlockOSError("BLK-AUTH-003", "invalid credentials")
-        if not row["is_active"]:
-            raise BlockOSError("BLK-AUTH-005", "account disabled")
-        execute(conn, "UPDATE users SET last_login_at = now() WHERE id = :id", id=row["id"])
-        user = load_user(conn, str(row["id"]))
+            failure = ("BLK-AUTH-003", "invalid credentials")
+        elif not row["is_active"]:
+            failure = ("BLK-AUTH-005", "account disabled")
+        if failure is None and row is not None:
+            execute(conn, "UPDATE users SET last_login_at = now() WHERE id = :id", id=row["id"])
+            user = load_user(conn, str(row["id"]))
+            custody.record(conn, "LOGIN_SUCCEEDED", "user", user.id, actor=custody.actor_of(user),
+                           correlation_id=correlation_id(request))  # fmt: skip
+    if (
+        failure is not None
+    ):  # the failed attempt is a custody record of its own (the password is never logged)
+        custody.record_now(db, "LOGIN_FAILED", "user", body.username[:64],
+                           actor={"id": None, "username": body.username[:64], "role": "UNAUTHENTICATED"},
+                           details={"code": failure[0]}, correlation_id=correlation_id(request))  # fmt: skip
+        raise BlockOSError(*failure)
     token, exp = issue_token(user, request.app.state.settings.jwt_secret)
     from datetime import UTC, datetime
 
@@ -136,7 +148,7 @@ def _check_publisher_link(conn: Any, role: str, publisher_id: str | None) -> Non
     responses=ERROR_RESPONSES,
     tags=["users"],
 )
-def create_user(body: UserCreate, _: SysAdmin, request: Request) -> dict[str, Any]:
+def create_user(body: UserCreate, admin: SysAdmin, request: Request) -> dict[str, Any]:
     with request.app.state.db.engine.begin() as conn:
         if one(conn, "SELECT 1 AS x FROM users WHERE username = :u", u=body.username):
             raise BlockOSError("BLK-DB-002", "username already exists")
@@ -146,6 +158,8 @@ def create_user(body: UserCreate, _: SysAdmin, request: Request) -> dict[str, An
                       " (:id, :u, :d, :h, :r, :p)", id=uid, u=body.username, d=body.display_name,
                 h=hash_password(body.password), r=body.role, p=body.publisher_id)  # fmt: skip
         row = one(conn, "SELECT * FROM users WHERE id = :id", id=uid)
+        custody.record(conn, "USER_CREATED", "user", uid, actor=custody.actor_of(admin),
+                       details={"username": body.username, "role": body.role}, correlation_id=correlation_id(request))  # fmt: skip
     row = must(row)
     return user_json(row)
 
@@ -178,5 +192,10 @@ def update_user(user_id: uuid.UUID, body: UserUpdate, admin: SysAdmin, request: 
             h=hash_password(body.password) if body.password else row["password_hash"], id=str(user_id),
         )  # fmt: skip
         updated = one(conn, "SELECT * FROM users WHERE id = :id", id=str(user_id))
+        changed = sorted(f for f in body.model_fields_set if f != "password") + (
+            ["password"] if body.password else []
+        )
+        custody.record(conn, "USER_UPDATED", "user", str(user_id), actor=custody.actor_of(admin),
+                       details={"fields": ",".join(changed)}, correlation_id=correlation_id(request))  # fmt: skip
     updated = must(updated)
     return user_json(updated)

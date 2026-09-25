@@ -19,6 +19,7 @@ from typing import Any
 from blockos_core.errors import VERIFY_CODE_TO_BLK
 from sqlalchemy.engine import Connection
 
+from . import custody
 from .common import ts
 from .db import one, rows
 
@@ -104,7 +105,7 @@ def auto_resolve(conn: Connection, rule: str, resolution: str, *, dedupe_key: st
     """Resolve active alerts of a rule (system action: resolved_by stays NULL, resolution "auto: <condition>",
     docs/16 section 4.3). The CUSTODY_ACTION with actor `system` is written by the CUSTODY-LOG writer (M6)."""
     resolution = resolution if resolution.startswith(AUTO) else AUTO + resolution
-    return rows(
+    resolved = rows(
         conn,
         "UPDATE alerts SET status = 'RESOLVED', resolved_at = now(), resolution = :res WHERE rule = :rule"
         " AND status IN ('OPEN','ACKNOWLEDGED') AND (CAST(:dk AS text) IS NULL OR dedupe_key = :dk)"
@@ -114,6 +115,10 @@ def auto_resolve(conn: Connection, rule: str, resolution: str, *, dedupe_key: st
         dk=dedupe_key,
         dp=dedupe_prefix,
     )
+    for row in resolved:  # the auto-resolution is a custody action of the system (docs/16 section 4.3)
+        custody.record(conn, "ALERT_RESOLVED", "alert", str(row["id"]),
+                       details={"rule": rule, "to": "RESOLVED", "resolution": resolution[:200]})  # fmt: skip
+    return resolved
 
 
 def on_agent_verification(conn: Connection, v: dict[str, Any]) -> list[tuple[dict[str, Any], str]]:

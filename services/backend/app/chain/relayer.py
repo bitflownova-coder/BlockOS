@@ -28,6 +28,7 @@ from web3 import Web3
 from web3.exceptions import ContractLogicError, TimeExhausted
 from web3.logs import DISCARD
 
+from .. import custody
 from ..db import Database, execute, must, one, rows
 from .service import ChainService
 
@@ -206,6 +207,12 @@ class Relayer:
             )  # fmt: skip
             row = one(conn, "SELECT * FROM chain_actions WHERE id = :id", id=action_id)
             row = must(row)
+            actor = custody.actor_by_id(
+                conn, user_id
+            )  # docs/07 section 9: every relayer action is in custody
+            custody.record_chain_action(conn, "CHAIN_ACTION_REQUESTED", row, actor)
+            if error:
+                custody.record_chain_action(conn, "CHAIN_ACTION_FAILED", row, custody.SYSTEM)
             body = action_json(row, self.indexed_block(conn))
         self.publish("chain-actions", "action.updated", body, user_id)
         if error:
@@ -248,6 +255,8 @@ class Relayer:
             )
             row = one(conn, "SELECT * FROM chain_actions WHERE id = :id", id=action_id)
             row = must(row)
+            if fields.get("status") in ("CONFIRMED", "FAILED"):
+                custody.record_chain_action(conn, f"CHAIN_ACTION_{fields['status']}", row, custody.SYSTEM)
             body = action_json(row, self.indexed_block(conn))
         self.publish(
             "chain-actions", "action.updated", body, str(row["requested_by"]) if row["requested_by"] else None

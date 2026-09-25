@@ -180,7 +180,11 @@ def test_api_061_approve_enrolment_enroll_device_faucet_fingerprint(api: Api) ->
     listed = api.client.get(
         "/api/v1/devices?lifecycleStatus=ACTIVE", headers=api.headers("SECURITY_ADMINISTRATOR")
     )
-    assert [d["deviceId"] for d in listed.json()["items"]] == ["LAB-PC-01"]
+    items = listed.json()[
+        "items"
+    ]  # the backend's virtual CUSTODY-LOG device is listed too (docs/07 section 9)
+    assert [d["deviceId"] for d in items if not d["isVirtual"]] == ["LAB-PC-01"]
+    assert [d["deviceId"] for d in items if d["isVirtual"]] == ["CUSTODY-LOG"]
 
     # reject flow for another device
     k3 = bytes(Account.create().key)

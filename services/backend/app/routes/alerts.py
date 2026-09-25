@@ -13,9 +13,10 @@ from blockos_core import canonical
 from blockos_core.errors import BlockOSError
 from fastapi import APIRouter, Depends, Request
 
+from .. import custody
 from ..alerts import alert_json, on_agent_verification
 from ..auth import User, require_roles
-from ..common import next_cursor, page
+from ..common import correlation_id, next_cursor, page
 from ..db import must, one, rows
 from ..device_auth import SignedRequest, require_active_device, signed_request
 from ..schemas import ERROR_RESPONSES, Page
@@ -130,14 +131,17 @@ def get_alert(alert_id: uuid.UUID, user: Viewers, request: Request) -> Any:
     return {"alert": alert_json(alert), "verification": verification}
 
 
-def _transition(
-    request: Request, alert_id: uuid.UUID, allowed: tuple[str, ...], sql: str, **params: Any
-) -> Any:
+def _transition(request: Request, alert_id: uuid.UUID, allowed: tuple[str, ...], sql: str, *, user: User,
+                custody_action: str, **params: Any) -> Any:  # fmt: skip
     with request.app.state.db.engine.begin() as conn:
         alert = must(one(conn, "SELECT * FROM alerts WHERE id = :id FOR UPDATE", id=str(alert_id)), "alert")
         if alert["status"] not in allowed:
             raise BlockOSError("BLK-DB-006", f"alert is {alert['status']}", {"allowedFrom": list(allowed)})
         updated = must(one(conn, sql + " WHERE id = :id RETURNING *", id=str(alert_id), **params))
+        custody.record(conn, custody_action, "alert", str(alert_id), actor=custody.actor_of(user),
+                       details={"rule": str(alert["rule"]), "from": str(alert["status"]),
+                                "to": str(updated["status"])},
+                       correlation_id=correlation_id(request))  # fmt: skip
     body = alert_json(updated)
     request.app.state.hub.publish("alerts", "alert.updated", body)
     return body
@@ -153,7 +157,8 @@ def acknowledge_alert(
     alert_id: uuid.UUID, user: Ackers, request: Request, body: AcknowledgeBody | None = None
 ) -> Any:
     return _transition(request, alert_id, ("OPEN",), "UPDATE alerts SET status = 'ACKNOWLEDGED',"
-                       " acknowledged_by = :u, acknowledged_at = now()", u=user.id)  # fmt: skip
+                       " acknowledged_by = :u, acknowledged_at = now()", user=user, custody_action="ALERT_ACKNOWLEDGED",
+                       u=user.id)  # fmt: skip
 
 
 @router.post(
@@ -164,7 +169,8 @@ def acknowledge_alert(
 )
 def resolve_alert(alert_id: uuid.UUID, body: ResolveBody, user: SecAdmin, request: Request) -> Any:
     return _transition(request, alert_id, ("OPEN", "ACKNOWLEDGED"), "UPDATE alerts SET status = 'RESOLVED',"
-                       " resolved_by = :u, resolved_at = now(), resolution = :r", u=user.id, r=body.resolution)  # fmt: skip
+                       " resolved_by = :u, resolved_at = now(), resolution = :r", user=user, custody_action="ALERT_RESOLVED",
+                       u=user.id, r=body.resolution)  # fmt: skip
 
 
 @router.post(
@@ -175,4 +181,5 @@ def resolve_alert(alert_id: uuid.UUID, body: ResolveBody, user: SecAdmin, reques
 )
 def false_positive(alert_id: uuid.UUID, body: FalsePositiveBody, user: SecAdmin, request: Request) -> Any:
     return _transition(request, alert_id, ("OPEN", "ACKNOWLEDGED"), "UPDATE alerts SET status = 'FALSE_POSITIVE',"
-                       " resolved_by = :u, resolved_at = now(), resolution = :r", u=user.id, r=body.reason)  # fmt: skip
+                       " resolved_by = :u, resolved_at = now(), resolution = :r", user=user,
+                       custody_action="ALERT_FALSE_POSITIVE", u=user.id, r=body.reason)  # fmt: skip

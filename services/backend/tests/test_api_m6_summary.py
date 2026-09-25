@@ -81,7 +81,7 @@ def test_api_121_summary_and_cti_components(api: Api, tmp_path: Path) -> None:
     assert s["auditIntegrity"]["status"] == "VERIFIED" and s["auditIntegrity"]["verifiedBatches"] == 1
     assert s["auditIntegrity"]["lastRunAt"] is not None
     assert s["counts"]["openAlertsBySeverity"].get("HIGH") == 1 and s["counts"]["openCriticalAlerts"] == 0
-    assert len(s["recentEvents"]) > 0 and s["recentEvents"][0]["deviceId"] == "LAB-PC-01"
+    assert any(e["deviceId"] == "LAB-PC-01" for e in s["recentEvents"])
     # a publisher gets the reduced view: no CTI, no alerts, no devices (docs/08 API-DASH-01)
     api.add_publisher_user("PUB-001")
     pub = summary(api, "PUBLISHER")

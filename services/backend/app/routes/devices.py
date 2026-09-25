@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import Field
 from web3 import Web3
 
+from .. import custody
 from ..alerts import alert_json
 from ..auth import User, require_roles
 from ..common import ApiModel, correlation_id, idempotency_key, next_cursor, page, ts
@@ -226,6 +227,9 @@ def approve_enrollment(
     with request.app.state.db.engine.begin() as conn:
         execute(conn, "UPDATE enrollment_requests SET chain_action_id = :c, decided_by = :u WHERE id = :id",
                 c=action["id"], u=user.id, id=str(request_id))  # fmt: skip
+        custody.record(conn, "ENROLMENT_APPROVED", "device", req["device_id"], actor=custody.actor_of(user),
+                       details={"requestId": str(request_id), "fingerprint": req["key_fingerprint"]},
+                       chain_action_id=action["id"], correlation_id=correlation_id(request))  # fmt: skip
     return action
 
 
@@ -248,6 +252,9 @@ def reject_enrollment(
         execute(conn, "UPDATE devices SET lifecycle_status = 'REJECTED' WHERE device_id = :d"
                       " AND lifecycle_status = 'PENDING_ENROLMENT'", d=req["device_id"])  # fmt: skip
         req = must(one(conn, "SELECT * FROM enrollment_requests WHERE id = :id", id=str(request_id)))
+        custody.record(conn, "ENROLMENT_REJECTED", "device", req["device_id"], actor=custody.actor_of(user),
+                       details={"requestId": str(request_id), "reason": body.reason[:200]},
+                       correlation_id=correlation_id(request))  # fmt: skip
     request.app.state.hub.publish("devices", "device.enrollment", {"deviceId": req["device_id"],
                                                                     "status": "REJECTED"}, None)  # fmt: skip
     return request_json(req)
