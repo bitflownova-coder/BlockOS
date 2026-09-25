@@ -25,7 +25,7 @@ from .chain.service import ChainService
 from .config import Settings, load_settings
 from .db import Database
 from .logging_setup import setup_logging
-from .routes import alerts, auth_users, devices, publishers, software, system
+from .routes import alerts, audit, auth_users, devices, forensics, publishers, software, system
 from .ws import Hub
 
 log = structlog.get_logger("backend")
@@ -112,6 +112,8 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
         software.router,
         devices.router,
         alerts.router,
+        audit.router,
+        forensics.router,
     ):
         app.include_router(router)
 

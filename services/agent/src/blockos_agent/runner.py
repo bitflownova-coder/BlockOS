@@ -76,19 +76,65 @@ def preflight(cfg: AgentConfig, spool: Spool) -> tuple[DeviceIdentity, AgentChai
 
 
 class Uploader:
-    """Outbox (docs/06 section 7.3): VERIFICATION items in M3; backoff 2 s, 4 s, 8 s ... up to 5 min."""
+    """Upload (docs/06 section 7.3): events first (seq order, <= 200 per request, straight from the spool), then the
+    outbox (BATCH, VERIFICATION) in order. Backoff 2 s, 4 s, 8 s ... up to 5 min; nothing is ever lost locally."""
+
+    MAX_EVENTS = 200
 
     def __init__(self, spool: Spool, api: AgentApi, max_backoff_s: float) -> None:
         self.spool = spool
         self.api = api
         self.max_backoff_s = max_backoff_s
+        self.events_backoff_until = 0.0
+        self.events_attempts = 0
+        self.backend_reachable: bool | None = None
+
+    def flush_events(self) -> int:
+        if time.monotonic() < self.events_backoff_until:
+            return 0
+        with self.spool._lock:
+            rows = self.spool.db.execute(
+                "SELECT epoch, seq, canonical_json, event_hash, chain_hash FROM events WHERE uploaded_at IS NULL"
+                " ORDER BY epoch, seq LIMIT ?", (self.MAX_EVENTS,)).fetchall()  # fmt: skip
+        if not rows:
+            return 0
+        epoch = rows[0]["epoch"]
+        chunk = [r for r in rows if r["epoch"] == epoch]
+        body = {"deviceId": self.spool.get("device_id"), "epoch": epoch, "events": [
+            {"seq": r["seq"], "canonicalJson": r["canonical_json"], "eventHash": r["event_hash"],
+             "chainHash": r["chain_hash"]} for r in chunk]}  # fmt: skip
+        try:
+            self.api.request("POST", "/ingest/events", body)
+            self._mark_uploaded(epoch, chunk[-1]["seq"])
+            self.events_attempts, self.backend_reachable = 0, True
+            return len(chunk)
+        except BackendError as exc:
+            self.backend_reachable = True
+            last = exc.details.get("lastIngestedSeq")
+            if exc.code == "BLK-INGEST-002" and isinstance(last, int):
+                self._mark_uploaded(epoch, last)  # the backend already holds <= last: resend from last + 1
+                return 0
+            log.warning("event upload rejected", extra={"code": exc.code, "status": exc.status})
+        except BackendUnreachable:
+            self.backend_reachable = False
+        self.events_attempts += 1
+        self.events_backoff_until = time.monotonic() + min(2.0**self.events_attempts, self.max_backoff_s)
+        return 0
+
+    def _mark_uploaded(self, epoch: int, up_to_seq: int) -> None:
+        with self.spool.tx() as conn:
+            conn.execute("UPDATE events SET uploaded_at = ? WHERE epoch = ? AND seq <= ? AND uploaded_at IS NULL",
+                         (canonical.now(), epoch, up_to_seq))  # fmt: skip
 
     def flush(self) -> int:
-        sent = 0
+        sent = self.flush_events()
         for item in self.spool.due_outbox(canonical.now()):
+            path = {"VERIFICATION": "/ingest/verification-results", "BATCH": "/ingest/batches"}.get(
+                item["kind"]
+            )
             try:
-                if item["kind"] == "VERIFICATION":
-                    self.api.request("POST", "/ingest/verification-results", _loads(item["payload_json"]))
+                if path:
+                    self.api.request("POST", path, _loads(item["payload_json"]))
                 self.spool.outbox_sent(int(item["id"]))
                 sent += 1
             except (BackendUnreachable, BackendError) as exc:

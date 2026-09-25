@@ -123,6 +123,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audit/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Batches */
+        get: operations["apiAudit03ListBatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit/batches/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Batch */
+        get: operations["apiAudit04GetBatch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit/batches/{batch_id}/proof/{seq}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Merkle Proof Endpoint
+         * @description Membership proof of one event against the ON-CHAIN root (docs/07 section 6.5, FR-101).
+         */
+        get: operations["apiAudit05MerkleProof"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["apiAudit01ListEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit/events/{device_id}/{epoch}/{seq}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Event */
+        get: operations["apiAudit02GetEvent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -347,6 +435,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/forensic-runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["apiFor06GetRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/forensics/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Window Endpoint */
+        post: operations["apiFor10VerifyWindow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -375,6 +497,40 @@ export interface paths {
         get: operations["apiSys02Ready"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ingest/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ingest Batch */
+        post: operations["apiIngest02Batches"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ingest/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ingest Events */
+        post: operations["apiIngest01Events"];
         delete?: never;
         options?: never;
         head?: never;
@@ -880,6 +1036,117 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** AuditBatchDetailOut */
+        AuditBatchDetailOut: {
+            batch: components["schemas"]["AuditBatchOut"];
+            /** Match */
+            match: boolean | null;
+            /** Onchain */
+            onchain: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** AuditBatchOut */
+        AuditBatchOut: {
+            /** Anchorblock */
+            anchorBlock: number | null;
+            /** Anchortxhash */
+            anchorTxHash: string | null;
+            /** Anchoredat */
+            anchoredAt: string | null;
+            /** Batchid */
+            batchId: string;
+            /** Chainconfirmed */
+            chainConfirmed: boolean;
+            /** Deviceid */
+            deviceId: string;
+            /** Epoch */
+            epoch: number;
+            /** Eventcount */
+            eventCount: number;
+            /** Firstseq */
+            firstSeq: number;
+            /** Lastchainhash */
+            lastChainHash: string;
+            /** Lastforensicrunid */
+            lastForensicRunId: string | null;
+            /** Lastseq */
+            lastSeq: number;
+            /** Lastverifiedat */
+            lastVerifiedAt: string | null;
+            /** Merkleroot */
+            merkleRoot: string;
+            /** Previousbatchroot */
+            previousBatchRoot: string | null;
+            /** Sealedat */
+            sealedAt: string;
+            /** State */
+            state: string;
+        };
+        /** AuditEventDetailOut */
+        AuditEventDetailOut: {
+            /** Batchid */
+            batchId: string | null;
+            /** Canonicaljson */
+            canonicalJson: string;
+            /** Chainhash */
+            chainHash: string;
+            /** Deviceid */
+            deviceId: string;
+            /** Epoch */
+            epoch: number;
+            /** Eventhash */
+            eventHash: string;
+            /** Eventtype */
+            eventType: string;
+            /** Occurredat */
+            occurredAt: string;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Prevhash */
+            prevHash: string;
+            /** Receivedat */
+            receivedAt: string;
+            /** Seq */
+            seq: number;
+            /** Severity */
+            severity: string;
+            /** Source */
+            source: string;
+        };
+        /** AuditEventOut */
+        AuditEventOut: {
+            /** Batchid */
+            batchId: string | null;
+            /** Chainhash */
+            chainHash: string;
+            /** Deviceid */
+            deviceId: string;
+            /** Epoch */
+            epoch: number;
+            /** Eventhash */
+            eventHash: string;
+            /** Eventtype */
+            eventType: string;
+            /** Occurredat */
+            occurredAt: string;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Prevhash */
+            prevHash: string;
+            /** Receivedat */
+            receivedAt: string;
+            /** Seq */
+            seq: number;
+            /** Severity */
+            severity: string;
+            /** Source */
+            source: string;
+        };
         /** AuditIntegrityOut */
         AuditIntegrityOut: {
             /** Lastrunat */
@@ -1233,6 +1500,109 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** ForensicBatchResultOut */
+        ForensicBatchResultOut: {
+            /** Anchorblock */
+            anchorBlock: number | null;
+            /** Anchortxhash */
+            anchorTxHash: string | null;
+            /** Batchid */
+            batchId: string;
+            /** Computedlastchainhash */
+            computedLastChainHash: string | null;
+            /** Computedroot */
+            computedRoot: string | null;
+            /** Linkageok */
+            linkageOk: boolean;
+            /** Onchainlastchainhash */
+            onchainLastChainHash: string | null;
+            /** Onchainroot */
+            onchainRoot: string | null;
+            /** Status */
+            status: string;
+        };
+        /** ForensicEventPage */
+        ForensicEventPage: {
+            /** Items */
+            items: components["schemas"]["ForensicEventResultOut"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /** ForensicEventResultOut */
+        ForensicEventResultOut: {
+            /** Actualhash */
+            actualHash: string | null;
+            /** Batchid */
+            batchId: string | null;
+            /** Epoch */
+            epoch: number;
+            /** Expectedhash */
+            expectedHash: string | null;
+            /** Reasoncode */
+            reasonCode: string | null;
+            /** Seq */
+            seq: number;
+            /** Status */
+            status: string;
+        };
+        /** ForensicRunDetailOut */
+        ForensicRunDetailOut: {
+            /** Batches */
+            batches: components["schemas"]["ForensicBatchResultOut"][];
+            events: components["schemas"]["ForensicEventPage"];
+            run: components["schemas"]["ForensicRunOut"];
+        };
+        /** ForensicRunOut */
+        ForensicRunOut: {
+            /** Chainblocknumber */
+            chainBlockNumber: number | null;
+            /** Completedat */
+            completedAt: string | null;
+            /** Deviceid */
+            deviceId: string;
+            /** Epoch */
+            epoch: number;
+            /** Evidencesource */
+            evidenceSource: string;
+            /** Fromseq */
+            fromSeq: number | null;
+            /** Id */
+            id: string;
+            /** Investigationid */
+            investigationId: string | null;
+            /** Overallstatus */
+            overallStatus: string | null;
+            /** Startedat */
+            startedAt: string;
+            /** Startedby */
+            startedBy: string;
+            /** Summary */
+            summary: {
+                [key: string]: unknown;
+            } | null;
+            /** Toseq */
+            toSeq: number | null;
+            /** Windowend */
+            windowEnd: string;
+            /** Windowstart */
+            windowStart: string;
+        };
+        /** ForensicVerifyBody */
+        ForensicVerifyBody: {
+            /** Deviceid */
+            deviceId: string;
+            /** Epoch */
+            epoch: number;
+            /**
+             * Includespool
+             * @default false
+             */
+            includeSpool: boolean;
+            /** Windowend */
+            windowEnd: string;
+            /** Windowstart */
+            windowStart: string;
+        };
         /** GraphEdgeOut */
         GraphEdgeOut: {
             /** Current */
@@ -1273,6 +1643,76 @@ export interface components {
             duplicate: boolean;
             /** Resultid */
             resultId: string;
+        };
+        /** IngestBatch */
+        IngestBatch: {
+            /** Anchorblock */
+            anchorBlock?: number | null;
+            /** Anchortxhash */
+            anchorTxHash?: string | null;
+            /** Batchid */
+            batchId: string;
+            /** Deviceid */
+            deviceId: string;
+            /** Epoch */
+            epoch: number;
+            /** Eventcount */
+            eventCount: number;
+            /** Firstseq */
+            firstSeq: number;
+            /** Lastchainhash */
+            lastChainHash: string;
+            /** Lasterrorcode */
+            lastErrorCode?: string | null;
+            /** Lastseq */
+            lastSeq: number;
+            /** Merkleroot */
+            merkleRoot: string;
+            /** Previousbatchroot */
+            previousBatchRoot: string;
+            /** Sealedat */
+            sealedAt: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "SEALED" | "PENDING_ANCHOR" | "ANCHORED" | "FAILED_ANCHOR";
+        };
+        /** IngestBatchOut */
+        IngestBatchOut: {
+            /** Batchid */
+            batchId: string;
+            /** Chainconfirmed */
+            chainConfirmed: boolean;
+        };
+        /** IngestEvent */
+        IngestEvent: {
+            /** Canonicaljson */
+            canonicalJson: string;
+            /** Chainhash */
+            chainHash: string;
+            /** Eventhash */
+            eventHash: string;
+            /** Seq */
+            seq: number;
+        };
+        /** IngestEvents */
+        IngestEvents: {
+            /** Deviceid */
+            deviceId: string;
+            /** Epoch */
+            epoch: number;
+            /** Events */
+            events: components["schemas"]["IngestEvent"][];
+        };
+        /** IngestEventsOut */
+        IngestEventsOut: {
+            /** Accepted */
+            accepted: number;
+            /** Duplicates */
+            duplicates: number;
+            /** Lastingestedseq */
+            lastIngestedSeq: number;
         };
         /**
          * IngestVerification
@@ -1415,6 +1855,20 @@ export interface components {
             /** Nextcursor */
             nextCursor: string | null;
         };
+        /** Page[AuditBatchOut] */
+        Page_AuditBatchOut_: {
+            /** Items */
+            items: components["schemas"]["AuditBatchOut"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /** Page[AuditEventOut] */
+        Page_AuditEventOut_: {
+            /** Items */
+            items: components["schemas"]["AuditEventOut"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
         /** Page[ChainActionOut] */
         Page_ChainActionOut_: {
             /** Items */
@@ -1484,6 +1938,25 @@ export interface components {
             items: components["schemas"]["VerificationRecordOut"][];
             /** Nextcursor */
             nextCursor: string | null;
+        };
+        /** ProofOut */
+        ProofOut: {
+            /** Anchorblock */
+            anchorBlock: number | null;
+            /** Anchortxhash */
+            anchorTxHash: string | null;
+            /** Computedroot */
+            computedRoot: string;
+            /** Leaf */
+            leaf: string;
+            /** Onchainroot */
+            onchainRoot: string | null;
+            /** Proof */
+            proof: {
+                [key: string]: string;
+            }[];
+            /** Valid */
+            valid: boolean;
         };
         /** ProvenanceEventOut */
         ProvenanceEventOut: {
@@ -1662,6 +2135,11 @@ export interface components {
             confirmPublisherId: string;
             /** Note */
             note: string;
+        };
+        /** RunCreatedOut */
+        RunCreatedOut: {
+            /** Runid */
+            runId: string;
         };
         /** SignerOut */
         SignerOut: {
@@ -2541,6 +3019,490 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AlertOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAudit03ListBatches: {
+        parameters: {
+            query?: {
+                deviceId?: string | null;
+                epoch?: number | null;
+                state?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AuditBatchOut_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAudit04GetBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditBatchDetailOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAudit05MerkleProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: string;
+                seq: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProofOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAudit01ListEvents: {
+        parameters: {
+            query?: {
+                deviceId?: string | null;
+                epoch?: number | null;
+                from_?: string | null;
+                to?: string | null;
+                eventType?: string | null;
+                severity?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AuditEventOut_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAudit02GetEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+                epoch: number;
+                seq: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditEventDetailOut"];
                 };
             };
             /** @description Unauthorized */
@@ -3775,6 +4737,200 @@ export interface operations {
             };
         };
     };
+    apiFor06GetRun: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForensicRunDetailOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiFor10VerifyWindow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForensicVerifyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunCreatedOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     apiSys01Health: {
         parameters: {
             query?: never;
@@ -3883,6 +5039,198 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadyOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiIngest02Batches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngestBatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestBatchOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiIngest01Events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngestEvents"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestEventsOut"];
                 };
             };
             /** @description Unauthorized */

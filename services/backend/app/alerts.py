@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -72,19 +73,23 @@ def alert_json(r: dict[str, Any]) -> dict[str, Any]:
 
 def raise_alert(conn: Connection, *, rule: str, severity: str, title: str, description: str, dedupe_key: str,
                 device_id: str | None = None, release_key: str | None = None, verification_id: str | None = None,
-                error_code: str | None = None, correlation_id: str | None = None) -> tuple[dict[str, Any], bool]:  # fmt: skip
+                error_code: str | None = None, correlation_id: str | None = None,
+                related_event: dict[str, Any] | None = None) -> tuple[dict[str, Any], bool]:  # fmt: skip
     """Create, or count a repeat of, the active alert for (rule, dedupeKey). Returns (alert, created)."""
     row = one(
         conn,
         "INSERT INTO alerts (id, rule, severity, title, description, device_id, related_release_key,"
-        " related_verification_id, error_code, dedupe_key, status, first_seen_at, last_seen_at, correlation_id)"
-        " VALUES (:id, :rule, :sev, :title, :desc, :dev, :rk, :vid, :ec, :dk, 'OPEN', now(), now(), :cid)"
-        " ON CONFLICT (rule, dedupe_key) WHERE status IN ('OPEN','ACKNOWLEDGED') DO UPDATE SET"
+        " related_verification_id, error_code, dedupe_key, status, first_seen_at, last_seen_at, correlation_id,"
+        " related_events) VALUES (:id, :rule, :sev, :title, :desc, :dev, :rk, :vid, :ec, :dk, 'OPEN', now(), now(),"
+        " :cid, CAST(:rel AS jsonb)) ON CONFLICT (rule, dedupe_key) WHERE status IN ('OPEN','ACKNOWLEDGED') DO UPDATE SET"
         " occurrence_count = alerts.occurrence_count + 1, last_seen_at = now(),"
+        " related_events = CASE WHEN jsonb_array_length(alerts.related_events) < 50"
+        " THEN alerts.related_events || EXCLUDED.related_events ELSE alerts.related_events END,"
         " related_verification_id = COALESCE(EXCLUDED.related_verification_id, alerts.related_verification_id)"
         " RETURNING *, (xmax = 0) AS created",
         id=str(uuid.uuid4()), rule=rule, sev=severity, title=title, desc=description, dev=device_id,
         rk=release_key, vid=verification_id, ec=error_code, dk=dedupe_key, cid=correlation_id,
+        rel=json.dumps([related_event] if related_event else []),
     )  # fmt: skip
     if row is None:  # pragma: no cover - RETURNING always yields a row
         raise RuntimeError("alert upsert returned nothing")

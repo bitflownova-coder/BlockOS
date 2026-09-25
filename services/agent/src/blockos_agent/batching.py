@@ -36,6 +36,22 @@ BACKOFF_S = (10, 30, 90)
 UNREACHABLE_RETRY_S = 30
 
 
+def report_batch(spool: Spool, batch_id: str) -> None:
+    """Queue a BATCH upload for the batch's current state (API-INGEST-02; idempotent per batchId + state)."""
+    with spool._lock:
+        row = spool.db.execute("SELECT * FROM batches WHERE batch_id = ?", (batch_id,)).fetchone()
+    if row is None:
+        return
+    b = dict(row)
+    spool.enqueue("BATCH", f"{b['batch_id']}:{b['state']}", {
+        "batchId": b["batch_id"], "deviceId": spool.get("device_id"), "epoch": b["epoch"], "firstSeq": b["first_seq"],
+        "lastSeq": b["last_seq"], "eventCount": b["event_count"], "merkleRoot": b["merkle_root"],
+        "lastChainHash": b["last_chain_hash"], "previousBatchRoot": b["previous_batch_root"], "state": b["state"],
+        "sealedAt": b["sealed_at"], "anchorTxHash": b["anchor_tx_hash"], "anchorBlock": b["anchor_block"],
+        "lastErrorCode": b["last_error_code"],
+    })  # fmt: skip
+
+
 def _later(seconds: float, now: datetime | None = None) -> str:
     return canonical.format_timestamp((now or datetime.now(UTC)) + timedelta(seconds=seconds))
 
@@ -137,10 +153,12 @@ class Anchorer:
         self._update(b["batch_id"], state="ANCHORED", anchor_tx_hash=tx, anchor_block=block, anchored_at=canonical.now(),
                      last_error_code=None, next_attempt_at=None)  # fmt: skip
         self.spool.set(last_anchored_seq=str(b["last_seq"]), last_anchored_root=b["merkle_root"])
+        report_batch(self.spool, b["batch_id"])
         log.info("batch anchored", extra={"batchId": b["batch_id"], "txHash": tx})
 
     def _failed(self, b: dict[str, Any], code: str) -> None:
         self._update(b["batch_id"], state="FAILED_ANCHOR", last_error_code=code, next_attempt_at=None)
+        report_batch(self.spool, b["batch_id"])
         log.error("batch FAILED_ANCHOR", extra={"batchId": b["batch_id"], "code": code})
 
     def pending(self) -> list[dict[str, Any]]:

@@ -232,7 +232,15 @@ class Indexer:
                     c=code, n=a["installNonce"], ts=ts, tx=tx, b=block)  # fmt: skip
             if code == "TRUSTED":
                 self._managed_software(conn, a["deviceId"], a["releaseKey"], ts)
-        # BatchAnchored (audit_batches.chain_confirmed) arrives in M5.
+        elif event == "BatchAnchored":
+            # chain_confirmed only when the anchored root equals the reported one (docs/08 API-INGEST-02);
+            # the advisory lock serialises with a concurrent batch report (API-INGEST-02 takes the same lock)
+            execute(conn, "SELECT pg_advisory_xact_lock(hashtext(:b))", b=a["batchId"])
+            execute(conn, "UPDATE audit_batches SET chain_confirmed = TRUE, anchor_tx_hash = :tx, anchor_block = :b,"
+                          " anchored_at = COALESCE(anchored_at, :ts), state = CASE WHEN state IN ('SEALED',"
+                          "'PENDING_ANCHOR','FAILED_ANCHOR') THEN 'ANCHORED' ELSE state END"
+                          " WHERE batch_id = :bid AND merkle_root = :root",
+                    tx=tx, b=block, ts=ts, bid=a["batchId"], root=a["merkleRoot"])  # fmt: skip
 
     @staticmethod
     def _managed_software(conn: Connection, device_id: str, release_key: str, ts: datetime) -> None:
