@@ -67,7 +67,13 @@ def ingest_verification(body: IngestVerification, signed: Signed, request: Reque
             checks=json.dumps([c.model_dump() for c in body.checks]),
         ))  # fmt: skip
         changed = on_agent_verification(conn, v) if inserted else []  # alerts only for new rows
-        stored = must(one(conn, "SELECT * FROM verification_results WHERE id = :id", id=body.result_id))
+        stored = must(
+            one(
+                conn,
+                "SELECT v.*, r.file_hash AS release_file_hash FROM verification_results v LEFT JOIN releases r ON r.release_key = v.release_key WHERE v.id = :id",
+                id=body.result_id,
+            )
+        )
     if inserted:  # after commit (docs/16 section 4.2)
         summary = verification_json(stored)
         hub.publish("verifications", "verification.created", {k: summary[k] for k in (
@@ -117,7 +123,7 @@ def get_alert(alert_id: uuid.UUID, user: Viewers, request: Request) -> Any:
         if alert["related_verification_id"]:
             v = one(
                 conn,
-                "SELECT * FROM verification_results WHERE id = :id",
+                "SELECT v.*, r.file_hash AS release_file_hash FROM verification_results v LEFT JOIN releases r ON r.release_key = v.release_key WHERE v.id = :id",
                 id=str(alert["related_verification_id"]),
             )
             verification = verification_json(v) if v else None

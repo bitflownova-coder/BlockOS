@@ -15,7 +15,13 @@ from blockos_core import canonical
 from blockos_core.chain_reader import ChainSnapshot
 from blockos_core.enums import VERIFICATION_UNAVAILABLE
 from blockos_core.errors import BlockOSError
-from blockos_core.verification import ObservedState, VerificationResult, evaluate, parse_manifest
+from blockos_core.verification import (
+    ObservedState,
+    VerificationResult,
+    evaluate,
+    parse_manifest,
+    user_message,
+)
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import Field
@@ -337,6 +343,8 @@ def verification_json(r: dict[str, Any]) -> dict[str, Any]:
         "integrity": r["integrity"], "chainBlockNumber": r["chain_block_number"],
         "installerState": r["installer_state"], "evaluatedAt": ts(r["evaluated_at"]),
         "correlationId": str(r["correlation_id"]), "checks": r["checks"],
+        "userMessage": user_message(r["verdict"], expected=r.get("release_file_hash"), actual=r["file_hash"],
+                                    installed=r["installed_sequence"], candidate=r["claimed_release_sequence"]),
     }  # fmt: skip
 
 
@@ -352,7 +360,7 @@ def list_verifications(_: Viewers, request: Request, deviceId: str | None = None
                        limit: int = 50, cursor: str | None = None) -> dict[str, Any]:  # fmt: skip
     lim, off = page(limit, cursor)
     with request.app.state.db.engine.connect() as conn:
-        items = rows(conn, "SELECT * FROM verification_results WHERE (CAST(:d AS text) IS NULL OR device_id = :d)"
+        items = rows(conn, "SELECT v.*, r.file_hash AS release_file_hash FROM verification_results v LEFT JOIN releases r ON r.release_key = v.release_key WHERE (CAST(:d AS text) IS NULL OR v.device_id = :d)"
                            " AND (CAST(:v AS text) IS NULL OR verdict = :v)"
                            " AND (CAST(:f AS timestamptz) IS NULL OR evaluated_at >= :f)"
                            " AND (CAST(:t AS timestamptz) IS NULL OR evaluated_at <= :t)"
@@ -370,7 +378,11 @@ def list_verifications(_: Viewers, request: Request, deviceId: str | None = None
 )
 def get_verification(result_id: uuid.UUID, _: Viewers, request: Request) -> dict[str, Any]:
     with request.app.state.db.engine.connect() as conn:
-        r = one(conn, "SELECT * FROM verification_results WHERE id = :id", id=str(result_id))
+        r = one(
+            conn,
+            "SELECT v.*, r.file_hash AS release_file_hash FROM verification_results v LEFT JOIN releases r ON r.release_key = v.release_key WHERE v.id = :id",
+            id=str(result_id),
+        )
     if r is None:
         raise BlockOSError("BLK-DB-004", "verification result not found")
     return verification_json(r)

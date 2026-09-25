@@ -100,6 +100,9 @@ def _artifact(name: str) -> dict[str, Any]:
 def deploy_fresh(tmp_dir: Path, extra_security_admin: str | None = None) -> Chain:
     w3 = Web3(Web3.HTTPProvider(RPC))
     admin, sec = w3.eth.accounts[10], w3.eth.accounts[11]
+    # The dev node lives across many test runs: top up the harness accounts (never #0/#1, the dev/demo roots).
+    for account in (admin, sec):
+        w3.provider.make_request("hardhat_setBalance", [account, hex(10**24)])  # type: ignore[arg-type]
     contracts: dict[str, Any] = {}
     refs: dict[str, Any] = {}
     for name, args in (

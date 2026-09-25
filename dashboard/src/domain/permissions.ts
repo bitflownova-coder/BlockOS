@@ -23,12 +23,36 @@ export const SCREENS: ScreenDef[] = [
     roles: ["SECURITY_ADMINISTRATOR", "PUBLISHER"],
     available: true,
   },
+  {
+    id: "SCR-11",
+    path: "/alerts",
+    label: "Alerts",
+    roles: ["SYSTEM_ADMINISTRATOR", "SECURITY_ADMINISTRATOR", "FORENSIC_INVESTIGATOR"],
+    available: true,
+  },
+  {
+    id: "SCR-17",
+    path: "/verifications",
+    label: "Verifications",
+    roles: ["SYSTEM_ADMINISTRATOR", "SECURITY_ADMINISTRATOR", "FORENSIC_INVESTIGATOR"],
+    available: true,
+  },
+  {
+    id: "SCR-10",
+    path: "/devices/enrolment",
+    label: "Device Enrolment",
+    roles: ["SYSTEM_ADMINISTRATOR"],
+    available: true,
+  },
 ];
 
 export const can = {
   registerPublisher: (role: Role) => role === "SECURITY_ADMINISTRATOR",
   approveRelease: (role: Role) => role === "SECURITY_ADMINISTRATOR",
   revokeRelease: (role: Role) => role === "SECURITY_ADMINISTRATOR",
+  decideEnrolment: (role: Role) => role === "SYSTEM_ADMINISTRATOR",
+  acknowledgeAlert: (role: Role) => role === "SECURITY_ADMINISTRATOR" || role === "SYSTEM_ADMINISTRATOR",
+  resolveAlert: (role: Role) => role === "SECURITY_ADMINISTRATOR",
 };
 
 export function screenAllowed(path: string, role: Role): boolean {

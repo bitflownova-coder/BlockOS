@@ -47,6 +47,18 @@ USER_MESSAGES = {
 }
 
 
+def user_message(verdict: str, *, expected: str | None = None, actual: str | None = None,
+                 installed: int | None = None, candidate: int | None = None) -> str:  # fmt: skip
+    """The user-facing message for a verdict (docs/05 section 4); the single source for agent, API and UI."""
+    template = USER_MESSAGES[verdict]
+    if verdict == "HASH_MISMATCH":
+        return template.format(expected=expected or "?", actual=actual or "?")
+    if verdict == "DOWNGRADE":
+        return template.format(installed="?" if installed is None else installed,
+                               candidate="?" if candidate is None else candidate)  # fmt: skip
+    return template
+
+
 class SnapshotSource(Protocol):
     def snapshot(self, release_key_hint: str | None, file_hash: str) -> ChainSnapshot: ...
 
@@ -292,11 +304,10 @@ def evaluate(
                f"{update_kind} {installed} -> {rel.release_sequence}", "DOWNGRADE")  # fmt: skip
 
     verdict = failures[0] if failures else "TRUSTED"
-    message = USER_MESSAGES[verdict]
-    if verdict == "HASH_MISMATCH" and rel is not None:
-        message = message.format(expected=rel.file_hash, actual=observed.file_hash.lower())
-    elif verdict == "DOWNGRADE" and rel is not None:
-        message = message.format(installed=observed.installed_sequence, candidate=rel.release_sequence)
+    message = user_message(
+        verdict, expected=rel.file_hash if rel else None, actual=observed.file_hash.lower(),
+        installed=observed.installed_sequence, candidate=rel.release_sequence if rel else None,
+    )  # fmt: skip
     return VerificationResult(
         result_id=rid,
         correlation_id=cid,

@@ -276,6 +276,9 @@ class VerificationRecordOut(Out):
     evaluated_at: str | None
     correlation_id: str
     checks: list[CheckOut]
+    user_message: (
+        str  # additive since M3 (SCR-17 "why" view); derived by blockos_core.verification.user_message
+    )
 
 
 # ---------------------------------------------------------------- dashboard

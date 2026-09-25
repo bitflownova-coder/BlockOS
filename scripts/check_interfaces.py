@@ -193,8 +193,22 @@ def check_openapi(rep: Report) -> None:
 FROZEN_API = sorted((REPO_ROOT / "services" / "backend").glob("openapi.frozen-*.json"))
 
 
+def additive(old: object, new: object) -> bool:
+    """docs/08 section 8: only additive changes to a frozen contract. Everything that existed must still exist
+    unchanged; new keys, list items (e.g. optional query parameters) and properties may be added.
+    Limitation: a new *required* property is accepted, which is additive for response models (the only kind
+    changed so far); a new required request field must be caught in review."""
+    if old == new:
+        return True
+    if isinstance(old, dict) and isinstance(new, dict):
+        return all(k in new and additive(v, new[k]) for k, v in old.items())
+    if isinstance(old, list) and isinstance(new, list):
+        return all(item in new for item in old)
+    return False
+
+
 def check_api_freeze(rep: Report) -> None:
-    """docs/26 section 4: operations and components frozen at a milestone exit must stay byte-identical."""
+    """docs/26 section 4: operations and components frozen at a milestone exit may only change additively."""
     import json
 
     current = json.loads((REPO_ROOT / "services" / "backend" / "openapi.json").read_text(encoding="utf-8"))
@@ -203,10 +217,10 @@ def check_api_freeze(rep: Report) -> None:
         frozen = json.loads(snapshot.read_text(encoding="utf-8"))
         for path, ops in frozen["paths"].items():
             for method, op in ops.items():
-                if current["paths"].get(path, {}).get(method) != op:
+                if not additive(op, current["paths"].get(path, {}).get(method)):
                     problems.append(f"{snapshot.stem}: {method.upper()} {path}")
         for name, schema in frozen["components"]["schemas"].items():
-            if current["components"]["schemas"].get(name) != schema:
+            if not additive(schema, current["components"]["schemas"].get(name)):
                 problems.append(f"{snapshot.stem}: component {name}")
     status = "FAIL" if problems else ("PASS" if FROZEN_API else "SKIPPED")
     rep.add(

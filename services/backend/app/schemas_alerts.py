@@ -7,7 +7,7 @@ from typing import Any, Literal
 from pydantic import Field
 
 from .common import ApiModel
-from .schemas import Out
+from .schemas import Out, VerificationRecordOut
 
 VERDICTS = Literal["TRUSTED", "UNKNOWN_RELEASE", "HASH_MISMATCH", "BAD_SIGNATURE", "KEY_REVOKED",
                    "PUBLISHER_SUSPENDED", "PUBLISHER_REVOKED", "NOT_APPROVED", "RELEASE_REVOKED", "DOWNGRADE",
@@ -98,7 +98,7 @@ class AlertOut(Out):
 
 class AlertDetailOut(Out):
     alert: AlertOut
-    verification: dict[str, Any] | None
+    verification: VerificationRecordOut | None
 
 
 class AcknowledgeBody(ApiModel):

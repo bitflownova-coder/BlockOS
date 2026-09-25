@@ -687,10 +687,7 @@ export interface components {
         /** AlertDetailOut */
         AlertDetailOut: {
             alert: components["schemas"]["AlertOut"];
-            /** Verification */
-            verification: {
-                [key: string]: unknown;
-            } | null;
+            verification: components["schemas"]["VerificationRecordOut"] | null;
         };
         /** AlertOut */
         AlertOut: {
@@ -1725,6 +1722,8 @@ export interface components {
             source: string;
             /** Stagingid */
             stagingId: string | null;
+            /** Usermessage */
+            userMessage: string;
             /** Verdict */
             verdict: string;
         };

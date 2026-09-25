@@ -16,7 +16,53 @@ export const keys = {
   release: (key: string) => ["release", key] as const,
   graph: (publisher?: string) => ["trust-graph", publisher ?? "all"] as const,
   action: (id: string) => ["chain-action", id] as const,
+  enrolments: (status: string) => ["enrolments", status] as const,
+  alerts: (query: string) => ["alerts", query] as const,
+  alert: (id: string) => ["alert", id] as const,
+  verifications: (query: string) => ["verifications", query] as const,
+  verification: (id: string) => ["verification", id] as const,
 };
+
+/** Builds `?a=1&b=2` from defined, non-empty values. */
+export function queryString(params: Record<string, string | undefined>): string {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
+  const text = q.toString();
+  return text ? `?${text}` : "";
+}
+
+export const useEnrollmentRequests = (status: string) =>
+  useQuery({
+    queryKey: keys.enrolments(status),
+    queryFn: () =>
+      api<Page<Schemas["EnrollmentRequestOut"]>>(`/devices/enrollment-requests${queryString({ status })}`),
+  });
+
+export const useAlerts = (filters: Record<string, string | undefined>) =>
+  useQuery({
+    queryKey: keys.alerts(queryString(filters)),
+    queryFn: () => api<Page<Schemas["AlertOut"]>>(`/alerts${queryString(filters)}`),
+  });
+
+export const useAlert = (id: string | null) =>
+  useQuery({
+    queryKey: keys.alert(id ?? ""),
+    queryFn: () => api<Schemas["AlertDetailOut"]>(`/alerts/${id}`),
+    enabled: !!id,
+  });
+
+export const useVerifications = (filters: Record<string, string | undefined>) =>
+  useQuery({
+    queryKey: keys.verifications(queryString(filters)),
+    queryFn: () => api<Page<Schemas["VerificationRecordOut"]>>(`/verifications${queryString(filters)}`),
+  });
+
+export const useVerification = (id: string | null) =>
+  useQuery({
+    queryKey: keys.verification(id ?? ""),
+    queryFn: () => api<Schemas["VerificationRecordOut"]>(`/verifications/${id}`),
+    enabled: !!id,
+  });
 
 export const useSummary = () =>
   useQuery({

@@ -12,7 +12,7 @@ export default defineConfig({
   use: { baseURL: "http://127.0.0.1:5173", browserName: "chromium" },
   webServer: [
     {
-      command: "..\\.venv\\Scripts\\python.exe -m uvicorn app.asgi:app --host 127.0.0.1 --port 8000",
+      command: "..\\..\\.venv\\Scripts\\python.exe -m uvicorn app.asgi:app --host 127.0.0.1 --port 8000",
       cwd: "../services/backend",
       url: "http://127.0.0.1:8000/api/v1/health",
       reuseExistingServer: true,

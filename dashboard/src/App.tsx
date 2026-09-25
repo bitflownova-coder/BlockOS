@@ -6,12 +6,15 @@ import { connectWs } from "./api/ws";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { Layout } from "./components/Layout";
 import { screenAllowed } from "./domain/permissions";
+import { Alerts } from "./screens/Alerts";
 import { Approvals } from "./screens/Approvals";
+import { DeviceEnrolment } from "./screens/DeviceEnrolment";
 import { Login } from "./screens/Login";
 import { Publishers } from "./screens/Publishers";
 import { SecurityCenter } from "./screens/SecurityCenter";
 import { Software } from "./screens/Software";
 import { TrustGraph } from "./screens/TrustGraph";
+import { Verifications } from "./screens/Verifications";
 
 function Forbidden() {
   return (
@@ -58,6 +61,9 @@ export function App() {
               <Route path="software" element={<Software />} />
               <Route path="approvals" element={<Approvals />} />
               <Route path="trust-graph" element={<TrustGraph />} />
+              <Route path="alerts" element={<Alerts />} />
+              <Route path="verifications" element={<Verifications />} />
+              <Route path="devices/enrolment" element={<DeviceEnrolment />} />
               <Route path="*" element={<div>Page not found.</div>} />
             </Route>
           </Routes>

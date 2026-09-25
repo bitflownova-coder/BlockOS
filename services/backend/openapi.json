@@ -29,14 +29,12 @@
           "verification": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/VerificationRecordOut"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Verification"
+            ]
           }
         },
         "required": [
@@ -3783,6 +3781,10 @@
             ],
             "title": "Stagingid"
           },
+          "userMessage": {
+            "title": "Usermessage",
+            "type": "string"
+          },
           "verdict": {
             "title": "Verdict",
             "type": "string"
@@ -3806,7 +3808,8 @@
           "installerState",
           "evaluatedAt",
           "correlationId",
-          "checks"
+          "checks",
+          "userMessage"
         ],
         "title": "VerificationRecordOut",
         "type": "object"

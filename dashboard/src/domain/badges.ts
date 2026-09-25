@@ -39,6 +39,27 @@ const states: Record<string, Badge> = {
   SUBMITTED: { tone: "blue", icon: "◔", label: "SUBMITTED" },
   CONFIRMED: { tone: "green", icon: "✓", label: "CONFIRMED" },
   FAILED: { tone: "red", icon: "✕", label: "FAILED" },
+  // alerts (docs/16 section 1, docs/15 section 6.7)
+  CRITICAL: { tone: "red", icon: "▲", label: "CRITICAL" },
+  HIGH: { tone: "red", icon: "▲", label: "HIGH" },
+  WARNING: { tone: "amber", icon: "▲", label: "WARNING" },
+  INFO: { tone: "blue", icon: "ℹ", label: "INFO" },
+  OPEN: { tone: "red", icon: "●", label: "OPEN" },
+  ACKNOWLEDGED: { tone: "amber", icon: "◐", label: "ACKNOWLEDGED" },
+  RESOLVED: { tone: "green", icon: "✓", label: "RESOLVED" },
+  FALSE_POSITIVE: { tone: "slate", icon: "–", label: "FALSE POSITIVE" },
+  // installer states (docs/15 section 6.5)
+  HELD: { tone: "amber", icon: "⏸", label: "HELD" },
+  PENDING_CHAIN: { tone: "slate", icon: "⧗", label: "PENDING CHAIN" },
+  QUARANTINED: { tone: "red", icon: "⊘", label: "QUARANTINED" },
+  INSTALLING: { tone: "blue", icon: "◔", label: "INSTALLING" },
+  INSTALLED: { tone: "green", icon: "✓", label: "INSTALLED" },
+  INSTALL_FAILED: { tone: "red", icon: "✕", label: "INSTALL FAILED" },
+  // enrolment (docs/15 section 6.4)
+  PENDING_ENROLMENT: { tone: "amber", icon: "◐", label: "PENDING ENROLMENT" },
+  REJECTED: { tone: "red", icon: "✕", label: "REJECTED" },
+  EXPIRED: { tone: "slate", icon: "–", label: "EXPIRED" },
+  DISABLED: { tone: "slate", icon: "⊘", label: "DISABLED" },
 };
 
 export function badgeFor(value: string | null | undefined): Badge {

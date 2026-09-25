@@ -10,13 +10,14 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from _demo import DATASET, LOCK, ApiFailure, artefact, call, cli, key_path, login, wait_action, wait_for
+from _demo import API, DATASET, LOCK, ApiFailure, artefact, call, cli, key_path, login, wait_action, wait_for
 from blockos_core import canonical, ids
 from blockos_core.hashing import sha256_file
 from blockos_core.signing import address_of, load_keystore
 
 Row = tuple[str, str, str]
 PUB = "PUB-001"
+API_ROOT = API.removesuffix("/api/v1")
 SW = "SW-001"
 
 
@@ -149,3 +150,32 @@ def demo2a_release_and_verify(work_dir: Path | None = None) -> list[Row]:
     after = call("POST", "/verify", token, {"fileHash": expected_hash, "manifest": manifest})
     rows.append(("verify after approval: TRUSTED", _ok(after["verdict"] == "TRUSTED"), after["verdict"]))
     return rows
+
+
+def enrol_device(device_id: str, key: bytes) -> tuple[list[Row], int]:
+    """WF-08 through the real API: device-signed request -> SYS approves with the fingerprint -> enrollDevice
+    CONFIRMED (4-part rule) -> the agent's poll returns APPROVED with the epoch. Idempotent per agent address."""
+    import platform
+    import socket
+
+    from blockos_agent.api import AgentApi
+    from blockos_core.signing import key_fingerprint
+
+    agent = AgentApi(API_ROOT, device_id, key)
+    address = address_of(key)
+    created = agent.request("POST", "/agent/enrollment-requests", {
+        "deviceId": device_id, "agentAddress": address, "keyFingerprint": key_fingerprint(key),
+        "hostname": socket.gethostname(), "osVersion": platform.platform(), "agentVersion": "1.0.0",
+    })  # fmt: skip
+    rows: list[Row] = []
+    if created["status"] == "PENDING_ENROLMENT":
+        sys_token = login("sysadmin")
+        action = call("POST", f"/devices/enrollment-requests/{created['requestId']}/approve", sys_token,
+                      {"confirmFingerprint": key_fingerprint(key)}, idempotent=True)  # fmt: skip
+        action = wait_action(sys_token, action["id"])
+        rows.append((f"{device_id} enrollDevice", _ok(action["status"] == "CONFIRMED"),
+                     f"{action['status']} tx {action.get('txHash')}"))  # fmt: skip
+    status = agent.request("GET", f"/agent/enrollment-requests/{address}")
+    rows.append((f"{device_id} enrolment APPROVED", _ok(status["status"] == "APPROVED"),
+                 f"epoch {status.get('epoch')}"))  # fmt: skip
+    return rows, int(status.get("epoch") or 0)

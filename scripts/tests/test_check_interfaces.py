@@ -71,3 +71,15 @@ def test_frozen_api_change_is_detected(tmp_path, monkeypatch) -> None:  # type: 
     rep = Report("t")
     check_interfaces.check_api_freeze(rep)
     assert rep.failed
+
+
+def test_additive_rule() -> None:
+    from check_interfaces import additive
+
+    old = {"properties": {"a": {"type": "string"}}, "required": ["a"], "parameters": [{"name": "x"}]}
+    assert additive(old, {**old, "properties": {"a": {"type": "string"}, "b": {"type": "integer"}},
+                          "required": ["a", "b"], "parameters": [{"name": "x"}, {"name": "y"}]})  # fmt: skip
+    assert not additive(old, {**old, "properties": {"a": {"type": "integer"}}})  # type changed
+    assert not additive(old, {**old, "properties": {}})  # field removed
+    assert not additive(old, {**old, "parameters": []})  # parameter removed
+    assert not additive(old, None)  # endpoint removed

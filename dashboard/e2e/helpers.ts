@@ -10,6 +10,9 @@ export interface E2EState {
   softwareId: string;
   releaseKey: string;
   signer: string;
+  deviceId: string;
+  resultId: string;
+  stagingId: string;
 }
 
 export function state(): E2EState {

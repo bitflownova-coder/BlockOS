@@ -1,7 +1,9 @@
 """e2e_setup (T-M2-15): prepare unique E2E data on the running dev stack and print it as JSON.
 
 Creates demo users if missing, then a fresh publisher (unique id, new funded key) with one software product and a
-PENDING release, so Playwright tests never depend on (or disturb) the Demo Master Dataset.
+PENDING release, so Playwright tests never depend on (or disturb) the Demo Master Dataset. M3: also enrols a
+fresh device through the real enrolment API and ingests a genuine NOT_APPROVED verification of that release
+(evaluate() against the chain, uploaded with the device signature) for SCR-10/11/17 (TEST-E2E-006).
 """
 
 from __future__ import annotations
@@ -9,12 +11,13 @@ from __future__ import annotations
 import json
 import secrets
 import sys
+import uuid
 from pathlib import Path
 
 from _backend import start
 from _common import load_env
 from _demo import call, cli, login, wait_action, wait_for
-from _demo_steps import ensure_users
+from _demo_steps import API_ROOT, enrol_device, ensure_users
 from blockos_core import ids
 from blockos_core.hashing import sha256_hex
 from blockos_core.signing import ReleaseFields, address_of, release_digest, sign_digest
@@ -60,8 +63,26 @@ def main() -> int:
     release_key = ids.release_key(software, 1)
     wait_for(lambda: any(r["releaseKey"] == release_key for r in call("GET", "/releases?status=PENDING", token)["items"]),
              what="pending release indexed")  # fmt: skip
+    device_id = f"E2E-DEV-{suffix}"
+    device_key = bytes(Account.create().key)
+    rows, _epoch = enrol_device(device_id, device_key)
+    if any(r[1] != "PASS" for r in rows):
+        raise SystemExit(f"e2e setup: device enrolment failed: {rows}")
+    from blockos_agent.api import AgentApi
+    from blockos_core.chain_reader import ChainReader, load_deployments
+    from blockos_core.verification import ObservedState, evaluate
+
+    result = evaluate(ObservedState(file_hash), ChainReader(c.rpc, load_deployments(c.deployments)))
+    if result.verdict != "NOT_APPROVED":
+        raise SystemExit(f"e2e setup: expected NOT_APPROVED, got {result.verdict}")
+    staging_id = str(uuid.uuid4())
+    AgentApi(API_ROOT, device_id, device_key).request("POST", "/ingest/verification-results", {
+        **result.to_json(), "deviceId": device_id, "stagingId": staging_id, "fileName": f"e2e-{suffix}.cmd",
+        "fileHash": file_hash, "installerState": "HELD",
+    })  # fmt: skip
     print(json.dumps({"publisherId": publisher, "softwareId": software, "releaseKey": release_key,
-                      "signer": address_of(key)}))  # fmt: skip
+                      "signer": address_of(key), "deviceId": device_id, "resultId": result.result_id,
+                      "stagingId": staging_id}))  # fmt: skip
     return 0
 
 

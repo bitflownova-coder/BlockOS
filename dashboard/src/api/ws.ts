@@ -24,7 +24,7 @@ export function connectWs(
       socket?.send(
         JSON.stringify({
           action: "subscribe",
-          channels: ["chain", "chain-actions", "alerts", "verifications"],
+          channels: ["chain", "chain-actions", "alerts", "verifications", "devices"],
         }),
       );
       client.invalidateQueries();
@@ -40,6 +40,15 @@ export function connectWs(
         client.invalidateQueries();
       } else if (message.channel === "chain-actions" && message.data?.id) {
         client.invalidateQueries({ queryKey: ["chain-action", String(message.data.id)] });
+      } else if (message.channel === "alerts") {
+        client.invalidateQueries({ queryKey: ["alerts"] });
+        client.invalidateQueries({ queryKey: ["alert"] });
+        client.invalidateQueries({ queryKey: ["summary"] });
+      } else if (message.channel === "verifications") {
+        client.invalidateQueries({ queryKey: ["verifications"] });
+        client.invalidateQueries({ queryKey: ["summary"] });
+      } else if (message.channel === "devices") {
+        client.invalidateQueries({ queryKey: ["enrolments"] });
       }
     };
     socket.onclose = () => {
