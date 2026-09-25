@@ -85,12 +85,25 @@ def dashboard_up() -> bool:
         return False
 
 
+_DETACHED = (
+    getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    | getattr(subprocess, "DETACHED_PROCESS", 0)
+    | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+)  # like scripts/_backend.py
+
+
 def ensure_dashboard() -> str:
     if dashboard_up():
         return "already running"
     npm = "npm.cmd" if os.name == "nt" else "npm"
-    subprocess.Popen([npm, "run", "dev"], cwd=REPO_ROOT / "dashboard", stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))  # fmt: skip
+    subprocess.Popen(
+        [npm, "run", "dev"],
+        cwd=REPO_ROOT / "dashboard",
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        stdin=subprocess.DEVNULL,
+        creationflags=_DETACHED,
+    )  # fmt: skip  (keeps running when the presenter closes)
     for _ in range(60):
         if dashboard_up():
             return "started"

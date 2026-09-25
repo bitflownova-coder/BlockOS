@@ -301,6 +301,7 @@ class Analysis:
 
     # ------------------------------------------------------------------ dashboard (Playwright: TEST-PERF-004/005)
     def perf(self) -> None:
+        # latency targets are judged on the worst case, like NFR-001 (project owner's decision, 2026-09-26)
         d = self.root / "perf"
         rows = []
         p4 = d / "perf_004.csv"
@@ -309,19 +310,27 @@ class Analysis:
             st = stats(a["latency_ms"])
             rows.append({"test": "TEST-PERF-004 alert propagation (ms)", **st})
             self.nfr["NFR-004"] = {"target": "alert propagation (ingest -> visible in the dashboard) < 3 s",
-                                   "criterion": "p95 < 3000 ms", "measured": f"p95 {st['p95']:.0f} ms, max {st['max']:.0f} ms",
-                                   "met": st["p95"] < 3000.0, "source": "perf/perf_004.csv (TEST-PERF-004)"}  # fmt: skip
+                                   "criterion": "worst case (max) < 3000 ms", "measured": f"p95 {st['p95']:.0f} ms, max {st['max']:.0f} ms",
+                                   "met": st["max"] < 3000.0, "source": "perf/perf_004.csv (TEST-PERF-004)"}  # fmt: skip
         p5 = d / "perf_005.csv"
         if p5.exists():
             a = pd.read_csv(p5)
             st = stats(a["render_ms"])
             rows.append({"test": "TEST-PERF-005 timeline render, 10 000 events (ms)", **st})
             self.nfr["NFR-007"] = {"target": "list pages render in <= 2 s for 10,000 rows (server-side pagination)",
-                                   "criterion": "p95 <= 2000 ms", "measured": f"p95 {st['p95']:.0f} ms, max {st['max']:.0f} ms",
-                                   "met": st["p95"] <= 2000.0, "source": "perf/perf_005.csv (TEST-PERF-005)"}  # fmt: skip
+                                   "criterion": "worst case (max) <= 2000 ms", "measured": f"p95 {st['p95']:.0f} ms, max {st['max']:.0f} ms",
+                                   "met": st["max"] <= 2000.0, "source": "perf/perf_005.csv (TEST-PERF-005)"}  # fmt: skip
+        p8 = d / "demo_008.csv"
+        if p8.exists():
+            a = pd.read_csv(p8)
+            worst = float(a["seconds"].max())
+            rows.append({"test": "TEST-DEMO-008 reset_demo duration (s)", **stats(a["seconds"])})
+            self.nfr["NFR-005"] = {"target": "scripts/reset_demo completes in < 2 min", "criterion": "every measured reset < 120 s",
+                                   "measured": ", ".join(f"{v:.1f} s" for v in a["seconds"]), "met": worst < 120.0,
+                                   "source": "perf/demo_008.csv (TEST-DEMO-008, scripts/certify_env.py reset)"}  # fmt: skip
         if rows:
             self.section(
-                "Dashboard measurements (Playwright)",
+                "Dashboard and environment measurements",
                 table(rows, ["test", "n", "mean", "sd", "p50", "p95", "max"]),
             )
 

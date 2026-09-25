@@ -188,13 +188,13 @@ Performance NFRs are **NFR TARGETS**. They are design goals, **not achieved clai
 
 | ID | Type | Requirement | Measured by | Status |
 |---|---|---|---|---|
-| NFR-001 | TARGET | Gatekeeper verdict ≤ 2 s from a stable staged file (≤ 50 MB) to a stored verdict | E1 (gatekeeper column), TEST-PERF-001 | NFR TARGET — unmeasured |
-| NFR-002 | TARGET | Agent CPU < 5 % averaged over 10 min at idle | E4 | NFR TARGET — unmeasured |
-| NFR-003 | TARGET | Agent resident memory < 150 MB at idle | E4 | NFR TARGET — unmeasured |
-| NFR-004 | TARGET | Alert propagation (ingest received → alert visible in the dashboard) < 3 s | TEST-PERF-004 | NFR TARGET — unmeasured |
-| NFR-005 | TARGET | `scripts/reset_demo` completes in < 2 min | TEST-DEMO-008 | NFR TARGET — unmeasured |
-| NFR-006 | TARGET | Ingest throughput ≥ 200 events/s sustained on the development laptop | E6 | NFR TARGET — unmeasured |
-| NFR-007 | TARGET | Dashboard list pages render in ≤ 2 s for 10 000 rows with server-side pagination | TEST-PERF-005 | NFR TARGET — unmeasured |
+| NFR-001 | TARGET | Gatekeeper verdict ≤ 2 s from a stable staged file (≤ 50 MB) to a stored verdict | E1 (gatekeeper column), TEST-PERF-001 | **NOT met** — worst case 3762.6 ms (typical 106 ms, p95 500 ms for 50 MB; 1 KB/1 MB max 76 ms); judged on the worst case (owner's decision 2026-09-26); E1, `evaluation/results/2026-09-26-m7` |
+| NFR-002 | TARGET | Agent CPU < 5 % averaged over 10 min at idle | E4 | **met** — idle mean 0.01–0.07 % over 3 × 10 min (collectors requiring admin were off); E4, `evaluation/results/2026-09-26-m7` |
+| NFR-003 | TARGET | Agent resident memory < 150 MB at idle | E4 | **met** — idle RSS max 93.4 MB; E4, `evaluation/results/2026-09-26-m7` |
+| NFR-004 | TARGET | Alert propagation (ingest received → alert visible in the dashboard) < 3 s | TEST-PERF-004 | **met** — worst case 96 ms (10 runs); TEST-PERF-004, `evaluation/results/2026-09-26-m7/perf` |
+| NFR-005 | TARGET | `scripts/reset_demo` completes in < 2 min | TEST-DEMO-008 | **met** — 27.3 s and 26.8 s; TEST-DEMO-008, `evaluation/results/2026-09-26-m7/perf` |
+| NFR-006 | TARGET | Ingest throughput ≥ 200 events/s sustained on the development laptop | E6 | **met** — ≥ 951 events/s in every run (1 and 4 devices), 0 errors; E6, `evaluation/results/2026-09-26-m7` |
+| NFR-007 | TARGET | Dashboard list pages render in ≤ 2 s for 10 000 rows with server-side pagination | TEST-PERF-005 | **met** — worst case 206 ms, 200 rows per page of 10 000; TEST-PERF-005, `evaluation/results/2026-09-26-m7/perf` |
 | NFR-010 | QUALITY | Contract line coverage ≥ 90 % | `npx hardhat coverage` | Gate (M1 exit) |
 | NFR-011 | QUALITY | Trust verdicts never use the PostgreSQL cache | TEST-FAIL-008 | Gate (M3 exit) |
 | NFR-012 | QUALITY | Fail closed: installers are never allowed while the chain is unreachable | TEST-FAIL-003 | Gate (M3 exit) |
