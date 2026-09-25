@@ -113,6 +113,7 @@ def make_api(tmp_path: Path, rpc_url: str = "http://127.0.0.1:8545") -> Iterator
     app = create_app(settings, start_workers=True)
     app.state.indexer.poll_interval = 0.2
     app.state.relayer.poll_interval = 0.1
+    app.state.health.poll_interval = 3600.0  # tests drive their own HealthMonitor with a fake clock
     with app.state.db.engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {', '.join(TABLES)} CASCADE"))
         for role in ("SYSTEM_ADMINISTRATOR", "SECURITY_ADMINISTRATOR", "FORENSIC_INVESTIGATOR"):

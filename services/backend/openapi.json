@@ -1448,6 +1448,17 @@
             ],
             "title": "Agentversion"
           },
+          "baselineCapturedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baselinecapturedat"
+          },
           "deviceId": {
             "title": "Deviceid",
             "type": "string"
@@ -1541,6 +1552,28 @@
             ],
             "title": "Lastingestedseq"
           },
+          "lastReportedBatchId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastreportedbatchid"
+          },
+          "lastReportedSeq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastreportedseq"
+          },
           "lifecycleStatus": {
             "title": "Lifecyclestatus",
             "type": "string"
@@ -1575,6 +1608,134 @@
           "isVirtual"
         ],
         "title": "DeviceOut",
+        "type": "object"
+      },
+      "DeviceSoftwareOut": {
+        "additionalProperties": false,
+        "properties": {
+          "currentVerdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currentverdict"
+          },
+          "deviceId": {
+            "title": "Deviceid",
+            "type": "string"
+          },
+          "displayName": {
+            "title": "Displayname",
+            "type": "string"
+          },
+          "displayVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Displayversion"
+          },
+          "firstSeenAt": {
+            "title": "Firstseenat",
+            "type": "string"
+          },
+          "installLocation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installlocation"
+          },
+          "isBaseline": {
+            "title": "Isbaseline",
+            "type": "boolean"
+          },
+          "lastSeenAt": {
+            "title": "Lastseenat",
+            "type": "string"
+          },
+          "managedReleaseKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Managedreleasekey"
+          },
+          "publisherName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishername"
+          },
+          "removedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removedat"
+          },
+          "softwareKey": {
+            "title": "Softwarekey",
+            "type": "string"
+          },
+          "trustCategory": {
+            "title": "Trustcategory",
+            "type": "string"
+          },
+          "verdictCheckedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdictcheckedat"
+          }
+        },
+        "required": [
+          "deviceId",
+          "softwareKey",
+          "displayName",
+          "displayVersion",
+          "publisherName",
+          "installLocation",
+          "firstSeenAt",
+          "lastSeenAt",
+          "removedAt",
+          "isBaseline",
+          "managedReleaseKey",
+          "trustCategory",
+          "currentVerdict",
+          "verdictCheckedAt"
+        ],
+        "title": "DeviceSoftwareOut",
         "type": "object"
       },
       "DimensionsIn": {
@@ -2419,6 +2580,174 @@
           "status"
         ],
         "title": "HealthOut",
+        "type": "object"
+      },
+      "Heartbeat": {
+        "additionalProperties": false,
+        "properties": {
+          "agentVersion": {
+            "maxLength": 32,
+            "title": "Agentversion",
+            "type": "string"
+          },
+          "chainReachable": {
+            "title": "Chainreachable",
+            "type": "boolean"
+          },
+          "collectors": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Collectors",
+            "type": "object"
+          },
+          "counters": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counters",
+            "type": "object"
+          },
+          "deviceId": {
+            "pattern": "^[A-Za-z0-9._-]{1,31}$",
+            "title": "Deviceid",
+            "type": "string"
+          },
+          "epoch": {
+            "minimum": 1.0,
+            "title": "Epoch",
+            "type": "integer"
+          },
+          "lastAnchoredSeq": {
+            "minimum": 0.0,
+            "title": "Lastanchoredseq",
+            "type": "integer"
+          },
+          "lastBatchId": {
+            "anyOf": [
+              {
+                "pattern": "^0x[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastbatchid"
+          },
+          "lastSeq": {
+            "minimum": 0.0,
+            "title": "Lastseq",
+            "type": "integer"
+          },
+          "sentAt": {
+            "title": "Sentat",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "RUNNING",
+              "DEGRADED",
+              "STOPPING"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceId",
+          "epoch",
+          "lastSeq",
+          "lastAnchoredSeq",
+          "agentVersion",
+          "status",
+          "collectors",
+          "counters",
+          "chainReachable",
+          "sentAt"
+        ],
+        "title": "Heartbeat",
+        "type": "object"
+      },
+      "HeartbeatOut": {
+        "additionalProperties": false,
+        "properties": {
+          "lastIngestedSeq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastingestedseq"
+          },
+          "serverTime": {
+            "title": "Servertime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "serverTime",
+          "lastIngestedSeq"
+        ],
+        "title": "HeartbeatOut",
+        "type": "object"
+      },
+      "HeartbeatRecordOut": {
+        "additionalProperties": false,
+        "properties": {
+          "chainReachable": {
+            "title": "Chainreachable",
+            "type": "boolean"
+          },
+          "collectors": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Collectors",
+            "type": "object"
+          },
+          "counters": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counters",
+            "type": "object"
+          },
+          "lastAnchoredSeq": {
+            "title": "Lastanchoredseq",
+            "type": "integer"
+          },
+          "lastSeq": {
+            "title": "Lastseq",
+            "type": "integer"
+          },
+          "receivedAt": {
+            "title": "Receivedat",
+            "type": "string"
+          },
+          "sentAt": {
+            "title": "Sentat",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receivedAt",
+          "sentAt",
+          "status",
+          "lastSeq",
+          "lastAnchoredSeq",
+          "chainReachable",
+          "collectors",
+          "counters"
+        ],
+        "title": "HeartbeatRecordOut",
         "type": "object"
       },
       "IngestAckOut": {
@@ -3289,6 +3618,35 @@
         "title": "Page[DeviceOut]",
         "type": "object"
       },
+      "Page_DeviceSoftwareOut_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceSoftwareOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "title": "Page[DeviceSoftwareOut]",
+        "type": "object"
+      },
       "Page_EnrollmentRequestOut_": {
         "additionalProperties": false,
         "properties": {
@@ -3316,6 +3674,35 @@
           "nextCursor"
         ],
         "title": "Page[EnrollmentRequestOut]",
+        "type": "object"
+      },
+      "Page_HeartbeatRecordOut_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HeartbeatRecordOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "title": "Page[HeartbeatRecordOut]",
         "type": "object"
       },
       "Page_InstallationOut_": {
@@ -5417,6 +5804,118 @@
           }
         },
         "summary": "Get Enrollment Status",
+        "tags": [
+          "devices",
+          "agent"
+        ]
+      }
+    },
+    "/api/v1/agent/heartbeat": {
+      "post": {
+        "operationId": "apiAgent03Heartbeat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Heartbeat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeartbeatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Heartbeat",
         "tags": [
           "devices",
           "agent"
@@ -8198,6 +8697,176 @@
         ]
       }
     },
+    "/api/v1/devices/{device_id}/heartbeats": {
+      "get": {
+        "operationId": "apiDev08ListHeartbeats",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "title": "Device Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_HeartbeatRecordOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Heartbeats",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
     "/api/v1/devices/{device_id}/installations": {
       "get": {
         "operationId": "apiDev09ListInstallations",
@@ -8331,6 +9000,170 @@
           }
         },
         "summary": "List Installations",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/v1/devices/{device_id}/software": {
+      "get": {
+        "operationId": "apiDev07ListSoftware",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "title": "Device Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "trustCategory",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trustcategory"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeBaseline",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Includebaseline",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_DeviceSoftwareOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Software",
         "tags": [
           "devices"
         ]

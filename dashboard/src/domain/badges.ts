@@ -60,6 +60,11 @@ const states: Record<string, Badge> = {
   REJECTED: { tone: "red", icon: "✕", label: "REJECTED" },
   EXPIRED: { tone: "slate", icon: "–", label: "EXPIRED" },
   DISABLED: { tone: "slate", icon: "⊘", label: "DISABLED" },
+  // device health and collectors (docs/09 SCR-09, docs/06 section 4)
+  UNKNOWN: { tone: "slate", icon: "?", label: "UNKNOWN" },
+  ENABLED: { tone: "green", icon: "●", label: "ENABLED" },
+  DEGRADED: { tone: "amber", icon: "◐", label: "DEGRADED" },
+  DISABLED_NO_PRIVILEGE: { tone: "slate", icon: "⊘", label: "NO PRIVILEGE" },
 };
 
 export function badgeFor(value: string | null | undefined): Badge {

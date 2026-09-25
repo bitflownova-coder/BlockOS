@@ -94,15 +94,8 @@ def main() -> int:
     step(rep, "dashboard format", ["npm", "run", "format:check"], cwd=DASH)
     step(rep, "dashboard typecheck", ["npm", "run", "typecheck"], cwd=DASH)
     step(rep, "dashboard unit tests", ["npm", "test"], cwd=DASH)
-    if args.skip_e2e:
-        rep.add("playwright e2e", "SKIPPED", "--skip-e2e")
-    elif not _chain_up(env.get("BLOCKOS_RPC_URL", "http://127.0.0.1:8545")):
-        # E2E drives the real stack (no mocks for chain state); a missing chain is a FAIL, not a skip.
-        rep.add("playwright e2e", "FAIL", "dev chain not running - run scripts/bootstrap_dev first")
-    else:
-        step(rep, "playwright e2e", ["npx", "playwright", "test"], cwd=DASH)
 
-    # Database
+    # Database (before E2E: the dev backend runs against the dev database)
     db_url = env.get("BLOCKOS_DB_URL", "")
     if not db_url or "CHANGE_ME" in db_url:
         rep.add("alembic upgrade head", "FAIL", "BLOCKOS_DB_URL not configured (BLK-DB-001)")
@@ -113,6 +106,15 @@ def main() -> int:
             [PY, "-m", "alembic", "-c", "services/backend/alembic.ini", "upgrade", "head"],
             env={"BLOCKOS_DB_URL": db_url},
         )
+
+    # End-to-end
+    if args.skip_e2e:
+        rep.add("playwright e2e", "SKIPPED", "--skip-e2e")
+    elif not _chain_up(env.get("BLOCKOS_RPC_URL", "http://127.0.0.1:8545")):
+        # E2E drives the real stack (no mocks for chain state); a missing chain is a FAIL, not a skip.
+        rep.add("playwright e2e", "FAIL", "dev chain not running - run scripts/bootstrap_dev first")
+    else:
+        step(rep, "playwright e2e", ["npx", "playwright", "test"], cwd=DASH)
 
     # Consistency
     step(rep, "check_interfaces", [PY, "scripts/check_interfaces.py"])

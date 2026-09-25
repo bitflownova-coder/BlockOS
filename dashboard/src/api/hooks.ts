@@ -21,6 +21,10 @@ export const keys = {
   alert: (id: string) => ["alert", id] as const,
   verifications: (query: string) => ["verifications", query] as const,
   verification: (id: string) => ["verification", id] as const,
+  devices: ["devices"] as const,
+  device: (id: string) => ["device", id] as const,
+  deviceSoftware: (id: string) => ["device-software", id] as const,
+  heartbeats: (id: string) => ["device-heartbeats", id] as const,
 };
 
 /** Builds `?a=1&b=2` from defined, non-empty values. */
@@ -140,6 +144,39 @@ export const useChainAction = (id: string | null) =>
   });
 
 /** Every chain write sends a fresh Idempotency-Key (docs/08 section 2). */
+export const useDevices = () =>
+  useQuery({ queryKey: keys.devices, queryFn: () => api<Page<Schemas["DeviceOut"]>>("/devices") });
+
+export const useDevice = (id: string | undefined) =>
+  useQuery({
+    queryKey: keys.device(id ?? ""),
+    queryFn: () => api<Schemas["DeviceDetailOut"]>(`/devices/${encodeURIComponent(id!)}`),
+    enabled: !!id,
+  });
+
+export const useDeviceSoftware = (id: string | undefined, includeBaseline: boolean) =>
+  useQuery({
+    queryKey: [...keys.deviceSoftware(id ?? ""), includeBaseline],
+    queryFn: () =>
+      api<Page<Schemas["DeviceSoftwareOut"]>>(
+        `/devices/${encodeURIComponent(id!)}/software${queryString({ includeBaseline: includeBaseline ? "true" : undefined })}`,
+      ),
+    enabled: !!id,
+  });
+
+/** API-DEV-08 is SYSTEM_ADMINISTRATOR only (docs/10): callers pass enabled=false for other roles. */
+export const useHeartbeats = (id: string | undefined, enabled: boolean) =>
+  useQuery({
+    queryKey: keys.heartbeats(id ?? ""),
+    queryFn: () => {
+      const from = new Date(Date.now() - 3600_000).toISOString();
+      return api<Page<Schemas["HeartbeatRecordOut"]>>(
+        `/devices/${encodeURIComponent(id!)}/heartbeats${queryString({ from })}`,
+      );
+    },
+    enabled: !!id && enabled,
+  });
+
 export function useChainWrite<TBody>(path: (vars: TBody) => string, body: (vars: TBody) => unknown) {
   const client = useQueryClient();
   return useMutation({

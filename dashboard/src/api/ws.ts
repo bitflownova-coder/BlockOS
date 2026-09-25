@@ -49,6 +49,9 @@ export function connectWs(
         client.invalidateQueries({ queryKey: ["summary"] });
       } else if (message.channel === "devices") {
         client.invalidateQueries({ queryKey: ["enrolments"] });
+        client.invalidateQueries({ queryKey: ["devices"] });
+        client.invalidateQueries({ queryKey: ["device"] });
+        client.invalidateQueries({ queryKey: ["device-heartbeats"] });
       }
     };
     socket.onclose = () => {

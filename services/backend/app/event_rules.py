@@ -39,11 +39,16 @@ def _software_installed(conn: Connection, changed: Changed, env: dict[str, Any])
     seen = canonical.parse_timestamp(env["occurredAt"])
     managed = None
     if not p["baseline"]:
+        # Trust comes from the chain projection (a TRUSTED installation); the 10-minute window is checked against the
+        # block time OR the agent's own INSTALL_EXECUTED event for that installation (same clock as this event, so a
+        # dev chain whose block time runs ahead of the wall clock cannot break the match).
         managed = one(
             conn,
             "SELECT i.release_key, s.software_id FROM installations i JOIN releases r ON r.release_key = i.release_key"
             " JOIN software s ON s.software_id = r.software_id WHERE i.device_id = :d AND i.verification_code = 'TRUSTED'"
-            " AND s.name = :n AND i.recorded_at BETWEEN :lo AND :hi ORDER BY i.recorded_at DESC LIMIT 1",
+            " AND s.name = :n AND (i.recorded_at BETWEEN :lo AND :hi OR EXISTS (SELECT 1 FROM audit_events e"
+            " WHERE e.device_id = :d AND e.event_type = 'INSTALL_EXECUTED' AND e.payload->>'installationId' ="
+            " i.installation_id AND e.occurred_at BETWEEN :lo AND :hi)) ORDER BY i.recorded_at DESC LIMIT 1",
             d=device, n=p["displayName"], lo=seen - MANAGED_WINDOW, hi=seen + timedelta(seconds=5),
         )  # fmt: skip
     synthetic = None

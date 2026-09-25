@@ -1,4 +1,4 @@
-"""Devices and enrolment: API-AGENT-01/02 (device-signed) and API-DEV-01...05, 09 (docs/08 sections 4.5, 4.6).
+"""Devices and enrolment: API-AGENT-01...03 (device-signed) and API-DEV-01...05, 07...09 (docs/08 sections 4.5, 4.6).
 
 Enrolment is APPROVED only after the relayer's enrollDevice action is CONFIRMED (4-part rule, docs/24 section 6);
 the device's chain columns (epoch, agent, enrolled_*) are written only by the indexer (docs/04 section 3.4).
@@ -9,26 +9,31 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Any
 
-from blockos_core import ids
+from blockos_core import canonical, ids
 from blockos_core.enums import DeviceStatus
 from blockos_core.errors import BlockOSError
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import Field
 from web3 import Web3
 
+from ..alerts import alert_json
 from ..auth import User, require_roles
 from ..common import ApiModel, correlation_id, idempotency_key, next_cursor, page, ts
 from ..db import execute, must, one, rows
-from ..device_auth import SignedRequest, signed_request
+from ..device_auth import SignedRequest, require_active_device, signed_request
+from ..health import accept_heartbeat
 from ..schemas import ERROR_RESPONSES, ChainActionOut, Page
 from ..schemas_devices import (
     DeviceDetailOut,
     DeviceOut,
+    DeviceSoftwareOut,
     EnrollmentCreatedOut,
     EnrollmentRequestOut,
     EnrollmentStatusOut,
+    HeartbeatRecordOut,
     InstallationOut,
 )
+from ..schemas_m5 import Heartbeat, HeartbeatOut
 
 router = APIRouter(prefix="/api/v1", tags=["devices"])
 SysAdmin = Annotated[User, Depends(require_roles("SYSTEM_ADMINISTRATOR"))]
@@ -76,6 +81,8 @@ def device_json(r: dict[str, Any]) -> dict[str, Any]:
         "agentVersion": r["agent_version"], "enrolledAt": ts(r["enrolled_at"]), "enrolledTxHash": r["enrolled_tx_hash"],
         "disabledAt": ts(r["disabled_at"]), "lastHeartbeatAt": ts(r["last_heartbeat_at"]),
         "healthStatus": r["health_status"], "lastIngestedSeq": r["last_ingested_seq"], "isVirtual": r["is_virtual"],
+        "lastReportedSeq": r["last_reported_seq"], "lastReportedBatchId": r["last_reported_batch_id"],
+        "baselineCapturedAt": ts(r["baseline_captured_at"]),
     }  # fmt: skip
 
 
@@ -151,6 +158,28 @@ def get_enrollment_status(agent_address: str, signed: Signed, request: Request) 
         device = one(conn, "SELECT epoch FROM devices WHERE device_id = :d", d=req["device_id"])
     epoch = int(device["epoch"]) if device and req["status"] == "APPROVED" else None
     return {"status": req["status"], "epoch": epoch, "deviceId": req["device_id"]}
+
+
+@router.post("/agent/heartbeat", operation_id="apiAgent03Heartbeat", response_model=HeartbeatOut,
+             responses=ERROR_RESPONSES, tags=["agent"])  # fmt: skip
+def heartbeat(body: Heartbeat, signed: Signed, request: Request) -> Any:
+    if body.device_id != signed.device_id:
+        raise BlockOSError("BLK-INGEST-005", "deviceId in the body differs from the signed device")
+    payload = body.model_dump(by_alias=True)
+    try:
+        canonical.parse_timestamp(body.sent_at)
+    except ValueError as exc:
+        raise BlockOSError("BLK-INGEST-003", "sentAt is not an RFC 3339 UTC timestamp") from exc
+    with request.app.state.db.engine.begin() as conn:
+        device = require_active_device(conn, signed)
+        if body.epoch > int(device["epoch"]):
+            raise BlockOSError("BLK-INGEST-004", "epoch is not enrolled on chain")
+        _, changed = accept_heartbeat(conn, device, payload)
+        ingested = one(conn, "SELECT max(seq) AS s FROM audit_events WHERE device_id = :d AND epoch = :e",
+                       d=body.device_id, e=body.epoch)  # fmt: skip
+    for alert, kind in changed:
+        request.app.state.hub.publish("alerts", kind, alert_json(alert), None)
+    return {"serverTime": canonical.now(), "lastIngestedSeq": ingested["s"] if ingested else None}
 
 
 # ---------------------------------------------------------------- devices (users)
@@ -256,6 +285,9 @@ def get_device(device_id: str, user: DeviceReader, request: Request) -> Any:
         entry["enrolledAt" if h["event_name"] == "DeviceEnrolled" else "unenrolledAt"] = ts(
             h["block_timestamp"]
         )
+    reported, ingested = device["last_reported_seq"], int(device["last_ingested_seq"] or 0)
+    gaps = ([{"epoch": device["epoch"], "fromSeq": ingested + 1, "toSeq": int(reported), "kind": "NOT_INGESTED"}]
+            if reported is not None and int(reported) > ingested else [])  # fmt: skip
     chain_state: dict[str, Any] | None = None
     last_anchored: int | None = None
     try:  # fresh chain read, compared with the read model (FAIL-08 style)
@@ -279,7 +311,7 @@ def get_device(device_id: str, user: DeviceReader, request: Request) -> Any:
         "continuity": {
             "lastIngestedSeq": device["last_ingested_seq"],
             "lastAnchoredSeq": last_anchored,
-            "gaps": [],
+            "gaps": gaps,
         },
         "chainState": chain_state,
     }
@@ -298,3 +330,54 @@ def list_installations(device_id: str, user: DeviceReader, request: Request, lim
         items = rows(conn, "SELECT * FROM installations WHERE device_id = :d ORDER BY recorded_at DESC, block_number"
                            " DESC LIMIT :l OFFSET :o", d=device_id, l=lim, o=off)  # fmt: skip
     return {"items": [installation_json(r) for r in items], "nextCursor": next_cursor(items, lim, off)}
+
+
+def software_json(r: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "deviceId": r["device_id"], "softwareKey": r["software_key"], "displayName": r["display_name"],
+        "displayVersion": r["display_version"], "publisherName": r["publisher_name"],
+        "installLocation": r["install_location"], "firstSeenAt": ts(r["first_seen_at"]),
+        "lastSeenAt": ts(r["last_seen_at"]), "removedAt": ts(r["removed_at"]), "isBaseline": r["is_baseline"],
+        "managedReleaseKey": r["managed_release_key"], "trustCategory": r["trust_category"],
+        "currentVerdict": r["current_verdict"], "verdictCheckedAt": ts(r["verdict_checked_at"]),
+    }  # fmt: skip
+
+
+@router.get(
+    "/devices/{device_id}/software",
+    operation_id="apiDev07ListSoftware",
+    response_model=Page[DeviceSoftwareOut],
+    responses=ERROR_RESPONSES,
+)
+def list_software(device_id: str, user: DeviceReader, request: Request, trustCategory: str | None = None,
+                  includeBaseline: bool = False, limit: int = 200, cursor: str | None = None) -> Any:  # fmt: skip
+    lim, off = page(limit, cursor)
+    with request.app.state.db.engine.connect() as conn:
+        items = rows(conn, "SELECT * FROM device_software WHERE device_id = :d AND removed_at IS NULL"
+                           " AND (CAST(:t AS text) IS NULL OR trust_category = :t) AND (:b OR NOT is_baseline)"
+                           " ORDER BY display_name, software_key LIMIT :l OFFSET :o",
+                     d=device_id, t=trustCategory, b=includeBaseline, l=lim, o=off)  # fmt: skip
+    return {"items": [software_json(r) for r in items], "nextCursor": next_cursor(items, lim, off)}
+
+
+@router.get(
+    "/devices/{device_id}/heartbeats",
+    operation_id="apiDev08ListHeartbeats",
+    response_model=Page[HeartbeatRecordOut],
+    responses=ERROR_RESPONSES,
+)
+def list_heartbeats(device_id: str, user: SysAdmin, request: Request, from_: Annotated[str | None, Query(alias="from")] = None,
+                    to: str | None = None, limit: int = 200, cursor: str | None = None) -> Any:  # fmt: skip
+    lim, off = page(limit, cursor)
+    with request.app.state.db.engine.connect() as conn:
+        items = rows(conn, "SELECT received_at, payload FROM heartbeats WHERE device_id = :d"
+                           " AND (CAST(:f AS timestamptz) IS NULL OR received_at >= CAST(:f AS timestamptz))"
+                           " AND (CAST(:t AS timestamptz) IS NULL OR received_at <= CAST(:t AS timestamptz))"
+                           " ORDER BY received_at DESC, id DESC LIMIT :l OFFSET :o",
+                     d=device_id, f=from_, t=to, l=lim, o=off)  # fmt: skip
+    return {"items": [{"receivedAt": ts(r["received_at"]), "sentAt": r["payload"]["sentAt"],
+                       "status": r["payload"]["status"], "lastSeq": r["payload"]["lastSeq"],
+                       "lastAnchoredSeq": r["payload"]["lastAnchoredSeq"],
+                       "chainReachable": r["payload"]["chainReachable"], "collectors": r["payload"]["collectors"],
+                       "counters": r["payload"]["counters"]} for r in items],
+            "nextCursor": next_cursor(items, lim, off)}  # fmt: skip

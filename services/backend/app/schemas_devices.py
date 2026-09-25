@@ -50,6 +50,9 @@ class DeviceOut(Out):
     health_status: str
     last_ingested_seq: int | None
     is_virtual: bool
+    last_reported_seq: int | None = None  # M5 (additive)
+    last_reported_batch_id: str | None = None
+    baseline_captured_at: str | None = None
 
 
 class DeviceEpochOut(Out):
@@ -83,3 +86,31 @@ class InstallationOut(Out):
     recorded_at: str
     tx_hash: str
     block_number: int
+
+
+class DeviceSoftwareOut(Out):  # API-DEV-07 (M5)
+    device_id: str
+    software_key: str
+    display_name: str
+    display_version: str | None
+    publisher_name: str | None
+    install_location: str | None
+    first_seen_at: str
+    last_seen_at: str
+    removed_at: str | None
+    is_baseline: bool
+    managed_release_key: str | None
+    trust_category: str
+    current_verdict: str | None
+    verdict_checked_at: str | None
+
+
+class HeartbeatRecordOut(Out):  # API-DEV-08 (M5)
+    received_at: str
+    sent_at: str
+    status: str
+    last_seq: int
+    last_anchored_seq: int
+    chain_reachable: bool
+    collectors: dict[str, str]
+    counters: dict[str, int]

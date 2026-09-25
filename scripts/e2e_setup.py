@@ -80,6 +80,15 @@ def main() -> int:
         **result.to_json(), "deviceId": device_id, "stagingId": staging_id, "fileName": f"e2e-{suffix}.cmd",
         "fileHash": file_hash, "installerState": "HELD",
     })  # fmt: skip
+    from blockos_core import canonical
+
+    AgentApi(API_ROOT, device_id, device_key).request("POST", "/agent/heartbeat", {  # SCR-09 (TEST-E2E M5)
+        "deviceId": device_id, "epoch": 1, "lastSeq": 0, "lastBatchId": None, "lastAnchoredSeq": 0,
+        "agentVersion": "1.0.0", "status": "DEGRADED", "chainReachable": True, "sentAt": canonical.now(),
+        "collectors": {"watchdog": "ENABLED", "security_log": "DISABLED_NO_PRIVILEGE", "system_log": "ENABLED",
+                       "usb": "ENABLED", "process": "DISABLED_NO_PRIVILEGE", "registry": "ENABLED"},
+        "counters": {"queueDepth": 0, "outboxDepth": 0, "overflowDropped": 0, "pendingAnchor": 0},
+    })  # fmt: skip
     print(json.dumps({"publisherId": publisher, "softwareId": software, "releaseKey": release_key,
                       "signer": address_of(key), "deviceId": device_id, "resultId": result.result_id,
                       "stagingId": staging_id}))  # fmt: skip

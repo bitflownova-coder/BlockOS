@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agent/heartbeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Heartbeat */
+        post: operations["apiAgent03Heartbeat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/alerts": {
         parameters: {
             query?: never;
@@ -418,6 +435,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices/{device_id}/heartbeats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Heartbeats */
+        get: operations["apiDev08ListHeartbeats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices/{device_id}/installations": {
         parameters: {
             query?: never;
@@ -427,6 +461,23 @@ export interface paths {
         };
         /** List Installations */
         get: operations["apiDev09ListInstallations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{device_id}/software": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Software */
+        get: operations["apiDev07ListSoftware"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1361,6 +1412,8 @@ export interface components {
             agentAddress: string | null;
             /** Agentversion */
             agentVersion: string | null;
+            /** Baselinecapturedat */
+            baselineCapturedAt?: string | null;
             /** Deviceid */
             deviceId: string;
             /** Disabledat */
@@ -1383,10 +1436,45 @@ export interface components {
             lastHeartbeatAt: string | null;
             /** Lastingestedseq */
             lastIngestedSeq: number | null;
+            /** Lastreportedbatchid */
+            lastReportedBatchId?: string | null;
+            /** Lastreportedseq */
+            lastReportedSeq?: number | null;
             /** Lifecyclestatus */
             lifecycleStatus: string;
             /** Osversion */
             osVersion: string | null;
+        };
+        /** DeviceSoftwareOut */
+        DeviceSoftwareOut: {
+            /** Currentverdict */
+            currentVerdict: string | null;
+            /** Deviceid */
+            deviceId: string;
+            /** Displayname */
+            displayName: string;
+            /** Displayversion */
+            displayVersion: string | null;
+            /** Firstseenat */
+            firstSeenAt: string;
+            /** Installlocation */
+            installLocation: string | null;
+            /** Isbaseline */
+            isBaseline: boolean;
+            /** Lastseenat */
+            lastSeenAt: string;
+            /** Managedreleasekey */
+            managedReleaseKey: string | null;
+            /** Publishername */
+            publisherName: string | null;
+            /** Removedat */
+            removedAt: string | null;
+            /** Softwarekey */
+            softwareKey: string;
+            /** Trustcategory */
+            trustCategory: string;
+            /** Verdictcheckedat */
+            verdictCheckedAt: string | null;
         };
         /** DimensionsIn */
         DimensionsIn: {
@@ -1634,6 +1722,68 @@ export interface components {
         };
         /** HealthOut */
         HealthOut: {
+            /** Status */
+            status: string;
+        };
+        /** Heartbeat */
+        Heartbeat: {
+            /** Agentversion */
+            agentVersion: string;
+            /** Chainreachable */
+            chainReachable: boolean;
+            /** Collectors */
+            collectors: {
+                [key: string]: string;
+            };
+            /** Counters */
+            counters: {
+                [key: string]: number;
+            };
+            /** Deviceid */
+            deviceId: string;
+            /** Epoch */
+            epoch: number;
+            /** Lastanchoredseq */
+            lastAnchoredSeq: number;
+            /** Lastbatchid */
+            lastBatchId?: string | null;
+            /** Lastseq */
+            lastSeq: number;
+            /** Sentat */
+            sentAt: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "RUNNING" | "DEGRADED" | "STOPPING";
+        };
+        /** HeartbeatOut */
+        HeartbeatOut: {
+            /** Lastingestedseq */
+            lastIngestedSeq: number | null;
+            /** Servertime */
+            serverTime: string;
+        };
+        /** HeartbeatRecordOut */
+        HeartbeatRecordOut: {
+            /** Chainreachable */
+            chainReachable: boolean;
+            /** Collectors */
+            collectors: {
+                [key: string]: string;
+            };
+            /** Counters */
+            counters: {
+                [key: string]: number;
+            };
+            /** Lastanchoredseq */
+            lastAnchoredSeq: number;
+            /** Lastseq */
+            lastSeq: number;
+            /** Receivedat */
+            receivedAt: string;
+            /** Sentat */
+            sentAt: string;
             /** Status */
             status: string;
         };
@@ -1890,10 +2040,24 @@ export interface components {
             /** Nextcursor */
             nextCursor: string | null;
         };
+        /** Page[DeviceSoftwareOut] */
+        Page_DeviceSoftwareOut_: {
+            /** Items */
+            items: components["schemas"]["DeviceSoftwareOut"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
         /** Page[EnrollmentRequestOut] */
         Page_EnrollmentRequestOut_: {
             /** Items */
             items: components["schemas"]["EnrollmentRequestOut"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /** Page[HeartbeatRecordOut] */
+        Page_HeartbeatRecordOut_: {
+            /** Items */
+            items: components["schemas"]["HeartbeatRecordOut"][];
             /** Nextcursor */
             nextCursor: string | null;
         };
@@ -2532,6 +2696,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnrollmentStatusOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAgent03Heartbeat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Heartbeat"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeartbeatOut"];
                 };
             };
             /** @description Unauthorized */
@@ -4640,6 +4900,105 @@ export interface operations {
             };
         };
     };
+    apiDev08ListHeartbeats: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_HeartbeatRecordOut_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     apiDev09ListInstallations: {
         parameters: {
             query?: {
@@ -4661,6 +5020,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_InstallationOut_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiDev07ListSoftware: {
+        parameters: {
+            query?: {
+                trustCategory?: string | null;
+                includeBaseline?: boolean;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_DeviceSoftwareOut_"];
                 };
             };
             /** @description Unauthorized */

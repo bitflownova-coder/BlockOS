@@ -9,6 +9,7 @@ import { screenAllowed } from "./domain/permissions";
 import { Alerts } from "./screens/Alerts";
 import { Approvals } from "./screens/Approvals";
 import { DeviceEnrolment } from "./screens/DeviceEnrolment";
+import { Devices } from "./screens/Devices";
 import { Provenance } from "./screens/Provenance";
 import { Login } from "./screens/Login";
 import { Publishers } from "./screens/Publishers";
@@ -65,6 +66,8 @@ export function App() {
               <Route path="trust-graph" element={<TrustGraph />} />
               <Route path="alerts" element={<Alerts />} />
               <Route path="verifications" element={<Verifications />} />
+              <Route path="devices" element={<Devices />} />
+              <Route path="devices/:id" element={<Devices />} />
               <Route path="devices/enrolment" element={<DeviceEnrolment />} />
               <Route path="*" element={<div>Page not found.</div>} />
             </Route>
