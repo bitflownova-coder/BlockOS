@@ -97,3 +97,65 @@ class AgentChain:
         return InstallRecord(
             to_hex(bytes(receipt["transactionHash"])), int(receipt["blockNumber"]), installation_id
         )
+
+
+@dataclass(frozen=True)
+class BatchRecord:
+    batch_id: str
+    epoch: int
+    merkle_root: str
+    event_count: int
+    first_seq: int
+    last_seq: int
+    last_chain_hash: str
+    previous_batch_root: str
+
+
+@dataclass(frozen=True)
+class DeviceChainState:
+    epoch: int
+    active: bool
+    last_root: str
+    last_seq: int
+
+
+def _batch(t: Any) -> BatchRecord | None:
+    if not t[0]:
+        return None
+    return BatchRecord(to_hex(bytes(t[1])), int(t[3]), to_hex(bytes(t[4])), int(t[5]), int(t[6]), int(t[7]),
+                       to_hex(bytes(t[8])), to_hex(bytes(t[9])))  # fmt: skip
+
+
+def anchor_batch(chain: AgentChain, key: bytes, device_id: str, b: dict[str, Any]) -> tuple[str, int]:
+    """anchorAuditBatch with the device key (docs/06 section 7.2). Returns (txHash, block)."""
+    receipt = chain._send(
+        key, "anchorAuditBatch", from_hex(b["batch_id"], 32), ids.to_bytes32(device_id), from_hex(b["merkle_root"], 32),
+        int(b["event_count"]), int(b["first_seq"]), int(b["last_seq"]), from_hex(b["last_chain_hash"], 32),
+        from_hex(b["previous_batch_root"], 32),
+    )  # fmt: skip
+    return to_hex(bytes(receipt["transactionHash"])), int(receipt["blockNumber"])
+
+
+def get_batch(chain: AgentChain, batch_id: str) -> BatchRecord | None:
+    return _batch(chain.reader.call("AuditAnchor", "getBatch", from_hex(batch_id, 32)))
+
+
+def device_state(chain: AgentChain, device_id: str) -> DeviceChainState | None:
+    t = chain.reader.call("AuditAnchor", "getDevice", ids.to_bytes32(device_id))
+    if not t[0]:
+        return None
+    return DeviceChainState(int(t[4]), int(t[3]) == 0, to_hex(bytes(t[7])), int(t[8]))
+
+
+def anchored_tx(chain: AgentChain, batch_id: str) -> tuple[str | None, int | None]:
+    """The BatchAnchored log of a batch (FAIL-07: the receipt was lost but the batch is on chain)."""
+    contract = chain.reader.contracts["AuditAnchor"]
+    start = chain.reader.deployments.contracts["AuditAnchor"].deploy_block
+    try:
+        logs = contract.events.BatchAnchored().get_logs(from_block=start,
+                                                        argument_filters={"batchId": from_hex(batch_id, 32)})  # fmt: skip
+    except (ValueError, OSError):
+        return None, None
+    if not logs:
+        return None, None
+    return to_hex(bytes(logs[0]["transactionHash"])), int(logs[0]["blockNumber"])

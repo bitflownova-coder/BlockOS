@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from blockos_core import canonical
 from blockos_core.errors import BlockOSError
 from blockos_core.logging import configure_logging
 
@@ -73,6 +74,15 @@ def cmd_status(args: argparse.Namespace) -> int:
     cfg = _config(args)
     spool = Spool(cfg.spool_path)
     try:
+        if args.retry_anchor:
+            from .batching import retry_failed
+
+            ok = retry_failed(spool, args.retry_anchor)
+            print(
+                f"batch {args.retry_anchor} {'queued for anchoring again' if ok else 'is not FAILED_ANCHOR'}"
+            )
+            if not ok:
+                return EXIT_USAGE
         if args.reverify:
             if running_pid(cfg) is not None:
                 Gatekeeper(cfg, spool, AgentChain(cfg).reader).request_reverify()
@@ -102,6 +112,33 @@ def cmd_status(args: argparse.Namespace) -> int:
         print(f"  {s.staging_id}  {s.file_name:<36} {STATE_LABELS.get(s.state, s.state)}"
               f"{'  (' + s.verdict + ')' if s.verdict and s.state == 'QUARANTINED' else ''}")  # fmt: skip
     return 0
+
+
+def cmd_seal_now(args: argparse.Namespace) -> int:
+    """Operator seal (FR-090). A running agent picks the request up on its next tick and anchors the batch."""
+    cfg = _config(args)
+    spool = Spool(cfg.spool_path)
+    try:
+        if running_pid(cfg) is not None:
+            spool.set(seal_requested=canonical.now())
+            print("seal requested from the running agent")
+            return 0
+        from .batching import Anchorer, Sealer
+
+        batch = Sealer(spool).seal()
+        if batch is None:
+            print("no open batch (nothing to seal)")
+            return 0
+        print(
+            f"sealed {batch['batch_id']} seq {batch['first_seq']}-{batch['last_seq']} root {batch['merkle_root']}"
+        )
+        identity = load_identity(cfg)
+        print("anchor: " + ", ".join(Anchorer(spool, AgentChain(cfg), identity.key, cfg.device_id).tick()))
+        return 0
+    except BlockOSError as exc:
+        return _fail(exc)
+    finally:
+        spool.close()
 
 
 def cmd_install(args: argparse.Namespace) -> int:
@@ -141,8 +178,13 @@ def agent_main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=cmd_run)
     p = sub.add_parser("status", help="show enrolment, staged files and outbox depth")
     p.add_argument("--reverify", action="store_true")
+    p.add_argument(
+        "--retry-anchor", metavar="BATCH_ID", help="re-queue a FAILED_ANCHOR batch (docs/17 FAIL-06)"
+    )
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_status)
+    p = sub.add_parser("seal-now", help="seal the open audit batch now and anchor it")
+    p.set_defaults(func=cmd_seal_now)
     args = parser.parse_args(argv)
     return int(args.func(args))
 

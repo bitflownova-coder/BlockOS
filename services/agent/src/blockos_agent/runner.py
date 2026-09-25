@@ -21,6 +21,7 @@ from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
 from .api import AgentApi, BackendError, BackendUnreachable
+from .batching import Anchorer, Sealer
 from .chain import AgentChain
 from .config import AGENT_VERSION, AgentConfig
 from .gatekeeper import Gatekeeper
@@ -116,6 +117,9 @@ class AgentRunner:
         self.gatekeeper = Gatekeeper(cfg, self.spool, self.chain.reader)
         self.uploader = Uploader(self.spool, AgentApi(cfg.api_url, cfg.device_id, self.identity.key),
                                  cfg.timings.upload_backoff_max_s)  # fmt: skip
+        self.sealer = Sealer(self.spool)
+        self.anchorer = Anchorer(self.spool, self.chain, self.identity.key, cfg.device_id)
+        self._handled_seal_request = self.spool.get("seal_requested")
         self.stop_event = threading.Event()
         self.observer = Observer()
 
@@ -136,6 +140,15 @@ class AgentRunner:
 
     def run_once(self) -> None:
         self.gatekeeper.tick()
+        requested = self.spool.get("seal_requested")
+        if requested and requested != self._handled_seal_request:  # `blockos-agent seal-now` (operator)
+            self._handled_seal_request = requested
+            try:
+                self.sealer.seal()
+            except Exception:
+                log.exception("seal-now failed")
+        self.sealer.tick()
+        self.anchorer.tick()
         self.uploader.flush()
 
     def run_forever(self) -> None:
@@ -155,6 +168,11 @@ class AgentRunner:
         self.spool.append_event("AGENT_STOPPED", "agent", "WARNING",
                                 {"reason": reason, "lastSeq": int(self.spool.get("last_seq", "0") or 0)})  # fmt: skip
         self.spool.set(clean_shutdown="1")
+        try:  # docs/16 section 3.7: seal the open batch and try one anchor before exiting
+            self.sealer.seal()
+            self.anchorer.tick()
+        except Exception:
+            log.exception("shutdown seal/anchor failed; the batch is anchored on the next start")
         try:
             self.uploader.flush()
         finally:
