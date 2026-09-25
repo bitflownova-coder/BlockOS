@@ -38,6 +38,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Alerts */
+        get: operations["apiAlr01ListAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{alert_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Alert */
+        get: operations["apiAlr02GetAlert"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{alert_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge Alert */
+        post: operations["apiAlr03AcknowledgeAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{alert_id}/false-positive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** False Positive */
+        post: operations["apiAlr05MarkFalsePositive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{alert_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Alert */
+        post: operations["apiAlr04ResolveAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -149,7 +234,7 @@ export interface paths {
         };
         /**
          * Summary
-         * @description SCR-02 skeleton (M2): chain and release counts. CTI, devices and alerts are filled in M3-M6.
+         * @description SCR-02: chain, release, alert, held-installer and device counts. CTI and audit integrity arrive in M5/M6.
          */
         get: operations["apiDash01Summary"];
         put?: never;
@@ -290,6 +375,23 @@ export interface paths {
         get: operations["apiSys02Ready"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ingest/verification-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ingest Verification */
+        post: operations["apiIngest03VerificationResults"];
         delete?: never;
         options?: never;
         head?: never;
@@ -476,7 +578,7 @@ export interface paths {
         };
         /**
          * Trust Graph
-         * @description SCR-06 data: publisher -> keys -> software -> releases (devices join in M3). Read models only.
+         * @description SCR-06 data: publisher -> keys -> software -> releases -> devices (TRUSTED installations). Read models only.
          */
         get: operations["apiDash02TrustGraph"];
         put?: never;
@@ -577,6 +679,73 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcknowledgeBody */
+        AcknowledgeBody: {
+            /** Note */
+            note?: string | null;
+        };
+        /** AlertDetailOut */
+        AlertDetailOut: {
+            alert: components["schemas"]["AlertOut"];
+            /** Verification */
+            verification: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** AlertOut */
+        AlertOut: {
+            /** Acknowledgedat */
+            acknowledgedAt: string | null;
+            /** Acknowledgedby */
+            acknowledgedBy: string | null;
+            /** Correlationid */
+            correlationId: string | null;
+            /** Dedupekey */
+            dedupeKey: string;
+            /** Description */
+            description: string;
+            /** Deviceid */
+            deviceId: string | null;
+            /** Errorcode */
+            errorCode: string | null;
+            /** Firstseenat */
+            firstSeenAt: string;
+            /** Id */
+            id: string;
+            /** Lastseenat */
+            lastSeenAt: string;
+            /** Occurrencecount */
+            occurrenceCount: number;
+            /** Relatedbatchid */
+            relatedBatchId: string | null;
+            /** Relatedevents */
+            relatedEvents: {
+                [key: string]: unknown;
+            }[];
+            /** Relatedreleasekey */
+            relatedReleaseKey: string | null;
+            /** Relatedverificationid */
+            relatedVerificationId: string | null;
+            /** Resolution */
+            resolution: string | null;
+            /** Resolvedat */
+            resolvedAt: string | null;
+            /** Resolvedby */
+            resolvedBy: string | null;
+            /** Rule */
+            rule: string;
+            /** Severity */
+            severity: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** ApprovalIn */
+        ApprovalIn: {
+            /** Releasestatus */
+            releaseStatus: ("PENDING" | "APPROVED" | "REVOKED") | null;
+        };
         /** ApprovalOut */
         ApprovalOut: {
             /** Releasestatus */
@@ -690,6 +859,20 @@ export interface components {
              */
             status: "ONLINE" | "LAGGING" | "OFFLINE";
         };
+        /** CheckIn */
+        CheckIn: {
+            /** Detail */
+            detail?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "PASS" | "FAIL" | "NOT_CHECKED" | "INFO";
+            /** Step */
+            step: string;
+        };
         /** CheckOut */
         CheckOut: {
             /** Detail */
@@ -725,6 +908,15 @@ export interface components {
             } | null;
             /** Value */
             value: number | null;
+        };
+        /** CurrentTrustIn */
+        CurrentTrustIn: {
+            /** Keystatus */
+            keyStatus: ("ACTIVE" | "REVOKED") | null;
+            /** Publisherstatus */
+            publisherStatus: ("ACTIVE" | "SUSPENDED" | "REVOKED") | null;
+            /** Signer */
+            signer?: string | null;
         };
         /** CurrentTrustOut */
         CurrentTrustOut: {
@@ -804,6 +996,16 @@ export interface components {
             lifecycleStatus: string;
             /** Osversion */
             osVersion: string | null;
+        };
+        /** DimensionsIn */
+        DimensionsIn: {
+            approval: components["schemas"]["ApprovalIn"];
+            /**
+             * Authenticity
+             * @enum {string}
+             */
+            authenticity: "VALID" | "INVALID" | "NOT_CHECKED";
+            currentTrust: components["schemas"]["CurrentTrustIn"];
         };
         /** DimensionsOut */
         DimensionsOut: {
@@ -902,6 +1104,11 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** FalsePositiveBody */
+        FalsePositiveBody: {
+            /** Reason */
+            reason: string;
+        };
         /** GraphEdgeOut */
         GraphEdgeOut: {
             /** Current */
@@ -935,6 +1142,69 @@ export interface components {
         HealthOut: {
             /** Status */
             status: string;
+        };
+        /** IngestAckOut */
+        IngestAckOut: {
+            /** Duplicate */
+            duplicate: boolean;
+            /** Resultid */
+            resultId: string;
+        };
+        /**
+         * IngestVerification
+         * @description A VerificationResult (docs/05 section 3.1) + {deviceId, stagingId, fileName, fileHash, installerState}.
+         */
+        IngestVerification: {
+            /** Blkcode */
+            blkCode: string;
+            /** Chainblocknumber */
+            chainBlockNumber?: number | null;
+            /** Checks */
+            checks: components["schemas"]["CheckIn"][];
+            /** Correlationid */
+            correlationId: string;
+            /** Deviceid */
+            deviceId: string;
+            dimensions: components["schemas"]["DimensionsIn"];
+            /** Evaluatedat */
+            evaluatedAt: string;
+            /** Filehash */
+            fileHash: string;
+            /** Filename */
+            fileName: string;
+            /** Installedsequence */
+            installedSequence: number;
+            /**
+             * Installerstate
+             * @enum {string}
+             */
+            installerState: "DETECTED" | "STAGING" | "VERIFYING" | "TRUSTED" | "HELD" | "PENDING_CHAIN" | "QUARANTINED" | "INSTALLING" | "INSTALLED" | "INSTALL_FAILED";
+            /**
+             * Integrity
+             * @enum {string}
+             */
+            integrity: "MATCH" | "MISMATCH" | "NOT_CHECKED";
+            /** Releasekey */
+            releaseKey?: string | null;
+            /** Releasesequence */
+            releaseSequence?: number | null;
+            /** Resultid */
+            resultId: string;
+            /** Softwareid */
+            softwareId?: string | null;
+            /** Stagingid */
+            stagingId: string;
+            /** Updatekind */
+            updateKind: ("INSTALL" | "REINSTALL" | "UPDATE" | "DOWNGRADE") | null;
+            /** Usermessage */
+            userMessage: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "TRUSTED" | "UNKNOWN_RELEASE" | "HASH_MISMATCH" | "BAD_SIGNATURE" | "KEY_REVOKED" | "PUBLISHER_SUSPENDED" | "PUBLISHER_REVOKED" | "NOT_APPROVED" | "RELEASE_REVOKED" | "DOWNGRADE" | "VERIFICATION_UNAVAILABLE";
+            /** Version */
+            version?: string | null;
         };
         /** InstallationOut */
         InstallationOut: {
@@ -1002,6 +1272,13 @@ export interface components {
             password: string;
             /** Username */
             username: string;
+        };
+        /** Page[AlertOut] */
+        Page_AlertOut_: {
+            /** Items */
+            items: components["schemas"]["AlertOut"][];
+            /** Nextcursor */
+            nextCursor: string | null;
         };
         /** Page[ChainActionOut] */
         Page_ChainActionOut_: {
@@ -1185,6 +1462,11 @@ export interface components {
             status: "PENDING" | "APPROVED" | "REVOKED";
             /** Version */
             version: string;
+        };
+        /** ResolveBody */
+        ResolveBody: {
+            /** Resolution */
+            resolution: string;
         };
         /** RevokeBody */
         RevokeBody: {
@@ -1585,6 +1867,493 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnrollmentStatusOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAlr01ListAlerts: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                severity?: string | null;
+                deviceId?: string | null;
+                rule?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AlertOut_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAlr02GetAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertDetailOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAlr03AcknowledgeAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AcknowledgeBody"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAlr05MarkFalsePositive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FalsePositiveBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiAlr04ResolveAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertOut"];
                 };
             };
             /** @description Unauthorized */
@@ -2927,6 +3696,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadyOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiIngest03VerificationResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngestVerification"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestAckOut"];
                 };
             };
             /** @description Unauthorized */

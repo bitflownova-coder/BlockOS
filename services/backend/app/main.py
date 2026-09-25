@@ -18,12 +18,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .chain.indexer import Indexer
+from .chain.monitor import ChainMonitor
 from .chain.relayer import Relayer
 from .chain.service import ChainService
 from .config import Settings, load_settings
 from .db import Database
 from .logging_setup import setup_logging
-from .routes import auth_users, devices, publishers, software, system
+from .routes import alerts, auth_users, devices, publishers, software, system
 from .ws import Hub
 
 log = structlog.get_logger("backend")
@@ -42,6 +43,7 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
         hub.publish("chain", "chain.indexed", {"indexedBlock": block})
 
     indexer = Indexer(db, chain, on_indexed)
+    monitor = ChainMonitor(db, chain, indexer, hub.publish)
     stop = threading.Event()
 
     @asynccontextmanager
@@ -49,7 +51,11 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
         hub.loop = asyncio.get_running_loop()
         threads: list[threading.Thread] = []
         if start_workers:
-            for name, target in (("indexer", indexer.run_forever), ("relayer", relayer.run_forever)):
+            for name, target in (
+                ("indexer", indexer.run_forever),
+                ("relayer", relayer.run_forever),
+                ("chain-monitor", monitor.run_forever),
+            ):
                 thread = threading.Thread(target=target, args=(stop,), name=name, daemon=True)
                 thread.start()
                 threads.append(thread)
@@ -65,6 +71,7 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
     app.state.hub = hub
     app.state.relayer = relayer
     app.state.indexer = indexer
+    app.state.monitor = monitor
     app.add_middleware(CORSMiddleware, allow_origins=DASHBOARD_ORIGINS, allow_methods=["*"], allow_headers=["*"],
                        expose_headers=["X-Correlation-Id", "X-BlockOS-Chain"])  # fmt: skip
 
@@ -94,7 +101,14 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
         return JSONResponse(status_code=422, content=BlockOSError("BLK-DB-007", "request validation failed",
                                                                  details).to_body(cid))  # fmt: skip
 
-    for router in (system.router, auth_users.router, publishers.router, software.router, devices.router):
+    for router in (
+        system.router,
+        auth_users.router,
+        publishers.router,
+        software.router,
+        devices.router,
+        alerts.router,
+    ):
         app.include_router(router)
 
     @app.websocket("/ws")

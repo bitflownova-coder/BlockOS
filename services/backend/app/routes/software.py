@@ -264,23 +264,30 @@ class VerifyRequest(ApiModel):
     device_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._-]{1,31}$")
 
 
-def store_result(conn: Any, result: VerificationResult, source: str, device_id: str | None,
-                 extra: dict[str, Any] | None = None) -> None:  # fmt: skip
-    extra = extra or {}
-    execute(
+def insert_verification(conn: Any, row: dict[str, Any]) -> bool:
+    """Append-only insert keyed by resultId (the producer's idempotency key). Returns True if newly inserted."""
+    return bool(execute(
         conn,
         "INSERT INTO verification_results (id, source, device_id, staging_id, file_name, file_hash, release_key,"
         " claimed_software_id, claimed_release_sequence, installed_sequence, verdict, authenticity, publisher_status,"
         " key_status, release_status, integrity, chain_block_number, installer_state, evaluated_at, correlation_id,"
         " checks) VALUES (:id, :src, :dev, :stg, :fn, :fh, :rk, :sw, :seq, :inst, :v, :au, :ps, :ks, :rs, :ig, :blk,"
         " :state, :at, :cid, CAST(:checks AS jsonb)) ON CONFLICT (id) DO NOTHING",
+        **row,
+    ))  # fmt: skip
+
+
+def store_result(conn: Any, result: VerificationResult, source: str, device_id: str | None,
+                 extra: dict[str, Any] | None = None) -> bool:  # fmt: skip
+    extra = extra or {}
+    return insert_verification(conn, dict(
         id=result.result_id, src=source, dev=device_id, stg=extra.get("stagingId"), fn=extra.get("fileName"),
         fh=extra.get("fileHash"), rk=result.release_key, sw=result.software_id, seq=result.release_sequence,
         inst=result.installed_sequence, v=result.verdict, au=result.authenticity, ps=result.publisher_status,
         ks=result.key_status, rs=result.release_status, ig=result.integrity, blk=result.chain_block_number,
         state=extra.get("installerState"), at=canonical.parse_timestamp(result.evaluated_at),
         cid=result.correlation_id, checks=json.dumps(result.to_json()["checks"]),
-    )  # fmt: skip
+    ))  # fmt: skip
 
 
 @router.post(

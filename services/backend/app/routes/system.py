@@ -9,8 +9,10 @@ from blockos_core.errors import BlockOSError
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 
+from ..alerts import alert_json
 from ..auth import CurrentUser, User, require_roles
 from ..chain.relayer import Relayer, action_json
+from ..common import ts
 from ..db import must, one, rows
 from ..schemas import (
     ERROR_RESPONSES,
@@ -127,7 +129,7 @@ def list_actions(_: Admins, request: Request, status: str | None = None) -> dict
     responses=ERROR_RESPONSES,
 )
 def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
-    """SCR-02 skeleton (M2): chain and release counts. CTI, devices and alerts are filled in M3-M6."""
+    """SCR-02: chain, release, alert, held-installer and device counts. CTI and audit integrity arrive in M5/M6."""
     chain = request.app.state.chain.status(indexed_block(request))
     scope = user.publisher_id if user.role == "PUBLISHER" else None
     with request.app.state.db.engine.connect() as conn:
@@ -139,11 +141,24 @@ def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
                         OR publisher_id = :p)) AS approved,
                    (SELECT count(*) FROM releases WHERE status = 'REVOKED' AND (CAST(:p AS text) IS NULL
                         OR publisher_id = :p)) AS revoked""", p=scope)  # fmt: skip
-    counts = must(counts)
+        counts = must(counts)
+        alert_view = (
+            scope is None
+        )  # publishers get the reduced view: alerts and devices are outside their scope
+        by_severity = {r["severity"]: int(r["n"]) for r in rows(conn, "SELECT severity, count(*) AS n FROM alerts"
+                       " WHERE status IN ('OPEN','ACKNOWLEDGED') GROUP BY severity")} if alert_view else {}  # fmt: skip
+        held = int(must(one(conn, """
+            SELECT count(*) AS n FROM (SELECT DISTINCT ON (device_id, staging_id) installer_state FROM verification_results
+            WHERE source = 'AGENT' AND staging_id IS NOT NULL ORDER BY device_id, staging_id, evaluated_at DESC,
+            received_at DESC) latest WHERE installer_state IN ('HELD','PENDING_CHAIN')"""))["n"]) if alert_view else 0  # fmt: skip
+        health = {r["health_status"].lower(): int(r["n"]) for r in rows(conn, "SELECT health_status, count(*) AS n"
+                  " FROM devices WHERE lifecycle_status = 'ACTIVE' AND NOT is_virtual GROUP BY health_status")} if alert_view else {}  # fmt: skip
+        recent = rows(conn, "SELECT * FROM alerts ORDER BY last_seen_at DESC LIMIT 10") if alert_view else []
     return {
         "cti": {"value": None, "band": None, "components": None},
-        "counts": {"verifiedSoftware": 0, "unknownSoftware": 0, "revokedSoftware": 0, "heldInstallers": 0,
-                   "openCriticalAlerts": 0, "openAlertsBySeverity": {}, "publishers": counts["publishers"],
+        "counts": {"verifiedSoftware": 0, "unknownSoftware": 0, "revokedSoftware": 0, "heldInstallers": held,
+                   "openCriticalAlerts": by_severity.get("CRITICAL", 0), "openAlertsBySeverity": by_severity,
+                   "publishers": counts["publishers"],
                    "pendingReleases": counts["pending"], "approvedReleases": counts["approved"],
                    "revokedReleases": counts["revoked"]},
         "auditIntegrity": {"status": None, "verifiedBatches": 0, "tamperedBatches": 0, "pendingAnchor": 0,
@@ -151,8 +166,8 @@ def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
         "chain": {"status": chain["status"], "latestBlock": chain["latestBlock"], "indexedBlock": chain["indexedBlock"],
                   "lagBlocks": (chain["latestBlock"] - chain["indexedBlock"])
                   if chain["latestBlock"] is not None and chain["indexedBlock"] is not None else None},
-        "devices": {"online": 0, "warning": 0, "offline": 0, "unknown": 0},
-        "recentAlerts": [],
+        "devices": {k: health.get(k, 0) for k in ("online", "warning", "offline", "unknown")},
+        "recentAlerts": [alert_json(a) for a in recent],
         "recentEvents": [],
     }  # fmt: skip
 
@@ -166,7 +181,7 @@ def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
 )
 def trust_graph(user: CurrentUser, request: Request, publisherId: str | None = None,
                 softwareId: str | None = None, includeDevices: bool = True) -> dict[str, Any]:  # fmt: skip
-    """SCR-06 data: publisher -> keys -> software -> releases (devices join in M3). Read models only."""
+    """SCR-06 data: publisher -> keys -> software -> releases -> devices (TRUSTED installations). Read models only."""
     scope = user.publisher_id if user.role == "PUBLISHER" else publisherId
     with request.app.state.db.engine.connect() as conn:
         pubs = rows(
@@ -182,6 +197,9 @@ def trust_graph(user: CurrentUser, request: Request, publisherId: str | None = N
         )
         rks = [r["release_key"] for r in rels] or [""]
         signers = rows(conn, "SELECT * FROM release_signers WHERE release_key = ANY(:k)", k=rks)
+        installs = rows(conn, "SELECT DISTINCT ON (device_id, release_key) * FROM installations WHERE release_key = ANY(:k)"
+                              " AND verification_code = 'TRUSTED' ORDER BY device_id, release_key, block_number DESC",
+                        k=rks) if includeDevices and user.role != "PUBLISHER" else []  # fmt: skip
     nodes: list[dict[str, Any]] = []
     edges: list[dict[str, Any]] = []
     for p in pubs:
@@ -223,4 +241,13 @@ def trust_graph(user: CurrentUser, request: Request, publisherId: str | None = N
     for sg in signers:
         edges.append({"source": f"key:{sg['signer']}", "target": f"release:{sg['release_key']}", "type": "signed",
                       "current": current.get(sg["release_key"]) == sg["signer"]})  # fmt: skip
+    for device_id in sorted({i["device_id"] for i in installs}):
+        nodes.append({"id": f"device:{device_id}", "type": "device", "label": device_id, "status": None,
+                      "data": {"deviceId": device_id}})  # fmt: skip
+    for i in installs:
+        edges.append({"source": f"release:{i['release_key']}", "target": f"device:{i['device_id']}",
+                      "type": "installed-on"})  # fmt: skip
+        next(n for n in nodes if n["id"] == f"device:{i['device_id']}")["data"].setdefault("installs", []).append(
+            {"releaseKey": i["release_key"], "txHash": i["tx_hash"], "block": i["block_number"],
+             "recordedAt": ts(i["recorded_at"])})  # fmt: skip
     return {"nodes": nodes, "edges": edges}
