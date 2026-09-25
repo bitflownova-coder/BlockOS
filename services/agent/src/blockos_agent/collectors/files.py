@@ -23,6 +23,7 @@ from . import DEGRADED, ENABLED, ThreadedCollector
 
 MAX_HASH_BYTES = 50 * 1024 * 1024
 DEBOUNCE_S = 0.5
+POLL_S = 0.1  # emission latency is at most DEBOUNCE_S + POLL_S
 
 
 def normalise_path(path: str) -> str:
@@ -71,10 +72,19 @@ class WatchdogCollector(ThreadedCollector, FileSystemEventHandler):
             return
         with self._lock:
             previous = self._pending.get(path)
+            if previous and self.clock() - previous[1] >= self.debounce_s:
+                # the window already closed (the flush poll has not run yet): emit it, never merge across windows
+                del self._pending[path]
+                expired: tuple[str, str, str] | None = (path, previous[0], previous[2])
+                previous = None
+            else:
+                expired = None
             if previous and previous[0] == "FILE_CREATED" and kind == "FILE_MODIFIED":
                 kind = "FILE_CREATED"  # a create followed by writes is one creation
             first_seen = previous[2] if previous and kind != "FILE_DELETED" else canonical.now()
             self._pending[path] = (kind, self.clock(), first_seen)
+        if expired is not None:
+            self._emit(*expired)
 
     def flush(self, force: bool = False) -> int:
         """Emit events whose path has been quiet for the debounce window."""
@@ -84,9 +94,12 @@ class WatchdogCollector(ThreadedCollector, FileSystemEventHandler):
             for p, _ in ready:
                 del self._pending[p]
         for path, (kind, _changed, occurred) in ready:
-            self.submit(kind, "watchdog", "WARNING" if kind == "FILE_DELETED" else "INFO", self._payload(kind, path),
-                        occurred)  # fmt: skip
+            self._emit(path, kind, occurred)
         return len(ready)
+
+    def _emit(self, path: str, kind: str, occurred: str) -> None:
+        self.submit(kind, "watchdog", "WARNING" if kind == "FILE_DELETED" else "INFO", self._payload(kind, path),
+                    occurred)  # fmt: skip
 
     @staticmethod
     def _payload(kind: str, path: str) -> dict[str, Any]:
@@ -106,7 +119,7 @@ class WatchdogCollector(ThreadedCollector, FileSystemEventHandler):
         self.status = ENABLED if watched == len(self.paths) and watched else DEGRADED
         self.observer.start()
         try:
-            while not stop.wait(self.debounce_s / 2):
+            while not stop.wait(POLL_S):
                 self.flush()
         finally:
             self.flush(force=True)

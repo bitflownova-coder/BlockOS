@@ -64,12 +64,21 @@ def agent_env(device: str) -> dict[str, str]:
     }
 
 
+def watched_dir(device: str) -> Path:
+    """Certification's audit folder (DEMO-7 step 1), in place of Documents\\BlockOS-Watched."""
+    return data_dir(device) / "certify-watched"
+
+
 def test_config(device: str) -> Path:
-    """The explicit certification override: watch only the dedicated drop folder."""
+    """The explicit certification override: the gatekeeper watches only the dedicated drop folder and the watchdog
+    collector only the certification audit folder, never the operator's real Downloads or Documents."""
     path = data_dir(device) / "agent.test.toml"
     path.parent.mkdir(parents=True, exist_ok=True)
+    watched_dir(device).mkdir(parents=True, exist_ok=True)
     folder = str(drop_dir(device)).replace("\\", "\\\\")
-    path.write_text(f'[agent]\nwatch_paths = ["{folder}"]\n', encoding="utf-8")
+    audit = str(watched_dir(device)).replace("\\", "\\\\")
+    path.write_text(f'[agent]\nwatch_paths = ["{folder}"]\n\n[audit]\nfile_watch_paths = ["{audit}"]\n',
+                    encoding="utf-8")  # fmt: skip
     return path
 
 
@@ -89,6 +98,7 @@ def wipe(device: str) -> str:
     for name in ("agent.test.toml",):
         (root / name).unlink(missing_ok=True)
     shutil.rmtree(drop_dir(device), ignore_errors=True)
+    shutil.rmtree(watched_dir(device), ignore_errors=True)  # DEMO-7 files must be new, not rewrites
     return ", ".join(removed) or "nothing to remove"
 
 

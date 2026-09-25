@@ -42,9 +42,11 @@ USERNAMES = {"SYSTEM_ADMINISTRATOR": "sys", "SECURITY_ADMINISTRATOR": "sec", "FO
              "PUBLISHER": "pub"}  # fmt: skip
 
 
-def db_url_for_tests() -> str:
+def db_url_for_tests(port: int | None = None) -> str:
+    """The test database; `port` routes it through a local TCP proxy (FAIL-01) without exposing credentials."""
     parts = urlsplit(BASE_URL)
-    return urlunsplit((parts.scheme, parts.netloc, "/blockos_test", parts.query, parts.fragment))
+    netloc = parts.netloc if port is None else f"{parts.netloc.rsplit('@', 1)[0]}@127.0.0.1:{port}"
+    return urlunsplit((parts.scheme, netloc, "/blockos_test", parts.query, parts.fragment))
 
 
 @dataclass
@@ -96,7 +98,9 @@ class Api:
                  id=str(uuid.uuid4()), h=hash_password(PASSWORDS["PUBLISHER"]), p=publisher_id)  # fmt: skip
 
 
-def make_api(tmp_path: Path, rpc_url: str = "http://127.0.0.1:8545") -> Iterator[Api]:
+def make_api(
+    tmp_path: Path, rpc_url: str = "http://127.0.0.1:8545", db_url: str | None = None
+) -> Iterator[Api]:
     if not BASE_URL or "CHANGE_ME" in BASE_URL:
         pytest.skip("BLOCKOS_DB_URL not configured")
     if not node_up():
@@ -107,7 +111,7 @@ def make_api(tmp_path: Path, rpc_url: str = "http://127.0.0.1:8545") -> Iterator
     keys_dir.mkdir(parents=True)
     store = Account.encrypt(relayer_key, "api-test", kdf="scrypt", iterations=2**10)  # low cost: tests only
     (keys_dir / "relayer.json").write_text(json.dumps(store), encoding="utf-8")
-    settings = Settings(db_url=db_url_for_tests(), rpc_url=rpc_url, api_url="http://127.0.0.1:8000",
+    settings = Settings(db_url=db_url or db_url_for_tests(), rpc_url=rpc_url, api_url="http://127.0.0.1:8000",
                         jwt_secret="api-test-secret-api-test-secret-0123", deployments_path=chain.deployments_path,
                         data_dir=tmp_path, keystore_pass="api-test")  # fmt: skip
     app = create_app(settings, start_workers=True)

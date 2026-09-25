@@ -21,6 +21,24 @@ from _common import Report, load_env
 from _demo import call, login
 
 
+def baseline(device: str) -> tuple[str, str]:
+    """Run the agent's own RegistryInventoryCollector once on the device spool (read-only registry access). The
+    first snapshot marks every entry baseline=true; the running agent uploads the events."""
+    from _agents import config
+    from blockos_agent.collectors.registry import RegistryInventoryCollector
+    from blockos_agent.spool import Spool
+
+    spool = Spool(config(device).spool_path)
+    try:
+        if spool.get("baseline_captured_at"):
+            return "PASS", f"already captured {spool.get('baseline_captured_at')}"
+        installed, _removed = RegistryInventoryCollector(spool, spool.append_event).poll_once()
+        captured = spool.get("baseline_captured_at")
+        return ("PASS" if captured else "FAIL"), f"{installed} Uninstall entries, captured {captured}"
+    finally:
+        spool.close()
+
+
 def seed(stage: int, rep: Report) -> None:
     from _agents import DEVICES, enrol, uninstall_novaeditor
     from _demo_steps import (
@@ -45,7 +63,8 @@ def seed(stage: int, rep: Report) -> None:
         rows = [(f"{device} enrolled", "PASS", "already ACTIVE")] if device in active else enrol(device)
         for row in rows:
             rep.add(f"stage 0: {row[0]}", row[1], row[2])
-    rep.add("stage 0: baseline inventory", "SKIPPED", "registry collector arrives in M5 (F-M5-04)")
+    for device in DEVICES:  # docs/06 section 11: the registry snapshot at enrolment is the baseline
+        rep.add(f"stage 0: {device} baseline inventory", *baseline(device))
     if stage >= 2:
         token = login("secadmin")
         exists = any(p["publisherId"] == "PUB-001" for p in call("GET", "/publishers", token)["items"])

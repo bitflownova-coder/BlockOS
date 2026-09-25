@@ -318,3 +318,19 @@ def test_agent_032_heartbeat_interval_and_payload(spool: Spool) -> None:
         "RUNNING",
         False,
     )
+
+
+def test_agent_020_debounce_window_is_exact_regardless_of_flush_timing(tmp_path: Path) -> None:
+    """DEMO-7 regression: a write 600 ms after a creation is its own FILE_MODIFIED, even when the periodic flush has
+    not run yet (the 500 ms window had already closed)."""
+    sink, clock = Sink(), Clock()
+    w = WatchdogCollector([tmp_path], sink, clock=clock)
+    f = tmp_path / "demo-006.txt"
+    f.write_text("created", encoding="utf-8")
+    w.record("FILE_CREATED", str(f))
+    w.record("FILE_MODIFIED", str(f))  # the OS reports the initial write too
+    clock.now += 0.6  # no flush in between
+    w.record("FILE_MODIFIED", str(f))
+    clock.now += 0.6
+    w.flush()
+    assert [e[0] for e in sink.events] == ["FILE_CREATED", "FILE_MODIFIED"]

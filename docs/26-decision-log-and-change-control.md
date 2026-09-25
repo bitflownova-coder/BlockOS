@@ -70,7 +70,7 @@ ACCEPTED / REJECTED — date — notes.
 
 | ADR | Title | Status | Date |
 |---|---|---|---|
-| — | *(none yet — no genuine contradictions required an architecture change during specification)* | — | — |
+| [ADR-001](decisions/ADR-001-batch-root-from-stored-vs-recomputed-leaves.md) | Forensic batch root: stored vs recomputed leaves (DEMO-7 vs docs/07 §6.2) | PROPOSED | 2026-09-25 |
 
 ## 4. Interface freeze and change cascade
 

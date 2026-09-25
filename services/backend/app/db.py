@@ -12,10 +12,14 @@ from sqlalchemy.exc import DBAPIError, IntegrityError, OperationalError
 
 from .pgdriver import prepare_libpq
 
+DB_CONNECT_TIMEOUT_S = 3  # docs/17 FAIL-01: a down database must answer 503 BLK-DB-001 promptly, never hang
+
 
 def make_engine(db_url: str) -> Engine:
     prepare_libpq()  # Smart App Control: use the signed libpq (dev-log M0 note 1)
-    return create_engine(db_url, pool_pre_ping=True, pool_size=5, max_overflow=10, future=True)
+    # without connect_timeout, psycopg on Windows can wait indefinitely on a refused connection
+    return create_engine(db_url, pool_pre_ping=True, pool_size=5, max_overflow=10, future=True,
+                         connect_args={"connect_timeout": DB_CONNECT_TIMEOUT_S})  # fmt: skip
 
 
 class Database:

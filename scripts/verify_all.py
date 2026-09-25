@@ -41,6 +41,13 @@ def step(
     return False
 
 
+def _elevated() -> bool:
+    import ctypes
+
+    windll = getattr(ctypes, "windll", None)
+    return bool(windll and windll.shell32.IsUserAnAdmin())
+
+
 def _chain_up(rpc: str) -> bool:
     import json
     import urllib.request
@@ -76,6 +83,12 @@ def main() -> int:
     if not args.include_windows_admin:
         rep.add(
             "pytest admin tier", "SKIPPED", "run with --include-windows-admin on the elevated dev machine"
+        )
+    elif not _elevated():  # admin-tier tests skip themselves; a skip is never reported as a pass
+        rep.add(
+            "pytest admin tier",
+            "BLOCKED",
+            "session not elevated: admin-tier tests skipped (docs/19 section 1)",
         )
     step(rep, "pytest", [PY, "-m", "pytest", "-q", *markers])
 

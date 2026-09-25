@@ -226,19 +226,25 @@ def ingest_batch(body: IngestBatch, signed: Signed, request: Request) -> Any:
         if [s["seq"] for s in stored] != list(range(body.first_seq, body.last_seq + 1)):
             raise BlockOSError("BLK-INGEST-009", "the batch references events that are not ingested yet")
         root = merkle_root([s["event_hash"] for s in stored])
-        if (root, stored[-1]["chain_hash"], len(stored)) != (
+        mismatch = (root, stored[-1]["chain_hash"], len(stored)) != (
             body.merkle_root,
             body.last_chain_hash,
             body.event_count,
-        ):
-            alert, created = raise_alert(conn, rule="ALR-16", severity="HIGH",
+        )
+        if mismatch:  # the alert must survive the refusal: it commits with this transaction, the 409 follows
+            alert, created = raise_alert(conn, rule="ALR-16",
+                                         severity="CRITICAL" if body.last_error_code == "BLK-ANCHOR-002" else "HIGH",
                                          title=f"Audit batch anchoring failed: {body.device_id} seq {body.first_seq}–{body.last_seq}",  # noqa: RUF001 - docs/16 title
                                          description="The reported batch does not match the ingested events.",
                                          dedupe_key=body.batch_id, device_id=body.device_id, error_code="BLK-INGEST-007")  # fmt: skip
-            changed.append((alert, "alert.created" if created else "alert.updated"))
-            raise BlockOSError(
-                "BLK-INGEST-007", "batch root, count or last chain hash differs from ingested events"
-            )
+    if mismatch:
+        request.app.state.hub.publish(
+            "alerts", "alert.created" if created else "alert.updated", alert_json(alert)
+        )
+        raise BlockOSError(
+            "BLK-INGEST-007", "batch root, count or last chain hash differs from ingested events"
+        )
+    with request.app.state.db.engine.begin() as conn:
         prev = None if body.previous_batch_root == ids.ZERO32 else body.previous_batch_root
         # serialise with the indexer's BatchAnchored projection (same lock) so neither misses the other's commit
         execute(conn, "SELECT pg_advisory_xact_lock(hashtext(:b))", b=body.batch_id)

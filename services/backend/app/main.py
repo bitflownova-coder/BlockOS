@@ -16,6 +16,7 @@ from fastapi import FastAPI, Request, Response, WebSocket
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError, OperationalError
 
 from .chain.indexer import Indexer
 from .chain.monitor import ChainMonitor
@@ -101,6 +102,17 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
         cid = str(getattr(request.state, "correlation_id", ""))
         log.warning(exc.message, code=exc.code, correlationId=cid, path=request.url.path)
         return JSONResponse(status_code=http_status(exc.code), content=exc.to_body(cid))
+
+    @app.exception_handler(DBAPIError)
+    async def database_error(request: Request, exc: DBAPIError) -> JSONResponse:
+        """docs/17 FAIL-01: a lost database is 503 BLK-DB-001 on every endpoint, never a bare 500."""
+        if not isinstance(exc, OperationalError) and not exc.connection_invalidated:
+            raise exc
+        cid = str(getattr(request.state, "correlation_id", ""))
+        log.warning("database unavailable", code="BLK-DB-001", correlationId=cid, path=request.url.path)
+        return JSONResponse(
+            status_code=503, content=BlockOSError("BLK-DB-001", "database unavailable").to_body(cid)
+        )
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
