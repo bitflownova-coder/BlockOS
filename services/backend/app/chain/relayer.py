@@ -134,7 +134,14 @@ class Relayer:
             existing = one(conn, "SELECT * FROM chain_actions WHERE idempotency_key = :k", k=idempotency_key)
             if existing is not None:
                 return action_json(existing, self.indexed_block(conn))
-        error = self._simulate(spec, params)
+        try:
+            error = self._simulate(spec, params)
+        except BlockOSError as exc:
+            if exc.code not in ("BLK-CHAIN-001", "BLK-CHAIN-002"):
+                raise
+            # FAIL-03: chain unreachable -> accept as QUEUED; _submit re-simulates before any send (FIFO on recovery)
+            self.chain.reset()
+            error = None
         status = "FAILED" if error else "QUEUED"
         action_id = str(uuid.uuid4())
         with self.db.engine.begin() as conn:

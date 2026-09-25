@@ -41,6 +41,7 @@ from ..schemas import (
     VerificationOut,
     VerificationRecordOut,
 )
+from .devices import installation_json
 
 router = APIRouter(prefix="/api/v1")
 SecAdmin = Annotated[User, Depends(require_roles("SECURITY_ADMINISTRATOR"))]
@@ -221,14 +222,26 @@ def get_release(release_key: str, user: CurrentUser, request: Request) -> dict[s
         signers = rows(
             conn, "SELECT * FROM release_signers WHERE release_key = :k ORDER BY idx", k=r["release_key"]
         )
+        installs = rows(conn, "SELECT * FROM installations WHERE release_key = :k ORDER BY block_number",
+                        k=r["release_key"]) if user.role != "PUBLISHER" else []  # fmt: skip
     dims = fresh_dimensions(request.app.state.chain, r)
+    # FAIL-08: the read model is display-only; flag any divergence from the fresh chain read (docs/17).
+    matches = (
+        None
+        if dims is None
+        else (
+            dims["approval"]["releaseStatus"] == r["status"]
+            and (dims["currentTrust"]["signer"] or "").lower() == str(r["signer"]).lower()
+        )
+    )
     return {
         "release": release_json(r),
         "signerHistory": [{"idx": s["idx"], "signer": s["signer"], "txHash": s["tx_hash"],
                            "blockNumber": s["block_number"], "signedAt": ts(s["signed_at"])} for s in signers],
-        "installations": [],  # installations projection arrives in M3
+        "installations": [installation_json(i) for i in installs],
         "dimensions": dims,
         "chainBlock": dims["chainBlockNumber"] if dims else None,
+        "readModelMatchesChain": matches,
     }  # fmt: skip
 
 

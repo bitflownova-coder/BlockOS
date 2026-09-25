@@ -2669,6 +2669,17 @@
             "title": "Installations",
             "type": "array"
           },
+          "readModelMatchesChain": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readmodelmatcheschain"
+          },
           "release": {
             "$ref": "#/components/schemas/ReleaseOut"
           },
@@ -2685,7 +2696,8 @@
           "signerHistory",
           "installations",
           "dimensions",
-          "chainBlock"
+          "chainBlock",
+          "readModelMatchesChain"
         ],
         "title": "ReleaseDetailOut",
         "type": "object"

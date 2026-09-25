@@ -228,6 +228,7 @@ class ReleaseDetailOut(Out):
     installations: list[dict[str, Any]]
     dimensions: DimensionsOut | None
     chain_block: int | None
+    read_model_matches_chain: bool | None  # additive since M3 (FAIL-08); None when the chain is unreachable
 
 
 # ---------------------------------------------------------------- verification

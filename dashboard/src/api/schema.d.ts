@@ -1413,6 +1413,8 @@ export interface components {
             installations: {
                 [key: string]: unknown;
             }[];
+            /** Readmodelmatcheschain */
+            readModelMatchesChain: boolean | null;
             release: components["schemas"]["ReleaseOut"];
             /** Signerhistory */
             signerHistory: components["schemas"]["SignerOut"][];
