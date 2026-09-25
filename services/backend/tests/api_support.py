@@ -31,7 +31,7 @@ BASE_URL = os.environ.get("BLOCKOS_DB_URL", "")
 TABLES = ("chain_actions", "verification_results", "release_signers", "releases", "software", "publisher_keys",
           "users", "publishers", "chain_events", "indexer_state", "alerts", "enrollment_requests", "devices",
           "installations", "device_software", "forensic_event_results", "forensic_batch_results", "forensic_runs",
-          "investigations", "audit_events", "audit_batches", "heartbeats")  # fmt: skip
+          "investigations", "audit_events", "audit_batches", "heartbeats", "findings", "reports")  # fmt: skip
 PASSWORDS = {
     "SYSTEM_ADMINISTRATOR": "Test-SysAdmin-2026",
     "SECURITY_ADMINISTRATOR": "Test-SecAdmin-2026",
@@ -118,6 +118,7 @@ def make_api(
     app.state.indexer.poll_interval = 0.2
     app.state.relayer.poll_interval = 0.1
     app.state.health.poll_interval = 3600.0  # tests drive their own HealthMonitor with a fake clock
+    app.state.custody.poll_interval = 0.3
     with app.state.db.engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {', '.join(TABLES)} CASCADE"))
         for role in ("SYSTEM_ADMINISTRATOR", "SECURITY_ADMINISTRATOR", "FORENSIC_INVESTIGATOR"):
@@ -127,4 +128,22 @@ def make_api(
     reset_rate_limits()
     reset_replay_cache()
     with TestClient(app) as client:
+        # the backend enrols its CUSTODY-LOG device through the relayer at start (docs/07 section 9); let that
+        # settle first so no test sees the relayer's own transactions in its window
+        deadline = time.monotonic() + 60
+        while app.state.custody.status() != "ACTIVE":
+            if time.monotonic() > deadline:
+                raise AssertionError("CUSTODY-LOG was not enrolled")
+            time.sleep(0.2)
+        with app.state.db.engine.connect() as conn:  # and indexed (the device row is ACTIVE)
+            while (
+                conn.execute(
+                    text("SELECT lifecycle_status FROM devices WHERE device_id = 'CUSTODY-LOG'")
+                ).scalar()
+                != "ACTIVE"
+            ):
+                if time.monotonic() > deadline:
+                    raise AssertionError("CUSTODY-LOG enrolment was not indexed")
+                time.sleep(0.2)
+                conn.rollback()
         yield Api(client, chain, relayer_key, settings, {})

@@ -84,6 +84,7 @@ def chain_status(user: CurrentUser, request: Request) -> dict[str, Any]:
     status: dict[str, Any] = request.app.state.chain.status(indexed_block(request))
     halted = request.app.state.indexer.halted
     status["indexerHalted"] = halted.code if halted else None
+    status["custodyDeviceStatus"] = request.app.state.custody.status()  # docs/07 section 9
     return status
 
 

@@ -24,6 +24,7 @@ from .chain.reevaluate import Reevaluator
 from .chain.relayer import Relayer
 from .chain.service import ChainService
 from .config import Settings, load_settings
+from .custody import Custody
 from .db import Database
 from .health import HealthMonitor
 from .logging_setup import setup_logging
@@ -49,6 +50,7 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
     monitor = ChainMonitor(db, chain, indexer, hub.publish)
     reevaluator = Reevaluator(db, chain, hub.publish)
     health = HealthMonitor(db, hub.publish)
+    custody = Custody(db, chain, relayer, settings.data_dir, settings.keystore_pass)
     stop = threading.Event()
 
     @asynccontextmanager
@@ -62,6 +64,7 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
                 ("chain-monitor", monitor.run_forever),
                 ("reevaluation", reevaluator.run_forever),
                 ("health-monitor", health.run_forever),
+                ("custody", custody.run_forever),
             ):
                 thread = threading.Thread(target=target, args=(stop,), name=name, daemon=True)
                 thread.start()
@@ -81,6 +84,7 @@ def create_app(settings: Settings | None = None, start_workers: bool = True) -> 
     app.state.monitor = monitor
     app.state.reevaluator = reevaluator
     app.state.health = health
+    app.state.custody = custody
     app.add_middleware(CORSMiddleware, allow_origins=DASHBOARD_ORIGINS, allow_methods=["*"], allow_headers=["*"],
                        expose_headers=["X-Correlation-Id", "X-BlockOS-Chain"])  # fmt: skip
 
