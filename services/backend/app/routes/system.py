@@ -12,6 +12,16 @@ from fastapi.responses import JSONResponse
 from ..auth import CurrentUser, User, require_roles
 from ..chain.relayer import Relayer, action_json
 from ..db import must, one, rows
+from ..schemas import (
+    ERROR_RESPONSES,
+    ChainActionOut,
+    ChainStatusOut,
+    HealthOut,
+    Page,
+    ReadyOut,
+    SummaryOut,
+    TrustGraphOut,
+)
 
 router = APIRouter(prefix="/api/v1")
 Admins = Annotated[User, Depends(require_roles("SECURITY_ADMINISTRATOR", "SYSTEM_ADMINISTRATOR"))]
@@ -25,12 +35,24 @@ def indexed_block(request: Request) -> int | None:
         return None
 
 
-@router.get("/health", tags=["system"], operation_id="apiSys01Health")
+@router.get(
+    "/health",
+    tags=["system"],
+    operation_id="apiSys01Health",
+    response_model=HealthOut,
+    responses=ERROR_RESPONSES,
+)
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@router.get("/health/ready", tags=["system"], operation_id="apiSys02Ready")
+@router.get(
+    "/health/ready",
+    tags=["system"],
+    operation_id="apiSys02Ready",
+    response_model=ReadyOut,
+    responses=ERROR_RESPONSES,
+)
 def ready(request: Request) -> JSONResponse:
     db_ok = request.app.state.db.ping()
     status = request.app.state.chain.status(indexed_block(request) if db_ok else None)
@@ -47,7 +69,13 @@ def ready(request: Request) -> JSONResponse:
     return JSONResponse(status_code=200 if ok else 503, content=body)
 
 
-@router.get("/chain/status", tags=["system"], operation_id="apiSys03ChainStatus")
+@router.get(
+    "/chain/status",
+    tags=["system"],
+    operation_id="apiSys03ChainStatus",
+    response_model=ChainStatusOut,
+    responses=ERROR_RESPONSES,
+)
 def chain_status(user: CurrentUser, request: Request) -> dict[str, Any]:
     status: dict[str, Any] = request.app.state.chain.status(indexed_block(request))
     halted = request.app.state.indexer.halted
@@ -55,7 +83,13 @@ def chain_status(user: CurrentUser, request: Request) -> dict[str, Any]:
     return status
 
 
-@router.get("/chain-actions/{action_id}", tags=["chain-actions"], operation_id="apiAct01GetChainAction")
+@router.get(
+    "/chain-actions/{action_id}",
+    tags=["chain-actions"],
+    operation_id="apiAct01GetChainAction",
+    response_model=ChainActionOut,
+    responses=ERROR_RESPONSES,
+)
 def get_action(action_id: uuid.UUID, user: CurrentUser, request: Request) -> dict[str, Any]:
     with request.app.state.db.engine.connect() as conn:
         row = one(conn, "SELECT * FROM chain_actions WHERE id = :id", id=str(action_id))
@@ -70,7 +104,13 @@ def get_action(action_id: uuid.UUID, user: CurrentUser, request: Request) -> dic
     return action_json(row, blk)
 
 
-@router.get("/chain-actions", tags=["chain-actions"], operation_id="apiAct02ListChainActions")
+@router.get(
+    "/chain-actions",
+    tags=["chain-actions"],
+    operation_id="apiAct02ListChainActions",
+    response_model=Page[ChainActionOut],
+    responses=ERROR_RESPONSES,
+)
 def list_actions(_: Admins, request: Request, status: str | None = None) -> dict[str, Any]:
     with request.app.state.db.engine.connect() as conn:
         items = rows(conn, "SELECT * FROM chain_actions WHERE (CAST(:s AS text) IS NULL OR status = :s)"
@@ -79,7 +119,13 @@ def list_actions(_: Admins, request: Request, status: str | None = None) -> dict
     return {"items": [action_json(r, blk) for r in items], "nextCursor": None}
 
 
-@router.get("/dashboard/summary", tags=["dashboard"], operation_id="apiDash01Summary")
+@router.get(
+    "/dashboard/summary",
+    tags=["dashboard"],
+    operation_id="apiDash01Summary",
+    response_model=SummaryOut,
+    responses=ERROR_RESPONSES,
+)
 def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
     """SCR-02 skeleton (M2): chain and release counts. CTI, devices and alerts are filled in M3-M6."""
     chain = request.app.state.chain.status(indexed_block(request))
@@ -111,7 +157,13 @@ def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
     }  # fmt: skip
 
 
-@router.get("/trust-graph", tags=["dashboard"], operation_id="apiDash02TrustGraph")
+@router.get(
+    "/trust-graph",
+    tags=["dashboard"],
+    operation_id="apiDash02TrustGraph",
+    response_model=TrustGraphOut,
+    responses=ERROR_RESPONSES,
+)
 def trust_graph(user: CurrentUser, request: Request, publisherId: str | None = None,
                 softwareId: str | None = None, includeDevices: bool = True) -> dict[str, Any]:  # fmt: skip
     """SCR-06 data: publisher -> keys -> software -> releases (devices join in M3). Read models only."""

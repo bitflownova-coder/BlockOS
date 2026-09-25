@@ -169,6 +169,27 @@ def check_docs25(rep: Report, abis: dict[str, list[dict[str, object]]]) -> None:
     rep.add("docs/25 error mapping <-> ABI", "FAIL" if problems else "PASS", "; ".join(problems)[:300])
 
 
+def check_openapi(rep: Report) -> None:
+    """TEST-API-141: openapi.json == app, and dashboard/src/api/schema.d.ts == openapi-typescript(openapi.json)."""
+    import tempfile
+
+    from _common import VENV_PY, run
+
+    proc = run([str(VENV_PY), str(REPO_ROOT / "scripts" / "export_openapi.py"), "--check"], cwd=REPO_ROOT)
+    rep.add("OpenAPI == application", "PASS" if proc.returncode == 0 else "FAIL", proc.stdout.strip()[-160:])
+    committed = REPO_ROOT / "dashboard" / "src" / "api" / "schema.d.ts"
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "schema.d.ts"
+        gen = run(["npx", "openapi-typescript", "../services/backend/openapi.json", "-o", str(out)],
+                  cwd=REPO_ROOT / "dashboard", timeout=300)  # fmt: skip
+        same = (
+            gen.returncode == 0
+            and committed.exists()
+            and out.read_text(encoding="utf-8") == committed.read_text(encoding="utf-8")
+        )
+    rep.add("TS API types == openapi.json", "PASS" if same else "FAIL", "" if same else "run npm run gen:api")
+
+
 def main() -> int:
     rep = Report("check_interfaces")
     findings = forbidden_imports(REPO_ROOT)
@@ -177,7 +198,7 @@ def main() -> int:
     if abis:
         check_docs03(rep, abis)
         check_docs25(rep, abis)
-    rep.add("OpenAPI drift", "SKIPPED", "implemented in T-M2-13")
+    check_openapi(rep)
     rep.add("event-schema drift", "SKIPPED", "implemented in M5 (F-M5-02)")
     rep.print()
     return 1 if rep.failed else 0

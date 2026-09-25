@@ -24,6 +24,17 @@ from ..auth import CurrentUser, User, require_roles, scope_publisher
 from ..chain.service import ChainService
 from ..common import ApiModel, correlation_id, idempotency_key, next_cursor, page, ts
 from ..db import execute, one, rows
+from ..schemas import (
+    ERROR_RESPONSES,
+    ChainActionOut,
+    Page,
+    ReleaseDetailOut,
+    ReleaseOut,
+    SoftwareDetailOut,
+    SoftwareOut,
+    VerificationOut,
+    VerificationRecordOut,
+)
 
 router = APIRouter(prefix="/api/v1")
 SecAdmin = Annotated[User, Depends(require_roles("SECURITY_ADMINISTRATOR"))]
@@ -79,7 +90,13 @@ def fresh_dimensions(chain: ChainService, release: dict[str, Any]) -> dict[str, 
 
 
 # ---------------------------------------------------------------- software
-@router.get("/software", operation_id="apiSw01ListSoftware", tags=["software"])
+@router.get(
+    "/software",
+    operation_id="apiSw01ListSoftware",
+    response_model=Page[SoftwareOut],
+    responses=ERROR_RESPONSES,
+    tags=["software"],
+)
 def list_software(user: CurrentUser, request: Request, publisherId: str | None = None, limit: int = 50,
                   cursor: str | None = None) -> dict[str, Any]:  # fmt: skip
     lim, off = page(limit, cursor)
@@ -113,7 +130,13 @@ def _software(conn: Any, user: User, software_id: str) -> dict[str, Any]:
     return row
 
 
-@router.get("/software/{software_id}", operation_id="apiSw02GetSoftware", tags=["software"])
+@router.get(
+    "/software/{software_id}",
+    operation_id="apiSw02GetSoftware",
+    response_model=SoftwareDetailOut,
+    responses=ERROR_RESPONSES,
+    tags=["software"],
+)
 def get_software(software_id: str, user: CurrentUser, request: Request) -> dict[str, Any]:
     with request.app.state.db.engine.connect() as conn:
         s = _software(conn, user, software_id)
@@ -122,7 +145,13 @@ def get_software(software_id: str, user: CurrentUser, request: Request) -> dict[
             "lastReleaseKey": s["last_release_key"], "registeredTxHash": s["registered_tx_hash"]}  # fmt: skip
 
 
-@router.get("/software/{software_id}/releases", operation_id="apiSw03ListReleases", tags=["software"])
+@router.get(
+    "/software/{software_id}/releases",
+    operation_id="apiSw03ListReleases",
+    response_model=Page[ReleaseOut],
+    responses=ERROR_RESPONSES,
+    tags=["software"],
+)
 def software_releases(software_id: str, user: CurrentUser, request: Request) -> dict[str, Any]:
     with request.app.state.db.engine.connect() as conn:
         _software(conn, user, software_id)
@@ -133,7 +162,13 @@ def software_releases(software_id: str, user: CurrentUser, request: Request) -> 
 
 
 # ---------------------------------------------------------------- releases
-@router.get("/releases", operation_id="apiRel01ListReleases", tags=["releases"])
+@router.get(
+    "/releases",
+    operation_id="apiRel01ListReleases",
+    response_model=Page[ReleaseOut],
+    responses=ERROR_RESPONSES,
+    tags=["releases"],
+)
 def list_releases(user: CurrentUser, request: Request, response: Response, status: str | None = None,
                   softwareId: str | None = None, withDimensions: bool = False, limit: int = 50,
                   cursor: str | None = None) -> dict[str, Any]:  # fmt: skip
@@ -167,7 +202,13 @@ def _release(conn: Any, user: User, release_key: str) -> dict[str, Any]:
     return row
 
 
-@router.get("/releases/{release_key}", operation_id="apiRel02GetRelease", tags=["releases"])
+@router.get(
+    "/releases/{release_key}",
+    operation_id="apiRel02GetRelease",
+    response_model=ReleaseDetailOut,
+    responses=ERROR_RESPONSES,
+    tags=["releases"],
+)
 def get_release(release_key: str, user: CurrentUser, request: Request) -> dict[str, Any]:
     with request.app.state.db.engine.connect() as conn:
         r = _release(conn, user, release_key)
@@ -194,7 +235,7 @@ class RevokeBody(ApiModel):
     note: str | None = Field(default=None, max_length=500)
 
 
-@router.post("/releases/{release_key}/approve", status_code=202, operation_id="apiRel03ApproveRelease",
+@router.post("/releases/{release_key}/approve", status_code=202, operation_id="apiRel03ApproveRelease", response_model=ChainActionOut, responses=ERROR_RESPONSES,
              tags=["releases"])  # fmt: skip
 def approve_release(
     release_key: str, user: SecAdmin, request: Request, body: ApproveBody | None = None
@@ -205,7 +246,7 @@ def approve_release(
                                                    idempotency_key(request), user.id, correlation_id(request)))  # fmt: skip
 
 
-@router.post("/releases/{release_key}/revoke", status_code=202, operation_id="apiRel04RevokeRelease",
+@router.post("/releases/{release_key}/revoke", status_code=202, operation_id="apiRel04RevokeRelease", response_model=ChainActionOut, responses=ERROR_RESPONSES,
              tags=["releases"])  # fmt: skip
 def revoke_release(release_key: str, body: RevokeBody, user: SecAdmin, request: Request) -> dict[str, Any]:
     with request.app.state.db.engine.connect() as conn:
@@ -242,7 +283,13 @@ def store_result(conn: Any, result: VerificationResult, source: str, device_id: 
     )  # fmt: skip
 
 
-@router.post("/verify", operation_id="apiVer01Verify", tags=["verification"])
+@router.post(
+    "/verify",
+    operation_id="apiVer01Verify",
+    response_model=VerificationOut,
+    responses=ERROR_RESPONSES,
+    tags=["verification"],
+)
 def verify(body: VerifyRequest, user: CurrentUser, request: Request) -> Any:
     manifest = None
     invalid = False
@@ -286,7 +333,13 @@ def verification_json(r: dict[str, Any]) -> dict[str, Any]:
     }  # fmt: skip
 
 
-@router.get("/verifications", operation_id="apiVer02ListVerifications", tags=["verification"])
+@router.get(
+    "/verifications",
+    operation_id="apiVer02ListVerifications",
+    response_model=Page[VerificationRecordOut],
+    responses=ERROR_RESPONSES,
+    tags=["verification"],
+)
 def list_verifications(_: Viewers, request: Request, deviceId: str | None = None, verdict: str | None = None,
                        from_: Annotated[datetime | None, Field(alias="from")] = None, to: datetime | None = None,
                        limit: int = 50, cursor: str | None = None) -> dict[str, Any]:  # fmt: skip
@@ -301,7 +354,13 @@ def list_verifications(_: Viewers, request: Request, deviceId: str | None = None
     return {"items": [verification_json(r) for r in items], "nextCursor": next_cursor(items, lim, off)}
 
 
-@router.get("/verifications/{result_id}", operation_id="apiVer03GetVerification", tags=["verification"])
+@router.get(
+    "/verifications/{result_id}",
+    operation_id="apiVer03GetVerification",
+    response_model=VerificationRecordOut,
+    responses=ERROR_RESPONSES,
+    tags=["verification"],
+)
 def get_verification(result_id: uuid.UUID, _: Viewers, request: Request) -> dict[str, Any]:
     with request.app.state.db.engine.connect() as conn:
         r = one(conn, "SELECT * FROM verification_results WHERE id = :id", id=str(result_id))

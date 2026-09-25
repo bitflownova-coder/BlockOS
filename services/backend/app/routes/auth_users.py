@@ -22,6 +22,7 @@ from ..auth import (
 )
 from ..common import ApiModel, ts
 from ..db import execute, must, one, rows
+from ..schemas import ERROR_RESPONSES, LoginOut, Page, UserOut, UserRecordOut
 
 router = APIRouter(prefix="/api/v1")
 Role = Literal["SYSTEM_ADMINISTRATOR", "SECURITY_ADMINISTRATOR", "PUBLISHER", "FORENSIC_INVESTIGATOR"]
@@ -62,7 +63,13 @@ def user_json(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-@router.post("/auth/login", operation_id="apiAuth01Login", tags=["auth"])
+@router.post(
+    "/auth/login",
+    operation_id="apiAuth01Login",
+    response_model=LoginOut,
+    responses=ERROR_RESPONSES,
+    tags=["auth"],
+)
 def login(body: LoginRequest, request: Request) -> dict[str, Any]:
     check_login_rate(request.client.host if request.client else "unknown")
     db = request.app.state.db
@@ -83,7 +90,9 @@ def login(body: LoginRequest, request: Request) -> dict[str, Any]:
             "user": user.to_json()}  # fmt: skip
 
 
-@router.get("/auth/me", operation_id="apiAuth02Me", tags=["auth"])
+@router.get(
+    "/auth/me", operation_id="apiAuth02Me", response_model=UserOut, responses=ERROR_RESPONSES, tags=["auth"]
+)
 def me(user: CurrentUser) -> dict[str, Any]:
     return user.to_json()
 
@@ -93,7 +102,13 @@ def logout(user: CurrentUser, request: Request) -> None:
     revoke_token(request.state.claims)
 
 
-@router.get("/users", operation_id="apiUser01ListUsers", tags=["users"])
+@router.get(
+    "/users",
+    operation_id="apiUser01ListUsers",
+    response_model=Page[UserRecordOut],
+    responses=ERROR_RESPONSES,
+    tags=["users"],
+)
 def list_users(
     _: SysAdmin, request: Request, role: Role | None = None, isActive: bool | None = None
 ) -> dict[str, Any]:
@@ -113,7 +128,14 @@ def _check_publisher_link(conn: Any, role: str, publisher_id: str | None) -> Non
         raise BlockOSError("BLK-DB-004", f"publisher {publisher_id} not found")
 
 
-@router.post("/users", status_code=201, operation_id="apiUser02CreateUser", tags=["users"])
+@router.post(
+    "/users",
+    status_code=201,
+    operation_id="apiUser02CreateUser",
+    response_model=UserRecordOut,
+    responses=ERROR_RESPONSES,
+    tags=["users"],
+)
 def create_user(body: UserCreate, _: SysAdmin, request: Request) -> dict[str, Any]:
     with request.app.state.db.engine.begin() as conn:
         if one(conn, "SELECT 1 AS x FROM users WHERE username = :u", u=body.username):
@@ -128,7 +150,13 @@ def create_user(body: UserCreate, _: SysAdmin, request: Request) -> dict[str, An
     return user_json(row)
 
 
-@router.patch("/users/{user_id}", operation_id="apiUser03UpdateUser", tags=["users"])
+@router.patch(
+    "/users/{user_id}",
+    operation_id="apiUser03UpdateUser",
+    response_model=UserRecordOut,
+    responses=ERROR_RESPONSES,
+    tags=["users"],
+)
 def update_user(user_id: uuid.UUID, body: UserUpdate, admin: SysAdmin, request: Request) -> dict[str, Any]:
     with request.app.state.db.engine.begin() as conn:
         row = one(conn, "SELECT * FROM users WHERE id = :id", id=str(user_id))

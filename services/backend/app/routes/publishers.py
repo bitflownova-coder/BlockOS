@@ -13,6 +13,7 @@ from pydantic import Field
 from ..auth import CurrentUser, User, require_roles, scope_publisher
 from ..common import ApiModel, correlation_id, idempotency_key, next_cursor, page, ts
 from ..db import one, rows
+from ..schemas import ERROR_RESPONSES, ChainActionOut, ChainEventOut, Page, PublisherDetailOut, PublisherOut
 
 router = APIRouter(prefix="/api/v1", tags=["publishers"])
 SecAdmin = Annotated[User, Depends(require_roles("SECURITY_ADMINISTRATOR"))]
@@ -76,7 +77,12 @@ ORDER BY p.registered_block, p.publisher_id LIMIT :limit OFFSET :offset
 """
 
 
-@router.get("/publishers", operation_id="apiPub01ListPublishers")
+@router.get(
+    "/publishers",
+    operation_id="apiPub01ListPublishers",
+    response_model=Page[PublisherOut],
+    responses=ERROR_RESPONSES,
+)
 def list_publishers(user: CurrentUser, request: Request, status: str | None = None, limit: int = 50,
                     cursor: str | None = None) -> dict[str, Any]:  # fmt: skip
     lim, off = page(limit, cursor)
@@ -86,7 +92,12 @@ def list_publishers(user: CurrentUser, request: Request, status: str | None = No
     return {"items": [publisher_json(r) for r in items], "nextCursor": next_cursor(items, lim, off)}
 
 
-@router.get("/publishers/{publisher_id}", operation_id="apiPub02GetPublisher")
+@router.get(
+    "/publishers/{publisher_id}",
+    operation_id="apiPub02GetPublisher",
+    response_model=PublisherDetailOut,
+    responses=ERROR_RESPONSES,
+)
 def get_publisher(publisher_id: str, user: CurrentUser, request: Request) -> dict[str, Any]:
     scope_publisher(user, publisher_id)
     with request.app.state.db.engine.connect() as conn:
@@ -117,7 +128,13 @@ def get_publisher(publisher_id: str, user: CurrentUser, request: Request) -> dic
     }
 
 
-@router.post("/publishers", status_code=202, operation_id="apiPub03RegisterPublisher")
+@router.post(
+    "/publishers",
+    status_code=202,
+    operation_id="apiPub03RegisterPublisher",
+    response_model=ChainActionOut,
+    responses=ERROR_RESPONSES,
+)
 def register_publisher(body: PublisherCreate, user: SecAdmin, request: Request) -> dict[str, Any]:
     params = {"publisherId": body.publisher_id, "name": body.name,
               "certFingerprint": body.cert_fingerprint or ids.ZERO32, "initialKey": body.initial_key.lower()}  # fmt: skip
@@ -125,7 +142,12 @@ def register_publisher(body: PublisherCreate, user: SecAdmin, request: Request) 
                                                    correlation_id(request)))  # fmt: skip
 
 
-@router.get("/publishers/{publisher_id}/history", operation_id="apiPub07PublisherHistory")
+@router.get(
+    "/publishers/{publisher_id}/history",
+    operation_id="apiPub07PublisherHistory",
+    response_model=Page[ChainEventOut],
+    responses=ERROR_RESPONSES,
+)
 def publisher_history(publisher_id: str, user: CurrentUser, request: Request, limit: int = 50,
                       cursor: str | None = None) -> dict[str, Any]:  # fmt: skip
     scope_publisher(user, publisher_id)

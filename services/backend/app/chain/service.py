@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import hashlib
 import threading
 from pathlib import Path
 from typing import Any
 
 from blockos_core.chain_reader import ChainReader, Deployments, load_deployments
 from blockos_core.errors import BlockOSError
+from blockos_core.hashing import sha256_hex
 from blockos_core.signing import address_of, load_keystore
 from web3 import Web3
 
@@ -34,7 +34,7 @@ class ChainService:
         return load_deployments(self.settings.deployments_path)
 
     def deployments_sha256(self) -> str:
-        return "0x" + hashlib.sha256(self.settings.deployments_path.read_bytes()).hexdigest()
+        return sha256_hex(self.settings.deployments_path.read_bytes())
 
     def reader(self) -> ChainReader:
         with self._lock:
