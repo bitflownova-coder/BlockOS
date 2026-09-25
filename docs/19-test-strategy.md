@@ -312,7 +312,7 @@ Injection tools:
 ### 4.1 Crypto vectors (`packages/blockos_core/tests/vectors/crypto.v1.json`)
 - `ids`: `"PUB-001"` → bytes32; `"SW-001"`; `"LAB-PC-01"`.
 - `releaseKey(SW-001, 1..3)`; `batchId(LAB-PC-01, 1, 1)`; `installationId(...)`.
-- `releaseDigest` for fixed inputs (chainId 31337 and a fixed registry address `0x5FbDB2315678afecb367f032d93F642f64180aa3`, the Hardhat default first deployment), with the EIP-191 hash.
+- `releaseDigest` for fixed inputs (chainId 31337 and the fixed registry address `0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512`: SoftwareRegistry's deterministic address on a fresh node, deployed by #0 at nonce 1 per `contracts/scripts/deploy.ts`), with the EIP-191 hash. The set includes a non-ASCII version string (`1.2.0-β`).
 - A signature by the fixture key KEY-A. **The private key is LOCAL-TEST-ONLY.**
 - Agent auth message and signature.
 - Every expected value is generated **both** by `scripts/vectors/gen_crypto.py` and by `scripts/vectors/gen_crypto.ts`. `TEST-CORE-010` asserts equality with the committed JSON, and a CI step asserts the two generators agree.

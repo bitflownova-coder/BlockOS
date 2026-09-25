@@ -493,7 +493,7 @@ The duplicate check (`BatchExists`) precedes continuity checks so that a replaye
 
 ## 8. Error → BLK mapping (summary)
 
-Full table in [25 §4](25-error-and-observability.md). Summary: `PublisherRegistry`/`SoftwareRegistry` errors → `BLK-CHAIN-1xx`; `AuditAnchor` errors → `BLK-ANCHOR-0xx`; `AccessControlUnauthorizedAccount` → `BLK-AUTH-006`; shared `InvalidField` → `BLK-CHAIN-110`, `ZeroAddress` → `BLK-CHAIN-109`.
+Full table in [25 §4](25-error-and-observability.md). Summary: `PublisherRegistry`/`SoftwareRegistry` errors → `BLK-CHAIN-1xx`; `AuditAnchor` errors → `BLK-ANCHOR-0xx`; `AccessControlUnauthorizedAccount` and `AccessControlBadConfirmation` (both inherited from OpenZeppelin) → `BLK-AUTH-006`; shared `InvalidField` → `BLK-CHAIN-110`, `ZeroAddress` → `BLK-CHAIN-109`.
 
 ## 9. Deployment
 

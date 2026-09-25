@@ -23,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from _chain import start_node
+from _chain import deploy_contracts, start_node
 from _common import (
     DATA_SUBDIRS,
     DATABASES,
@@ -208,7 +208,11 @@ def main() -> int:
     ensure_data_dir(rep, env)
     ensure_databases(rep, env)
     ensure_chain(rep, env)
-    rep.add("deploy contracts", "SKIPPED", "added in M1 (T-M1-08)")
+    if any(r[0].startswith(("hardhat node", "start hardhat node")) and r[1] == "PASS" for r in rep.rows):
+        ok, detail = deploy_contracts()
+        rep.add("deploy contracts", "PASS" if ok else "FAIL", detail)
+    else:
+        rep.add("deploy contracts", "BLOCKED", "hardhat node not running")
     rep.print()
     return 1 if rep.failed else 0
 

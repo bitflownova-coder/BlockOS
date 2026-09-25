@@ -84,17 +84,17 @@ flowchart LR
 
 | Task | Description | Depends | Acceptance criteria | Tests | Effort | Status |
 |---|---|---|---|---|---|---|
-| T-M1-01 | `BlockOSTypes.sol`: enums, shared errors and file-level structs ([03 §3](03-smart-contracts.md)) | M0 | Compiles | — | 1 h | TODO |
-| T-M1-02 | `PublisherRegistry` implementation (roles incl. `LOCKED_ROLE`, rules in check order, events) | T-M1-01 | Matches [03 §4](03-smart-contracts.md) exactly | T-M1-03 | 6 h | TODO |
-| T-M1-03 | PublisherRegistry tests | T-M1-02 | All pass | TEST-CONTRACT-001…007, 010…014 | 6 h | TODO |
-| T-M1-04 | `SoftwareRegistry` implementation: `releaseDigest`, `ecrecover` (`ECDSA.tryRecover`), lifecycle, views, `verifySoftware` | T-M1-02 | Matches [03 §6](03-smart-contracts.md) | T-M1-05 | 8 h | TODO |
-| T-M1-05 | SoftwareRegistry tests (table-driven `verifySoftware`) | T-M1-04 | All pass | TEST-CONTRACT-020…022, 030…042 | 10 h | TODO |
-| T-M1-06 | `AuditAnchor` implementation | T-M1-01 | Matches [03 §7](03-smart-contracts.md) | T-M1-07 | 6 h | TODO |
-| T-M1-07 | AuditAnchor tests | T-M1-06 | All pass | TEST-CONTRACT-050…058 | 6 h | TODO |
-| T-M1-08 | `scripts/deploy.ts`: deploy the 3 contracts, grant the relayer role, write `deployments/localhost.json`, export ABIs to `packages/abi/` | T-M1-02, 04, 06 | Deterministic addresses on a fresh node; the JSON matches [03 §9](03-smart-contracts.md) | manual + TEST-INT (M2) | 3 h | TODO |
-| T-M1-09 | Vector generators `scripts/vectors/gen_crypto.ts` and `merkle_ref.ts`; commit `crypto.v1.json` and `merkle.v1.json` (the TS side) | T-M1-04 | The digest vector equals the contract `releaseDigest` | TEST-CONTRACT-041 | 4 h | TODO |
-| T-M1-10 | Coverage ≥ 90 % and solhint clean | T-M1-03, 05, 07 | Coverage report committed under `contracts/coverage-summary.json` | NFR-010 | 3 h | TODO |
-| T-M1-11 | `scripts/check_interfaces`: compares the ABI function, event and error signatures with the committed snapshot and with the names listed in [03](03-smart-contracts.md) | T-M1-08 | A drift exits non-zero | self-test | 2 h | TODO |
+| T-M1-01 | `BlockOSTypes.sol`: enums, shared errors and file-level structs ([03 §3](03-smart-contracts.md)) | M0 | Compiles | — | 1 h | DONE |
+| T-M1-02 | `PublisherRegistry` implementation (roles incl. `LOCKED_ROLE`, rules in check order, events) | T-M1-01 | Matches [03 §4](03-smart-contracts.md) exactly | T-M1-03 | 6 h | DONE |
+| T-M1-03 | PublisherRegistry tests | T-M1-02 | All pass | TEST-CONTRACT-001…007, 010…014 | 6 h | DONE |
+| T-M1-04 | `SoftwareRegistry` implementation: `releaseDigest`, `ecrecover` (`ECDSA.tryRecover`), lifecycle, views, `verifySoftware` | T-M1-02 | Matches [03 §6](03-smart-contracts.md) | T-M1-05 | 8 h | DONE |
+| T-M1-05 | SoftwareRegistry tests (table-driven `verifySoftware`) | T-M1-04 | All pass | TEST-CONTRACT-020…022, 030…042 | 10 h | DONE |
+| T-M1-06 | `AuditAnchor` implementation | T-M1-01 | Matches [03 §7](03-smart-contracts.md) | T-M1-07 | 6 h | DONE |
+| T-M1-07 | AuditAnchor tests | T-M1-06 | All pass | TEST-CONTRACT-050…058 | 6 h | DONE |
+| T-M1-08 | `scripts/deploy.ts`: deploy the 3 contracts, grant the relayer role, write `deployments/localhost.json`, export ABIs to `packages/abi/` | T-M1-02, 04, 06 | Deterministic addresses on a fresh node; the JSON matches [03 §9](03-smart-contracts.md) | manual + TEST-INT (M2) | 3 h | DONE |
+| T-M1-09 | Vector generators `scripts/vectors/gen_crypto.ts` and `merkle_ref.ts`; commit `crypto.v1.json` and `merkle.v1.json` (the TS side) | T-M1-04 | The digest vector equals the contract `releaseDigest` | TEST-CONTRACT-041 | 4 h | DONE |
+| T-M1-10 | Coverage ≥ 90 % and solhint clean | T-M1-03, 05, 07 | Coverage report committed under `contracts/coverage-summary.json` | NFR-010 | 3 h | DONE |
+| T-M1-11 | `scripts/check_interfaces`: compares the ABI function, event and error signatures with the committed snapshot and with the names listed in [03](03-smart-contracts.md) | T-M1-08 | A drift exits non-zero | self-test | 2 h | DONE |
 
 ## 5. M2 — CLI, backend core, Demos 1 and 2A, dashboard skeleton (EP-03, 04, 05, 06)
 

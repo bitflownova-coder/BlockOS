@@ -1,0 +1,168 @@
+{
+  "schema": "blockos.vectors.crypto.v1",
+  "generatedBy": "scripts/vectors/gen_crypto.ts (independent Python generator: scripts/vectors/gen_crypto.py)",
+  "keyDerivation": "privateKey = keccak256(utf8(keySeed)); LOCAL-TEST-ONLY",
+  "ids": [
+    {
+      "text": "PUB-001",
+      "bytes32": "0x5055422d30303100000000000000000000000000000000000000000000000000"
+    },
+    {
+      "text": "SW-001",
+      "bytes32": "0x53572d3030310000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "text": "LAB-PC-01",
+      "bytes32": "0x4c41422d50432d30310000000000000000000000000000000000000000000000"
+    },
+    {
+      "text": "LAB-PC-02",
+      "bytes32": "0x4c41422d50432d30320000000000000000000000000000000000000000000000"
+    },
+    {
+      "text": "CUSTODY-LOG",
+      "bytes32": "0x435553544f44592d4c4f47000000000000000000000000000000000000000000"
+    }
+  ],
+  "releaseKey": [
+    {
+      "softwareIdText": "SW-001",
+      "softwareId": "0x53572d3030310000000000000000000000000000000000000000000000000000",
+      "releaseSequence": 1,
+      "releaseKey": "0xe34b1495132c2366a6f39657bca14d2a897a06024f6e4f793b2bbba37fdbb0dc"
+    },
+    {
+      "softwareIdText": "SW-001",
+      "softwareId": "0x53572d3030310000000000000000000000000000000000000000000000000000",
+      "releaseSequence": 2,
+      "releaseKey": "0x0bddf8d2eb6681b32f9bff126fe67cf8c6b8a8068819214d8b74c46f959e2f16"
+    },
+    {
+      "softwareIdText": "SW-001",
+      "softwareId": "0x53572d3030310000000000000000000000000000000000000000000000000000",
+      "releaseSequence": 3,
+      "releaseKey": "0xf9c2a48d778487df1505cd6addbf2185dc0960608314df33613cb11908774c88"
+    }
+  ],
+  "batchId": [
+    {
+      "deviceIdText": "LAB-PC-01",
+      "deviceId": "0x4c41422d50432d30310000000000000000000000000000000000000000000000",
+      "epoch": 1,
+      "firstSeq": 1,
+      "batchId": "0x7046066152fb146a1638f9804b736b2af577c17c3a15bbf5983c19877c183756"
+    },
+    {
+      "deviceIdText": "LAB-PC-01",
+      "deviceId": "0x4c41422d50432d30310000000000000000000000000000000000000000000000",
+      "epoch": 1,
+      "firstSeq": 101,
+      "batchId": "0x345f4849f50fc8e8b0e3bd14cd77bb042716bbb7f523f8efd639fa22698d3afc"
+    },
+    {
+      "deviceIdText": "LAB-PC-01",
+      "deviceId": "0x4c41422d50432d30310000000000000000000000000000000000000000000000",
+      "epoch": 2,
+      "firstSeq": 1,
+      "batchId": "0xdc44c17fa63c813073ad921145bf9d78309fd77014bf299ea0b064114c9cb69b"
+    }
+  ],
+  "installationId": [
+    {
+      "deviceId": "0x4c41422d50432d30310000000000000000000000000000000000000000000000",
+      "releaseKey": "0xe34b1495132c2366a6f39657bca14d2a897a06024f6e4f793b2bbba37fdbb0dc",
+      "installNonce": "0x54064c2595f83b97c10bfba7d5ae75a03d935e5b965b55bd7920d321162c7888",
+      "installationId": "0x2da5581d45c57d7600ad2fa961da85cd33aaccfd88f4b3f76faa58bca0ef3715"
+    }
+  ],
+  "releaseDigest": [
+    {
+      "inputs": {
+        "chainId": 31337,
+        "softwareRegistry": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+        "softwareId": "0x53572d3030310000000000000000000000000000000000000000000000000000",
+        "releaseSequence": 1,
+        "version": "1.0.0",
+        "fileHash": "0x777b223499b62456a4c7b78a856330fdb8ff580092c440a59594d68b2746c637",
+        "previousReleaseKey": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "digest": "0x2ef7d5621653c3b27543195f7b57d56814ea3d74e117fbe541e2b0a784e2a13a",
+      "ethSignedMessageHash": "0x733b4fca499df127186e63db872869c546a625cdde4f3741c7c48c6c6ab64f63",
+      "signatures": [
+        {
+          "keySeed": "BlockOS LOCAL-TEST-ONLY vector key A",
+          "address": "0x6cc5009b9CF470646B97711441D7C697BA4B40a5",
+          "signature": "0x6c3c9ee9d7aebc285463a93ec394cfad87474514e3ef4f006c18e61dd2a46c4f17521c4fd68a473e83dc995484f8a9a4a1d05c38bbb7df674d9a4f39d2e619dd1c"
+        },
+        {
+          "keySeed": "BlockOS LOCAL-TEST-ONLY vector key B",
+          "address": "0x7b56b7c8fB005137b33E89f1550b909adea13517",
+          "signature": "0x58731cfee6d1f981ba27682bb302b2f4633d5f75a1e28fd5deb1020e5afce6323f40ef1a7a23cad1c3b887bad7b5669bca4370e39b6c93775bff51dc2ba233061c"
+        }
+      ]
+    },
+    {
+      "inputs": {
+        "chainId": 31337,
+        "softwareRegistry": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+        "softwareId": "0x53572d3030310000000000000000000000000000000000000000000000000000",
+        "releaseSequence": 2,
+        "version": "1.1.0",
+        "fileHash": "0x6fbd1ae38f0025fc21ab32c5acbf3a67da8b6e899a265ce3612019ee4487bff9",
+        "previousReleaseKey": "0xe34b1495132c2366a6f39657bca14d2a897a06024f6e4f793b2bbba37fdbb0dc"
+      },
+      "digest": "0x55e0783d77445d1c93a73f0909dd7083680e72c1b6a20e6f6f53ca9b27996475",
+      "ethSignedMessageHash": "0xc6b277dcea185b4f952f484dc766506177f26123997d4e2d488b146aede149d3",
+      "signatures": [
+        {
+          "keySeed": "BlockOS LOCAL-TEST-ONLY vector key A",
+          "address": "0x6cc5009b9CF470646B97711441D7C697BA4B40a5",
+          "signature": "0xb96118856f02138fff94962cbb876c31da9d420729c3f9bb5dbcf2564158a27d4454af27003a021af2c7a1b9ce399b1d4c45624ce12bd2d8f28f7595fb55af371b"
+        },
+        {
+          "keySeed": "BlockOS LOCAL-TEST-ONLY vector key B",
+          "address": "0x7b56b7c8fB005137b33E89f1550b909adea13517",
+          "signature": "0x9f9eb81de1c71c2f0b323f5fdb4a443327e33e64bfd2bc66e3d7dbd2455b658972cf2ccc86f37c2a38b8de611c5ee9ed539789d7f51cae7d7edeb3ea4ef3c8231c"
+        }
+      ]
+    },
+    {
+      "inputs": {
+        "chainId": 31337,
+        "softwareRegistry": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+        "softwareId": "0x53572d3030310000000000000000000000000000000000000000000000000000",
+        "releaseSequence": 3,
+        "version": "1.2.0-β",
+        "fileHash": "0x76459bdfc9eb9a781d8a222dbbf0e188e87a31a1734ba0a043586a682a1c9eac",
+        "previousReleaseKey": "0x0bddf8d2eb6681b32f9bff126fe67cf8c6b8a8068819214d8b74c46f959e2f16"
+      },
+      "digest": "0x7f1c64cd748d7a51a8ef8f8236d72f150761ed9623ecb3cb878af3a15c537048",
+      "ethSignedMessageHash": "0xfcf6cdf2883d3d362cbdcc20f6dcaac0851b00fcd921abacaa4fa8bebf743d90",
+      "signatures": [
+        {
+          "keySeed": "BlockOS LOCAL-TEST-ONLY vector key A",
+          "address": "0x6cc5009b9CF470646B97711441D7C697BA4B40a5",
+          "signature": "0xb14fcc0ff9dd7ca3baea9f3e953a38d60aa26214292d23c28e9592f1462177a27800fe464c76fc76cc61dbea1989c9ddce2ee9a1ce605446f09457004c0bd7a31b"
+        },
+        {
+          "keySeed": "BlockOS LOCAL-TEST-ONLY vector key B",
+          "address": "0x7b56b7c8fB005137b33E89f1550b909adea13517",
+          "signature": "0x8289737902c2b16630e5bdfd9f3cedc8046feddce52c11408c992bb132a24b8e1b95d8dad0f4047c2a8745c4a5182a66f96d7ab8780838bb86571a38d41687f91b"
+        }
+      ]
+    }
+  ],
+  "agentAuth": [
+    {
+      "method": "POST",
+      "path": "/api/v1/agent/heartbeat",
+      "timestamp": "2026-10-05T10:15:00.000000Z",
+      "body": "{\"deviceId\":\"LAB-PC-01\",\"status\":\"RUNNING\"}",
+      "bodySha256": "0x547847f4af18a841d0cf94fc35d662818ec4b3c1f729c32f759a155e30e3b7ff",
+      "message": "0xbf60fbab9890b5e21a24df65556acd2e13a1ffd40cdeb2e76b17c2ac8fb0d21a",
+      "keySeed": "BlockOS LOCAL-TEST-ONLY vector key A",
+      "address": "0x6cc5009b9CF470646B97711441D7C697BA4B40a5",
+      "signature": "0xd0ccc75855147b8df6caf0a3ca464e78a9417dfc48a1be7c4948376de28eb2c37dbc31bbf218abce32402799e0c24368d70c58926d458ccdd1f1a3aca49d3e621b"
+    }
+  ]
+}

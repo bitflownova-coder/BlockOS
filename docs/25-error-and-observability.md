@@ -224,6 +224,7 @@ Exit codes: 0 success · 1 usage error · 2 local error (codes 001–004, 006, 0
 | shared | `InvalidField` | BLK-CHAIN-110 |
 | shared | `ZeroAddress` | BLK-CHAIN-109 |
 | OpenZeppelin | `AccessControlUnauthorizedAccount` | BLK-AUTH-006 |
+| OpenZeppelin (`renounceRole` for another account) | `AccessControlBadConfirmation` | BLK-AUTH-006 |
 | PublisherRegistry | `PublisherExists` | BLK-CHAIN-101 |
 | PublisherRegistry | `PublisherNotFound` | BLK-CHAIN-102 |
 | PublisherRegistry | `InvalidPublisherStatus` | BLK-CHAIN-103 |

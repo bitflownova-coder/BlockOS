@@ -1,13 +1,18 @@
-"""check_interfaces (T-M0-09 stub, completed in T-M1-11 / M2 / M5; docs/26 section 4).
+"""check_interfaces (T-M1-11; docs/26 section 4, docs/14 section 4).
 
-Checks performed now:
-  * forbidden-import scan: crypto / canonicalisation primitives used outside blockos_core (docs/14 section 4).
-Checks reported as SKIPPED until their milestone:
-  * ABI snapshot vs docs/03 (M1), OpenAPI drift (M2), event-schema drift (M5).
+Checks:
+  1. forbidden imports: crypto / canonicalisation primitives used outside blockos_core
+  2. ABI drift: packages/abi/*.json (the committed interface snapshot) == freshly compiled artifacts
+  3. docs/03 <-> ABI: every function, event and error signature in the docs/03 interface blocks
+     exists in the ABI with the same parameter types, and every ABI item is documented
+  4. docs/25 section 4 <-> ABI: every Solidity custom error has exactly one BLK mapping and vice versa
+Reported as SKIPPED until their milestone: OpenAPI drift (T-M2-13), event-schema drift (F-M5-02).
+Exit 1 on any FAIL.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -20,6 +25,26 @@ FORBIDDEN = [
 ]
 SCANNED_ROOTS = ("services", "tools", "scripts", "evaluation", "tests")
 ALLOWED_PARTS = ("/tests/", "scripts/vectors/", "scripts/check_interfaces.py")
+CONTRACTS = ("PublisherRegistry", "SoftwareRegistry", "AuditAnchor")
+ABI_DIR = REPO_ROOT / "packages" / "abi"
+ARTIFACTS = REPO_ROOT / "contracts" / "artifacts" / "contracts"
+DOC03 = REPO_ROOT / "docs" / "03-smart-contracts.md"
+DOC25 = REPO_ROOT / "docs" / "25-error-and-observability.md"
+ENUMS = {
+    "PublisherStatus",
+    "KeyStatus",
+    "ReleaseStatus",
+    "RevocationReason",
+    "DeviceStatus",
+    "VerificationCode",
+}
+ADDRESS_TYPES = {"IPublisherRegistry"}
+# Inherited from OpenZeppelin AccessControl / ERC165; documented by reference in docs/03 section 2.
+OZ_ITEMS = {
+    "grantRole", "revokeRole", "renounceRole", "hasRole", "getRoleAdmin", "supportsInterface",
+    "DEFAULT_ADMIN_ROLE", "RoleGranted", "RoleRevoked", "RoleAdminChanged",
+    "AccessControlUnauthorizedAccount", "AccessControlBadConfirmation",
+}  # fmt: skip
 
 
 def forbidden_imports(root: Path) -> list[str]:
@@ -37,17 +62,121 @@ def forbidden_imports(root: Path) -> list[str]:
     return findings
 
 
+def _load_abi(path: Path) -> list[dict[str, object]]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return list(data["abi"])
+
+
+def _canon_type(param: dict[str, object]) -> str:
+    kind = str(param["type"])
+    if kind.startswith("tuple"):
+        inner = ",".join(_canon_type(c) for c in param["components"])  # type: ignore[attr-defined]
+        return f"({inner}){kind[5:]}"
+    return kind
+
+
+def abi_signatures(abi: list[dict[str, object]]) -> dict[str, set[str]]:
+    sigs: dict[str, set[str]] = {"function": set(), "event": set(), "error": set()}
+    for item in abi:
+        kind = str(item.get("type"))
+        if kind in sigs:
+            params = ",".join(_canon_type(p) for p in item.get("inputs", []))  # type: ignore[union-attr]
+            sigs[kind].add(f"{item['name']}({params})")
+    return sigs
+
+
+def _doc_param_type(raw: str) -> str:
+    tokens = [
+        t for t in raw.replace("\n", " ").split() if t not in ("calldata", "memory", "indexed", "storage")
+    ]
+    base = tokens[0] if tokens else ""
+    if base in ENUMS:
+        return "uint8"
+    if base in ADDRESS_TYPES:
+        return "address"
+    return base
+
+
+def doc_signatures(text: str) -> dict[str, set[str]]:
+    blocks = "\n".join(re.findall(r"```solidity\n(.*?)```", text, flags=re.S))
+    sigs: dict[str, set[str]] = {"function": set(), "event": set(), "error": set()}
+    for kind in sigs:
+        for match in re.finditer(rf"\b{kind}\s+(\w+)\s*\((.*?)\)", blocks, flags=re.S):
+            name, params = match.group(1), match.group(2).strip()
+            types = [_doc_param_type(p) for p in params.split(",")] if params else []
+            sigs[kind].add(f"{name}({','.join(types)})")
+    return sigs
+
+
+def check_abi_drift(rep: Report) -> dict[str, list[dict[str, object]]]:
+    abis: dict[str, list[dict[str, object]]] = {}
+    drift: list[str] = []
+    for name in CONTRACTS:
+        snapshot = ABI_DIR / f"{name}.json"
+        artifact = ARTIFACTS / f"{name}.sol" / f"{name}.json"
+        if not snapshot.exists():
+            drift.append(f"{name}: no snapshot in packages/abi (run npm run deploy)")
+            continue
+        abis[name] = _load_abi(snapshot)
+        if not artifact.exists():
+            drift.append(f"{name}: not compiled (run npx hardhat compile)")
+        elif _load_abi(artifact) != abis[name]:
+            drift.append(f"{name}: compiled ABI differs from packages/abi snapshot")
+    rep.add("ABI snapshot == compiled", "FAIL" if drift else "PASS", "; ".join(drift)[:200])
+    return abis
+
+
+def check_docs03(rep: Report, abis: dict[str, list[dict[str, object]]]) -> None:
+    documented = doc_signatures(DOC03.read_text(encoding="utf-8"))
+    implemented: dict[str, set[str]] = {"function": set(), "event": set(), "error": set()}
+    for abi in abis.values():
+        for kind, sigs in abi_signatures(abi).items():
+            implemented[kind] |= {s for s in sigs if s.split("(")[0] not in OZ_ITEMS}
+    public_constants = {"SECURITY_ADMIN_ROLE", "PUBLISHER_ROLE", "LOCKED_ROLE", "AGENT_ROLE", "MAX_KEYS_PER_PUBLISHER",
+                        "MAX_BATCH_EVENTS", "RELEASE_TYPEHASH", "publishers"}  # fmt: skip
+    doc_text = DOC03.read_text(encoding="utf-8")
+    problems: list[str] = []
+    for kind in implemented:
+        for sig in sorted(implemented[kind] - documented[kind]):
+            name = sig.split("(")[0]
+            if kind == "function" and name in public_constants and re.search(rf"\b{name}\b", doc_text):
+                continue  # public constant getters are documented as constants/storage
+            problems.append(f"undocumented {kind} {sig}")
+        for sig in sorted(documented[kind] - implemented[kind]):
+            if (
+                kind == "function"
+                and sig.startswith(("releaseDigest(", "verifySoftware("))
+                and sig in documented[kind]
+            ):
+                # docs/03 section 5/6.6 also show the implementation bodies; interface signature is checked
+                if any(s.startswith(sig.split("(")[0] + "(") for s in implemented[kind]):
+                    continue
+            problems.append(f"documented but not in ABI: {kind} {sig}")
+    rep.add("docs/03 <-> ABI signatures", "FAIL" if problems else "PASS", "; ".join(problems)[:300])
+
+
+def check_docs25(rep: Report, abis: dict[str, list[dict[str, object]]]) -> None:
+    table = (
+        DOC25.read_text(encoding="utf-8").split("## 4. Solidity custom error mapping")[1].split("\n## ")[0]
+    )
+    mapped: dict[str, list[str]] = {}
+    for match in re.finditer(r"^\|[^|]+\| `(\w+)` \| (BLK-[A-Z]+-\d{3}) \|", table, flags=re.M):
+        mapped.setdefault(match.group(1), []).append(match.group(2))
+    errors = {str(i["name"]) for abi in abis.values() for i in abi if i.get("type") == "error"}
+    problems = [f"unmapped error {e}" for e in sorted(errors - set(mapped))]
+    problems += [f"mapping without ABI error {e}" for e in sorted(set(mapped) - errors)]
+    problems += [f"{e} mapped more than once" for e, codes in mapped.items() if len(set(codes)) > 1]
+    rep.add("docs/25 error mapping <-> ABI", "FAIL" if problems else "PASS", "; ".join(problems)[:300])
+
+
 def main() -> int:
     rep = Report("check_interfaces")
     findings = forbidden_imports(REPO_ROOT)
     rep.add("forbidden imports", "FAIL" if findings else "PASS", "; ".join(findings[:5]))
-    abi_dir = REPO_ROOT / "packages" / "abi"
-    has_abi = any(abi_dir.glob("*.json"))
-    rep.add(
-        "ABI snapshot vs docs/03",
-        "SKIPPED",
-        "no ABI yet; implemented in T-M1-11" if not has_abi else "T-M1-11",
-    )
+    abis = check_abi_drift(rep)
+    if abis:
+        check_docs03(rep, abis)
+        check_docs25(rep, abis)
     rep.add("OpenAPI drift", "SKIPPED", "implemented in T-M2-13")
     rep.add("event-schema drift", "SKIPPED", "implemented in M5 (F-M5-02)")
     rep.print()

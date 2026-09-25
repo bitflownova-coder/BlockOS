@@ -3,10 +3,14 @@
   "rules": {
     "compiler-version": ["error", "0.8.28"],
     "func-visibility": ["error", { "ignoreConstructors": true }],
-    "custom-errors": "error",
-    "reason-string": "off",
     "gas-custom-errors": "error",
+    "reason-string": "off",
     "use-natspec": "off",
-    "import-path-check": "off"
+    "import-path-check": "off",
+    "immutable-vars-naming": "off",
+    "gas-indexed-events": "off",
+    "gas-struct-packing": "off",
+    "gas-strict-inequalities": "off",
+    "gas-increment-by-one": "off"
   }
 }

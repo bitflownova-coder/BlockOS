@@ -1,0 +1,200 @@
+{
+  "schema": "blockos.vectors.merkle.v1",
+  "generatedBy": "scripts/vectors/merkle_ref.ts (Node crypto reference implementation)",
+  "leafDefinition": "leaf_i = SHA-256(UTF-8('leaf-' + i)), i = 0..n-1",
+  "nodeRule": "SHA-256(0x01 || left || right); odd level duplicates its last node",
+  "proofFormat": "position = side of the sibling relative to the running hash",
+  "trees": [
+    {
+      "leafCount": 1,
+      "root": "0xd2dbf006f96dd05044a8f63d8f118f23925ba4cc5750f8b6c8e287fd506c8188",
+      "proofs": [
+        {
+          "index": 0,
+          "leaf": "0xd2dbf006f96dd05044a8f63d8f118f23925ba4cc5750f8b6c8e287fd506c8188",
+          "proof": []
+        }
+      ]
+    },
+    {
+      "leafCount": 2,
+      "root": "0xc76c1321b98ab0ea04447b38d8daeb85fa04df66731a8f25a60c84a1548d9831",
+      "proofs": []
+    },
+    {
+      "leafCount": 3,
+      "root": "0x5317bbe39fd5b7fd659f724b506994a5860ee6d309f6a7071c0da40e13467b98",
+      "proofs": [
+        {
+          "index": 2,
+          "leaf": "0x649837ddcb7e1967086d7d35aaef7b975c513815d96fc6e70015e93a2bfe0f9a",
+          "proof": [
+            {
+              "hash": "0x649837ddcb7e1967086d7d35aaef7b975c513815d96fc6e70015e93a2bfe0f9a",
+              "position": "R"
+            },
+            {
+              "hash": "0xc76c1321b98ab0ea04447b38d8daeb85fa04df66731a8f25a60c84a1548d9831",
+              "position": "L"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "leafCount": 4,
+      "root": "0x1313c93ce2269a6e22eeb1bf7e902daa94b13c138c33a1eee66a248cf566e0be",
+      "proofs": []
+    },
+    {
+      "leafCount": 5,
+      "root": "0x62af2b9bd0803636dffaf4848f8764eb3d47d2327112bf608168b82ef4134007",
+      "proofs": [
+        {
+          "index": 0,
+          "leaf": "0xd2dbf006f96dd05044a8f63d8f118f23925ba4cc5750f8b6c8e287fd506c8188",
+          "proof": [
+            {
+              "hash": "0x4140bf0e8569ed03ec838871ff2f190e9b3ea86bc083d7e9901049f75f00e855",
+              "position": "R"
+            },
+            {
+              "hash": "0x6d001dfafd78ce4a470c275b5e68d0ed1c715329d3c956e1491ce629102254bf",
+              "position": "R"
+            },
+            {
+              "hash": "0x138d9744f151add384bae0ee834af60877305570c0d70c5266524a575e013802",
+              "position": "R"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "leaf": "0x697f943b9ec5f90eddda8ae7473f5eb688187e3467f312fefa8677dde255042c",
+          "proof": [
+            {
+              "hash": "0x697f943b9ec5f90eddda8ae7473f5eb688187e3467f312fefa8677dde255042c",
+              "position": "R"
+            },
+            {
+              "hash": "0x7c9a1491b6246810362bdfdf8ef15260afb662b8b5ac3d0b4687d8552811f215",
+              "position": "R"
+            },
+            {
+              "hash": "0x1313c93ce2269a6e22eeb1bf7e902daa94b13c138c33a1eee66a248cf566e0be",
+              "position": "L"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "leafCount": 100,
+      "root": "0x8a2dcf0cad7883831608881f165d8dba42e83db74ac016ed531216d49a18a948",
+      "proofs": [
+        {
+          "index": 0,
+          "leaf": "0xd2dbf006f96dd05044a8f63d8f118f23925ba4cc5750f8b6c8e287fd506c8188",
+          "proof": [
+            {
+              "hash": "0x4140bf0e8569ed03ec838871ff2f190e9b3ea86bc083d7e9901049f75f00e855",
+              "position": "R"
+            },
+            {
+              "hash": "0x6d001dfafd78ce4a470c275b5e68d0ed1c715329d3c956e1491ce629102254bf",
+              "position": "R"
+            },
+            {
+              "hash": "0xb4e762558ad029512b298b32acf7dec87df63cac1cf1b888e1bbf148ef6d3a80",
+              "position": "R"
+            },
+            {
+              "hash": "0xa5035f478724aad21db5335d1aa50ffaf0e65905f1ee634e81045a3af8c1be65",
+              "position": "R"
+            },
+            {
+              "hash": "0xdf85962c2c3c37cb61ffc722a927b61d0807b786d5a55a38d2c83279edde7e97",
+              "position": "R"
+            },
+            {
+              "hash": "0x03400e7dd49f9909d14fd917873e14d78257459d815ce6a685404da40fdb2624",
+              "position": "R"
+            },
+            {
+              "hash": "0x5ddd0f95b6abe7a47865224b3e3bbbc082a76ae4e610cd5a47056e920fef803e",
+              "position": "R"
+            }
+          ]
+        },
+        {
+          "index": 37,
+          "leaf": "0x08322cb1ee6b6e1dbdb252d7c6fa5f00dc6d84e8324ec626a2212d422c73c195",
+          "proof": [
+            {
+              "hash": "0xdd11ca6440023f183abe21df2cff42b5064bc9c2ec53c9bc3154395f13a36a15",
+              "position": "L"
+            },
+            {
+              "hash": "0x02c4200e5d35173077dc8765ef2f597eba887f3c2b0e6fe14412ace344f2817e",
+              "position": "R"
+            },
+            {
+              "hash": "0x58396158b884fd38bc34fb5529b4eda17fb63004cc188e15f38a565622164a0b",
+              "position": "L"
+            },
+            {
+              "hash": "0xd6102c70f70abc54d3e37bae6cb4ffdb9ff0547d4d8cd8ed7c8ac027aef37f53",
+              "position": "R"
+            },
+            {
+              "hash": "0xc01ab91e660ea16b2f27c3bf2bbc932fb60bf4851cd555e0ede58dbae5d47714",
+              "position": "R"
+            },
+            {
+              "hash": "0x0c7641b83170d70178d46365e8a95339149e742b397a6c9daf15917517b0744f",
+              "position": "L"
+            },
+            {
+              "hash": "0x5ddd0f95b6abe7a47865224b3e3bbbc082a76ae4e610cd5a47056e920fef803e",
+              "position": "R"
+            }
+          ]
+        },
+        {
+          "index": 99,
+          "leaf": "0x7a79381e2f4e4c38a9d92d4079176c411adbce5389c455d389f7ef2d23f8812f",
+          "proof": [
+            {
+              "hash": "0xec584adfc747eb1bc33bd738e9b193b5e5b847b0686d07d884c0dc20dc9efc5d",
+              "position": "L"
+            },
+            {
+              "hash": "0x42f6c6ec375e7e8d1734f36dbecd728c41455b6b618aa6fd7d6b2d7c547d45b9",
+              "position": "L"
+            },
+            {
+              "hash": "0x0e5dde2de6249d923340c7801840f122ab5b160c97232f54ba132036a428adfe",
+              "position": "R"
+            },
+            {
+              "hash": "0xdc604ce4e7402d076fb0ef5fed989e367261bc93f21d916fd92a97284b880370",
+              "position": "R"
+            },
+            {
+              "hash": "0x4d976679139125a10eba640887fb1bbd6fd2766413a373e1d5d88501fb153f12",
+              "position": "R"
+            },
+            {
+              "hash": "0x090fb6443530a501c6291f295482bced21a9408e5476025222254fd776659ca2",
+              "position": "L"
+            },
+            {
+              "hash": "0x12f519f93c82a3d599d7c87a474d31708683caed74b89ea0ca1f036f7cf070c7",
+              "position": "L"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

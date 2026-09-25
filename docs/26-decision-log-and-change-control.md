@@ -80,6 +80,8 @@ ACCEPTED / REJECTED — date — notes.
 | Public API contract (endpoints delivered so far) | M2 exit, and each later milestone exit for the endpoints it delivers | `services/backend/openapi.json` + [08](08-backend-api.md) |
 | Event schema version 1 | **M5 exit** | `packages/blockos_core/schemas/events/*.v1.json` + [16](16-event-and-alert-catalogue.md) |
 
+**Freeze record:** public contract interfaces were frozen on **2026-09-25 at the M1 exit (gate PASS)**. The snapshot is `packages/abi/{PublisherRegistry,SoftwareRegistry,AuditAnchor}.json` (abiVersion 1.0.0), enforced by `scripts/check_interfaces` (ABI == compiled, ABI <-> docs/03, errors <-> docs/25).
+
 An **ACCEPTED** change to a frozen **contract** interface requires the complete cascade, in this order, within one change set:
 
 1. Modify the contract, together with its NatSpec.

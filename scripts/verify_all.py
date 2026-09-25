@@ -69,8 +69,9 @@ def main() -> int:
     # Contracts
     step(rep, "hardhat compile", ["npx", "hardhat", "compile"], cwd=CONTRACTS)
     step(rep, "hardhat test", ["npx", "hardhat", "test"], cwd=CONTRACTS)
-    step(rep, "hardhat coverage", ["npx", "hardhat", "coverage"], cwd=CONTRACTS)
-    step(rep, "solhint", ["npx", "solhint", "contracts/**/*.sol"], cwd=CONTRACTS)
+    step(rep, "hardhat coverage >= 90%", ["npm", "run", "coverage"], cwd=CONTRACTS)
+    step(rep, "solhint (0 warnings)", ["npm", "run", "lint"], cwd=CONTRACTS)
+    step(rep, "crypto/merkle vectors", ["npm", "run", "vectors:check"], cwd=CONTRACTS)
 
     # Frontend
     step(rep, "dashboard lint", ["npm", "run", "lint"], cwd=DASH)

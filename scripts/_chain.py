@@ -91,3 +91,17 @@ def stop_node(data_dir: Path) -> str:
     while rpc_chain_id(timeout=0.5) is not None and time.monotonic() < deadline:
         time.sleep(0.5)
     return f"stopped {len(stopped)} process(es)" if stopped else "not running"
+
+
+def deploy_contracts() -> tuple[bool, str]:
+    """Run contracts/scripts/deploy.ts against the local node (T-M1-08). Idempotent per chain."""
+    from _common import run
+
+    proc = run(
+        ["npx", "hardhat", "run", "scripts/deploy.ts", "--network", "localhost"], cwd=CONTRACTS, timeout=600
+    )
+    output = (proc.stdout + proc.stderr).strip().splitlines()
+    detail = next(
+        (line for line in reversed(output) if "already deployed" in line or "PublisherRegistry" in line), ""
+    )
+    return proc.returncode == 0, (detail or (output[-1] if output else ""))[:160]

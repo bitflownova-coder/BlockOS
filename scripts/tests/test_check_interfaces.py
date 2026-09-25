@@ -1,0 +1,48 @@
+from check_interfaces import abi_signatures, doc_signatures
+
+DOC = """
+```solidity
+interface IX {
+    event Thing(bytes32 indexed id, RevocationReason reason, address actor);
+    error Nope(address who);
+    function doIt(bytes32 id, string calldata name, IPublisherRegistry reg) external;
+    function view1(bytes32 id) external view returns (uint256);
+}
+```
+"""
+
+ABI = [
+    {
+        "type": "event",
+        "name": "Thing",
+        "inputs": [{"type": "bytes32"}, {"type": "uint8"}, {"type": "address"}],
+    },
+    {"type": "error", "name": "Nope", "inputs": [{"type": "address"}]},
+    {
+        "type": "function",
+        "name": "doIt",
+        "inputs": [{"type": "bytes32"}, {"type": "string"}, {"type": "address"}],
+    },
+    {"type": "function", "name": "view1", "inputs": [{"type": "bytes32"}]},
+]
+
+
+def test_doc_and_abi_signatures_match_with_enum_and_interface_mapping() -> None:
+    assert doc_signatures(DOC) == abi_signatures(ABI)
+
+
+def test_parameter_type_drift_is_detected() -> None:
+    drifted = [dict(item) for item in ABI]
+    drifted[3] = {"type": "function", "name": "view1", "inputs": [{"type": "uint256"}]}
+    assert doc_signatures(DOC)["function"] != abi_signatures(drifted)["function"]
+
+
+def test_tuple_types_are_canonicalised() -> None:
+    abi = [
+        {
+            "type": "function",
+            "name": "f",
+            "inputs": [{"type": "tuple[]", "components": [{"type": "bool"}, {"type": "bytes32"}]}],
+        }
+    ]
+    assert abi_signatures(abi)["function"] == {"f((bool,bytes32)[])"}
