@@ -1,6 +1,6 @@
 # ADR-002 — Trust Graph "Export PNG" needs a library that is not on the approved list
 
-- **Status:** PROPOSED
+- **Status:** ACCEPTED
 - **Date:** 2026-09-25
 - **Author:** Claude
 - **Related tasks:** T-M6-10 (SCR-06 complete), F-M6-05
@@ -38,4 +38,4 @@ Dashboard only (one button, one dependency). No API, contract, data or security 
 `dashboard/package.json`, `dashboard/src/screens/TrustGraph.tsx`, docs/14 §3.
 
 ## Decision (filled in by the user)
-*pending*
+ACCEPTED — 2026-09-25 — Option 1: `html-to-image` is approved (docs/14 §3) for the SCR-06 Export PNG button.

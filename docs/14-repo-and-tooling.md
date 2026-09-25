@@ -119,7 +119,7 @@ Adding anything outside this list requires an ADR. Test-only and dev-only helper
 | Agent | watchdog, pywin32, wmi, psutil, httpx, tomllib (stdlib) |
 | CLI | typer, httpx |
 | Backend | fastapi, uvicorn, sqlalchemy (2.x), alembic, psycopg[binary] (3.x), pydantic (2.x), pyjwt, argon2-cffi, structlog, jinja2, python-dotenv |
-| Dashboard | react 18, react-dom, react-router, @tanstack/react-query, @xyflow/react, dagre, recharts, tailwindcss, openapi-typescript |
+| Dashboard | react 18, react-dom, react-router, @tanstack/react-query, @xyflow/react, dagre, recharts, html-to-image (SCR-06 Export PNG, ADR-002), tailwindcss, openapi-typescript |
 | Tests | pytest, pytest-asyncio, pytest-benchmark, vitest, @playwright/test, @testing-library/react |
 | Evaluation | pandas, matplotlib, numpy |
 | Tooling | ruff, mypy, eslint, prettier, typescript, pyyaml (demo dataset), hatchling |

@@ -3,7 +3,16 @@
 import dagre from "dagre";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
-import { Background, Controls, ReactFlow, type Edge, type Node, type ReactFlowInstance } from "@xyflow/react";
+import {
+  Background,
+  Controls,
+  getViewportForBounds,
+  ReactFlow,
+  type Edge,
+  type Node,
+  type ReactFlowInstance,
+} from "@xyflow/react";
+import { toPng } from "html-to-image";
 import "@xyflow/react/dist/style.css";
 import type { Schemas } from "../api/client";
 import { usePublishers, useRelease, useSoftwareList, useTrustGraph } from "../api/hooks";
@@ -67,6 +76,31 @@ const EDGE_MEANING: Record<string, string> = {
   "installed-on": "installed TRUSTED on this device",
 };
 
+const PNG_WIDTH = 1600;
+const PNG_HEIGHT = 1000;
+
+/** Export PNG (ADR-002): the React Flow approach — fit every node into a fixed-size image of the viewport. */
+async function exportPng(instance: ReactFlowInstance, box: HTMLDivElement | null): Promise<void> {
+  const viewport = box?.querySelector<HTMLElement>(".react-flow__viewport");
+  if (!viewport) return;
+  const bounds = instance.getNodesBounds(instance.getNodes());
+  const vp = getViewportForBounds(bounds, PNG_WIDTH, PNG_HEIGHT, 0.2, 2, 0.1);
+  const url = await toPng(viewport, {
+    backgroundColor: "#ffffff",
+    width: PNG_WIDTH,
+    height: PNG_HEIGHT,
+    style: {
+      width: `${PNG_WIDTH}px`,
+      height: `${PNG_HEIGHT}px`,
+      transform: `translate(${vp.x}px, ${vp.y}px) scale(${vp.zoom})`,
+    },
+  });
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `blockos-trust-graph-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.png`;
+  a.click();
+}
+
 export function TrustGraph() {
   const [publisherId, setPublisherId] = useState("");
   const [softwareId, setSoftwareId] = useState("");
@@ -80,6 +114,7 @@ export function TrustGraph() {
   const [instance, setInstance] = useState<ReactFlowInstance | null>(null);
   const [pulsing, setPulsing] = useState<Set<string>>(new Set());
   const previous = useRef<Map<string, string | null>>(new Map());
+  const graphBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // live updates: nodes whose status changed since the last refetch pulse for 2 s (docs/09 SCR-06)
     if (!graph.data) return;
@@ -159,8 +194,16 @@ export function TrustGraph() {
         >
           Fit
         </button>
+        <button
+          type="button"
+          className="rounded border px-3 py-1 text-sm"
+          disabled={!instance}
+          onClick={() => instance && void exportPng(instance, graphBox.current)}
+        >
+          Export PNG
+        </button>
       </div>
-      <div className="relative h-[520px] rounded border bg-white" data-testid="trust-graph">
+      <div className="relative h-[520px] rounded border bg-white" data-testid="trust-graph" ref={graphBox}>
         {offline && (
           <span
             className="pointer-events-none absolute right-3 top-2 z-10 text-sm font-semibold text-amber-700"

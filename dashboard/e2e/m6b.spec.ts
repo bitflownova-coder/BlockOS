@@ -1,4 +1,5 @@
 // M6 catalogue completion (docs/19 section 3.8): TEST-E2E-002, 003, 020, 021, 022, 030, 031. Real data from e2e_setup.
+import { promises as fs } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { login, state } from "./helpers";
 
@@ -79,6 +80,15 @@ test("TEST-E2E-020 trust graph renders the dataset, node detail, live pulse on c
   const detail = page.getByTestId("node-detail");
   await expect(detail.getByRole("link", { name: "release detail →" })).toBeVisible();
   await expect(detail.getByTestId("dimension-strip")).toBeVisible();
+  // Export PNG (ADR-002): a non-empty PNG image download
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export PNG" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^blockos-trust-graph-.*\.png$/);
+  const png = await fs.readFile(await download.path());
+  expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+  expect(png.length).toBeGreaterThan(5_000);
   // a change on chain (suspend) pulses the publisher node; reinstate restores the dataset
   await chainAction(page, `/publishers/${s.publisherId}/suspend`, { note: "e2e pulse" });
   await expect(pub).toHaveClass(/animate-pulse/, { timeout: 30_000 });
