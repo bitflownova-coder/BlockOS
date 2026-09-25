@@ -60,3 +60,6 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 *.swp
+
+# generated demo drops and manifests (scripts/demo_drop.py, seed_demo)
+demo/drop/

@@ -45,11 +45,26 @@ def call(method: str, path: str, token: str | None = None, body: Any = None, ide
         raise ApiFailure(exc.code, json.loads(payload) if payload else {}) from exc
 
 
+_TOKENS: dict[str, tuple[str, float]] = {}
+TOKEN_REUSE_S = 20 * 60  # JWTs live 30 min (docs/08); login is rate limited to 10/min per IP (docs/10)
+
+
 def login(username: str) -> str:
+    """Log in once and reuse the token, as a dashboard session would."""
+    cached = _TOKENS.get(username)
+    if cached and time.monotonic() - cached[1] < TOKEN_REUSE_S:
+        return cached[0]
     user = next(u for u in DATASET["users"] if u["username"] == username)
-    return str(
+    token = str(
         call("POST", "/auth/login", body={"username": username, "password": user["password"]})["accessToken"]
     )
+    _TOKENS[username] = (token, time.monotonic())
+    return token
+
+
+def forget_tokens() -> None:
+    """After reset_dev the database (and so every session) is new."""
+    _TOKENS.clear()
 
 
 def wait_action(token: str, action_id: str, timeout: float = 60.0) -> dict[str, Any]:

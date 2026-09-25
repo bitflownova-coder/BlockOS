@@ -5,7 +5,6 @@ Each step returns a list of (check, result, detail) rows; certify_demo prints th
 
 from __future__ import annotations
 
-import tempfile
 import uuid
 from pathlib import Path
 from typing import Any
@@ -17,6 +16,8 @@ from blockos_core.signing import address_of, load_keystore
 
 Row = tuple[str, str, str]
 PUB = "PUB-001"
+DROP_DIR = Path(__file__).resolve().parents[1] / "demo" / "drop"
+STATE: dict[str, Any] = {}
 API_ROOT = API.removesuffix("/api/v1")
 SW = "SW-001"
 
@@ -110,11 +111,13 @@ def demo1_register_publisher() -> list[Row]:
 
 
 # ---------------------------------------------------------------- DEMO-2 Part A
-def demo2a_release_and_verify(work_dir: Path | None = None) -> list[Row]:
+def demo2a_register(work_dir: Path | None = None) -> list[Row]:
+    """DEMO-2 steps 1-2: register SW-001, sign (manifest -> demo/drop), release #1 PENDING, /verify NOT_APPROVED."""
     rows: list[Row] = []
     c = cli()
     key_a = str(key_path("PUB-001/KEY-A"))
-    work = work_dir or Path(tempfile.mkdtemp(prefix="blockos-demo-"))
+    work = work_dir or DROP_DIR
+    work.mkdir(parents=True, exist_ok=True)
     code, data, err = c.run("register", "--software", SW, "--name", "NovaEditor", "--publisher", PUB, "--key", key_a,
                             *c.chain_args())  # fmt: skip
     rows.append(("CLI register SW-001", _ok(code == 0), err.strip()[:120] or (data or {}).get("txHash", "")))
@@ -143,6 +146,19 @@ def demo2a_release_and_verify(work_dir: Path | None = None) -> list[Row]:
                  _ok((dims["authenticity"], dims["currentTrust"]["publisherStatus"], dims["currentTrust"]["keyStatus"],
                       dims["approval"]["releaseStatus"]) == ("VALID", "ACTIVE", "ACTIVE", "PENDING")),
                  f"{dims['authenticity']} {dims['currentTrust']} {dims['approval']}"))  # fmt: skip
+    STATE["manifest"] = manifest
+    return rows
+
+
+def demo2a_approve() -> list[Row]:
+    """DEMO-2 step 5: approve #1 (4-part rule), then /verify TRUSTED."""
+    rows: list[Row] = []
+    token = login("secadmin")
+    release_key = ids.release_key(SW, 1)
+    expected_hash = LOCK["artefacts"]["demo/artefacts/NovaEditor-1.0.0-setup.cmd"]
+    manifest = STATE.get("manifest") or canonical.loads(
+        (DROP_DIR / "NovaEditor-1.0.0-setup.cmd.blockos.json").read_bytes()
+    )
     action = wait_action(
         token, call("POST", f"/releases/{release_key}/approve", token, {}, idempotent=True)["id"]
     )
@@ -150,6 +166,11 @@ def demo2a_release_and_verify(work_dir: Path | None = None) -> list[Row]:
     after = call("POST", "/verify", token, {"fileHash": expected_hash, "manifest": manifest})
     rows.append(("verify after approval: TRUSTED", _ok(after["verdict"] == "TRUSTED"), after["verdict"]))
     return rows
+
+
+def demo2a_release_and_verify(work_dir: Path | None = None) -> list[Row]:
+    """DEMO-2 Part A as certified at the M2 gate: register + approve."""
+    return demo2a_register(work_dir) + demo2a_approve()
 
 
 def enrol_device(device_id: str, key: bytes) -> tuple[list[Row], int]:

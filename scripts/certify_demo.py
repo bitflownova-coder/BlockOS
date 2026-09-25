@@ -11,7 +11,6 @@ import sys
 from collections.abc import Callable
 
 from _common import Report
-from _demo_steps import demo1_register_publisher, demo2a_release_and_verify
 
 DEMOS = {
     "1": "DEMO-1 publisher registration (M2)",
@@ -24,10 +23,31 @@ DEMOS = {
     "7A": "DEMO-7 Part A audit tamper (M5)",
     "7B": "DEMO-7 Part B investigation + report (M6)",
 }
-IMPLEMENTED: dict[str, Callable[[], list[tuple[str, str, str]]]] = {
-    "1": demo1_register_publisher,
-    "2A": demo2a_release_and_verify,
-}
+IMPLEMENTED = ("1", "2A", "2B", "3", "4", "5")
+AGENT_DEMOS = ("2B", "3", "4", "5")
+START_STAGE = {"1": 1, "2A": 2, "2B": 2, "3": 3, "4": 4, "5": 5}
+Step = tuple[
+    str, Callable[..., list[tuple[str, str, str]]], bool
+]  # (demo key, step, needs the running agent)
+
+
+def plan(selection: list[str]) -> list[Step]:
+    """Demo steps in story order. DEMO-2 Part B runs between Part A's registration and its approval."""
+    from _demo_steps import demo1_register_publisher, demo2a_approve, demo2a_register
+    from _demo_steps_m3 import demo2b_held, demo2b_install, demo3, demo4, demo5
+
+    steps: list[Step] = []
+    if "1" in selection:
+        steps.append(("1", demo1_register_publisher, False))
+    if "2A" in selection or "2B" in selection:
+        steps.append(("2A", demo2a_register, False))
+        if "2B" in selection:
+            steps.append(("2B", demo2b_held, True))
+        steps.append(("2A", demo2a_approve, False))
+        if "2B" in selection:
+            steps.append(("2B", demo2b_install, True))
+    steps += [(key, fn, True) for key, fn in (("3", demo3), ("4", demo4), ("5", demo5)) if key in selection]
+    return steps
 
 
 def expand(selection: str) -> list[str]:
@@ -64,7 +84,8 @@ def main() -> int:
             rep.add(DEMOS[key], "PASS" if key in IMPLEMENTED else "BLOCKED", "dry run")
         rep.print()
         return 0
-    if not args.no_reset and any(key in IMPLEMENTED for key in selection):
+    runnable = [key for key in selection if key in IMPLEMENTED]
+    if not args.no_reset and runnable:
         import reset_demo
 
         code = reset_demo.main()
@@ -72,16 +93,29 @@ def main() -> int:
         if code != 0:
             rep.print()
             return 1
+    if runnable and START_STAGE[runnable[0]] > 1 and not args.no_reset:
+        from seed_demo import seed
+
+        seed(START_STAGE[runnable[0]], rep)  # the demos before the first selected one are not being certified
     for key in selection:
         if key not in IMPLEMENTED:
             rep.add(DEMOS[key], "BLOCKED", "not implemented yet")
-            continue
-        try:
-            rows = IMPLEMENTED[key]()
-        except Exception as exc:  # a crashed demo is a FAIL, never a skip
-            rows = [("demo raised", "FAIL", f"{type(exc).__name__}: {exc}"[:160])]
-        for check, result, detail in rows:
-            rep.add(f"{DEMOS[key].split(' ')[0]} {check}", result, detail)
+    agent = None
+    try:
+        for key, step, needs_agent in plan(runnable):
+            if needs_agent and agent is None:
+                from _agents import AgentProcess
+
+                agent = AgentProcess("LAB-PC-01")
+            try:
+                rows = step(agent) if needs_agent else step()
+            except Exception as exc:  # a crashed demo is a FAIL, never a skip
+                rows = [("demo raised", "FAIL", f"{type(exc).__name__}: {exc}"[:160])]
+            for check, result, detail in rows:
+                rep.add(f"{DEMOS[key].split(' ')[0]} {check}", result, detail)
+    finally:
+        if agent is not None:
+            agent.stop()
     rep.print()
     if any(r[1] == "FAIL" for r in rep.rows):
         return 1

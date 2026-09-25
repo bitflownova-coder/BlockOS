@@ -57,6 +57,14 @@ def cmd_run(args: argparse.Namespace) -> int:
         runner = AgentRunner(cfg)
     except BlockOSError as exc:
         return _fail(exc)
+    import signal
+
+    def _stop(*_: object) -> None:  # Ctrl+C, Ctrl+Break (console group) or SIGTERM: clean AGENT_STOPPED
+        runner.stop_event.set()
+
+    for name in ("SIGINT", "SIGBREAK", "SIGTERM"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), _stop)
     runner.run_forever()
     return 0
 

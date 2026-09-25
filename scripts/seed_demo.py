@@ -1,9 +1,12 @@
-"""seed_demo (T-M2-16, docs/11 section 2.4): build the Demo Master Dataset up to a stage, through real transactions.
+"""seed_demo (docs/11 section 2.4): build the Demo Master Dataset up to a stage, through real transactions.
 
-Stage 0/1: users, funded fixture keys (device enrolment arrives in M3)
+Stage 0/1: users, funded fixture keys, LAB-PC-01 and LAB-PC-02 enrolled (real agent `enroll` + SYS approval,
+           epoch 1), NovaEditor uninstalled. Baseline inventory capture arrives with the registry collector (M5).
 Stage 2:   + PUB-001 registered with KEY-A (DEMO-1 path)
-Stage 3:   + SW-001, release #1 signed, registered and APPROVED (DEMO-2 Part A path; the install is M3)
-Stages 4-7 are BLOCKED until M3/M4 deliver their parts.
+Stage 3:   + SW-001, release #1 APPROVED and installed on LAB-PC-01 (gatekeeper + `blockos install` code path)
+Stage 4:   = 3
+Stage 5:   + ShadowWare's fake 1.2.0 manifest prepared in demo/drop/
+Stages 6-7 are BLOCKED until M4 delivers revocation.
 """
 
 from __future__ import annotations
@@ -15,10 +18,18 @@ from pathlib import Path
 from _backend import start as start_backend
 from _common import Report, load_env
 from _demo import call, login
-from _demo_steps import demo1_register_publisher, demo2a_release_and_verify, ensure_users, fund_fixture_keys
 
 
 def seed(stage: int, rep: Report) -> None:
+    from _agents import DEVICES, enrol, uninstall_novaeditor
+    from _demo_steps import (
+        demo1_register_publisher,
+        demo2a_release_and_verify,
+        ensure_users,
+        fund_fixture_keys,
+    )
+    from _demo_steps_m3 import install_in_process, prepare_fake_manifest
+
     env = load_env()
     data_dir = Path(env.get("BLOCKOS_DATA_DIR", r"C:\ProgramData\BlockOS"))
     rep.add("backend", "PASS", start_backend(data_dir))
@@ -26,6 +37,14 @@ def seed(stage: int, rep: Report) -> None:
         env.get("BLOCKOS_RPC_URL", "http://127.0.0.1:8545")
     ):
         rep.add(*row)
+    rep.add("stage 0: NovaEditor uninstalled", "PASS", uninstall_novaeditor())
+    token = login("sysadmin")
+    active = {d["deviceId"] for d in call("GET", "/devices?lifecycleStatus=ACTIVE", token)["items"]}
+    for device in DEVICES:
+        rows = [(f"{device} enrolled", "PASS", "already ACTIVE")] if device in active else enrol(device)
+        for row in rows:
+            rep.add(f"stage 0: {row[0]}", row[1], row[2])
+    rep.add("stage 0: baseline inventory", "SKIPPED", "registry collector arrives in M5 (F-M5-04)")
     if stage >= 2:
         token = login("secadmin")
         exists = any(p["publisherId"] == "PUB-001" for p in call("GET", "/publishers", token)["items"])
@@ -40,9 +59,16 @@ def seed(stage: int, rep: Report) -> None:
         rows = [("SW-001", "PASS", "already registered")] if exists else demo2a_release_and_verify()
         for row in rows:
             rep.add(f"stage 3: {row[0]}", row[1], row[2])
-        rep.add("stage 3: install #1 on LAB-PC-01", "SKIPPED", "gatekeeper arrives in M3")
-    if stage >= 4:
-        rep.add(f"stages 4..{stage}", "BLOCKED", "not implemented until M3/M4")
+        installed = call("GET", "/devices/LAB-PC-01/installations", token)["items"]
+        rows = ([("install #1 on LAB-PC-01", "PASS", "already installed")]
+                if any(i["verificationCode"] == "TRUSTED" for i in installed) else install_in_process("genuine-1.0.0"))  # fmt: skip
+        for row in rows:
+            rep.add(f"stage 3: {row[0]}", row[1], row[2])
+    if stage >= 5:
+        for row in prepare_fake_manifest():
+            rep.add(f"stage 5: {row[0]}", row[1], row[2])
+    if stage >= 6:
+        rep.add(f"stages 6..{stage}", "BLOCKED", "revocation arrives in M4")
 
 
 def main() -> int:

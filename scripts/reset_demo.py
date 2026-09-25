@@ -1,4 +1,4 @@
-"""reset_demo (T-M2-16, docs/11 section 1): stop the backend, reset_dev, restart the backend, seed stage 1.
+"""reset_demo (docs/11 section 1): stop the backend, wipe agent state, reset_dev, restart, seed stage 1.
 
 NFR-005 TARGET: under 2 minutes (measured by TEST-DEMO-008 in M7; the duration is printed here).
 """
@@ -21,7 +21,14 @@ def main() -> int:
     data_dir = Path(env.get("BLOCKOS_DATA_DIR", r"C:\ProgramData\BlockOS"))
     rep = Report("reset_demo")
     rep.add("stop backend", "PASS", stop(data_dir))
+    from _agents import DEVICES, wipe
+
+    for device in DEVICES:  # a fresh chain invalidates every agent spool (new trust root)
+        rep.add(f"wipe agent state {device}", "PASS", wipe(device))
     code = reset_dev.main()
+    from _demo import forget_tokens
+
+    forget_tokens()
     rep.add("reset_dev", "PASS" if code == 0 else "FAIL", f"exit {code}")
     if code != 0:
         rep.print()

@@ -118,6 +118,9 @@ class Report:
         self.rows.append((check, result, detail))
 
     def print(self) -> None:
+        reconfigure = getattr(sys.stdout, "reconfigure", None)
+        if reconfigure is not None:  # Windows consoles default to cp1252; spec texts contain e.g. U+2192
+            reconfigure(encoding="utf-8", errors="replace")
         width = max([len(r[0]) for r in self.rows] + [5])
         print(f"\n== {self.title} ==")
         for check, result, detail in self.rows:
