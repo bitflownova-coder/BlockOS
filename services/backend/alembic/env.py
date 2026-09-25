@@ -7,8 +7,12 @@ from logging.config import fileConfig
 from pathlib import Path
 
 from alembic import context
+from app.pgdriver import prepare_libpq
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, pool
+
+prepare_libpq()  # before SQLAlchemy loads psycopg (Smart App Control, see app/pgdriver.py)
+
+from sqlalchemy import create_engine, pool  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(REPO_ROOT / ".env", override=False)

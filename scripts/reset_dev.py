@@ -12,13 +12,23 @@ import sys
 from pathlib import Path
 
 from _chain import start_node, stop_node
-from _common import DATABASES, REPO_ROOT, VENV_PY, Report, db_url_for, load_env, psycopg_dsn, run
+from _common import (
+    DATABASES,
+    REPO_ROOT,
+    VENV_PY,
+    Report,
+    db_url_for,
+    import_psycopg,
+    load_env,
+    psycopg_dsn,
+    run,
+)
 
 CLEARED_SUBDIRS = ("staging", "quarantine", "spool")
 
 
 def reset_databases(rep: Report, base: str) -> None:
-    import psycopg
+    psycopg = import_psycopg()
 
     try:
         with psycopg.connect(
@@ -51,7 +61,11 @@ def reset_databases(rep: Report, base: str) -> None:
             cwd=REPO_ROOT,
             timeout=300,
         )
-        rep.add(f"migrate {db}", "PASS" if proc.returncode == 0 else "FAIL", proc.stderr.strip()[-120:])
+        rep.add(
+            f"migrate {db}",
+            "PASS" if proc.returncode == 0 else "FAIL",
+            "head" if proc.returncode == 0 else proc.stderr.strip()[-160:],
+        )
 
 
 def clear_runtime(rep: Report, data_dir: Path) -> None:

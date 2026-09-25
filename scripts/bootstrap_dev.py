@@ -33,6 +33,7 @@ from _common import (
     VENV_PY,
     Report,
     db_url_for,
+    import_psycopg,
     is_elevated,
     load_env,
     psycopg_dsn,
@@ -133,7 +134,7 @@ def ensure_databases(rep: Report, env: dict[str, str]) -> None:
     if not base or "CHANGE_ME" in base:
         rep.add("databases", "BLOCKED", "set a real password in BLOCKOS_DB_URL (.env)")
         return
-    import psycopg
+    psycopg = import_psycopg()
 
     try:
         with psycopg.connect(

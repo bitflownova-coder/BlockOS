@@ -130,3 +130,13 @@ class Report:
     @property
     def failed(self) -> bool:
         return any(r[1] in ("FAIL", "BLOCKED") for r in self.rows)
+
+
+def import_psycopg():  # type: ignore[no-untyped-def]
+    """Import psycopg after selecting a driver that Windows Application Control allows."""
+    from app.pgdriver import prepare_libpq
+
+    prepare_libpq()
+    import psycopg
+
+    return psycopg

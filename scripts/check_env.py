@@ -22,6 +22,7 @@ from _common import (
     VENV_PY,
     Report,
     db_url_for,
+    import_psycopg,
     is_elevated,
     load_env,
     port_open,
@@ -108,7 +109,7 @@ def check_postgres(rep: Report, env: dict[str, str]) -> None:
         rep.add("postgresql", "FAIL", "BLOCKOS_DB_URL missing")
         return
     try:
-        import psycopg
+        psycopg = import_psycopg()
     except ImportError:
         rep.add("postgresql", "FAIL", "psycopg not installed in .venv")
         return
