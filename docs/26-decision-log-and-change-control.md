@@ -95,6 +95,14 @@ ACCEPTED / REJECTED — date — notes.
 
 The snapshot is `services/backend/openapi.json`. `scripts/check_interfaces` enforces it (OpenAPI == app, TS types == OpenAPI). Adding a new endpoint in a later milestone is not a change. Changing the shape or semantics of a frozen operation requires an ACCEPTED ADR.
 
+**Freeze record:** the 14 operations delivered in M3 were frozen on **2026-09-25 at the M3 exit**. They are:
+- API-AGENT-01/02
+- API-DEV-01…05 and 09
+- API-INGEST-03
+- API-ALR-01…05
+
+Two additive fields were also frozen: `VerificationRecordOut.userMessage` and `ReleaseDetailOut.readModelMatchesChain`. The snapshots are `services/backend/openapi.frozen-m2.json` and `openapi.frozen-m3.json`. `check_interfaces` ("frozen API contract (additive only)") fails the build when anything in a snapshot is removed or changed; new fields and operations are allowed, as docs/08 §8 permits.
+
 An **ACCEPTED** change to a frozen **contract** interface requires the complete cascade, in this order, within one change set:
 
 1. Modify the contract, together with its NatSpec.

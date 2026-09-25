@@ -132,28 +132,49 @@ flowchart LR
 | Task | Feature | Description | Depends | Acceptance criteria | Tests | Status |
 |---|---|---|---|---|---|---|
 | T-M3-01 | F-M3-01 | Verification engine complete (every code, precedence, earlier-signer manifests) + on-chain conformance | M2 | `evaluate()` == `verifySoftware` for every conformance fixture | TEST-CORE-023…027, 029…032, TEST-INT-010 | DONE |
-| T-M3-02 | (F-M5-01/02, pulled forward) | `blockos_core.hashchain` (genesis, eventHash, chain hash) + agent spool (the full docs/04 §6 schema) + a single-writer `AuditWriter` (one SQLite transaction per event). Merkle, the event JSON Schemas and the collectors stay in M5 | T-M3-01 | Genesis and chain vectors; `seq` contiguous, and the stored hashes recompute | TEST-CORE-006 | TODO |
-| T-M3-03 | F-M3-02 | Agent skeleton: `agent.toml` + environment + test override, device keystore, JSON-lines logging, device-signed API client, `blockos-agent enroll` and `status` | T-M3-02 | Encrypted keystore; signed request; fingerprint format; polls until APPROVED/REJECTED | TEST-AGENT-001 | TODO |
-| T-M3-04 | F-M3-03 | Migration 0003 (M3 subset of docs/04: `devices`, `enrollment_requests`, `installations`, `alerts`); device-signature auth (docs/08 §3); API-AGENT-01/02, API-DEV-01…05, 09; relayer `enrollDevice` + dev faucet (31337 only); indexer projections `DeviceEnrolled`, `DeviceUnenrolled`, `InstallationRecorded` | T-M3-03 | Approve → CONFIRMED only after the 4-part rule; `devices` chain columns from the indexer | TEST-API-060, 061 | TODO |
-| T-M3-05 | F-M3-04 | Gatekeeper: watch + filter + 2 s stability + manifest pairing; staging move, read-only, placeholder, locked-file retry; hashing; `evaluate()`; decision matrix; quarantine + `quarantine.json`; re-verify scheduler (60 s held, 30 s pending, block change, operator); VERIFICATION_RESULT events + VERIFICATION outbox items | T-M3-02, 03 | Installer state machine (docs/15 §6.5) exactly | TEST-AGENT-010…015, 017 | TODO |
-| T-M3-06 | F-M3-05 | `blockos install`: re-verify at a fresh block, launch by extension, `recordInstallation` with the device key, spool `installations` and `installed_releases`, INSTALL_EXECUTED; installations read model | T-M3-04, 05 | `InstallationRecorded` on chain with the right code and indexed into `installations` | TEST-AGENT-016, TEST-INT-011 | TODO |
-| T-M3-07 | F-M3-06 | Outbox uploader (VERIFICATION kind; EVENTS and BATCH arrive in M5); API-INGEST-03; alert engine ALR-01…09 (generated only for newly inserted rows); ALR-23 (FAIL-03); API-ALR-01…05; WS channels `alerts`, `verifications`, `devices` | T-M3-04, 05 | Alerts dedupe and auto-resolve per docs/16 §4 | TEST-API-090, 092, 093 | TODO |
-| T-M3-08 | F-M3-07 | Dashboard SCR-10 Device Enrolment, SCR-11 Alerts (basic), SCR-17 Verifications Log | T-M3-04, 07 | Per docs/09 for these screens | TEST-E2E-006 | TODO |
-| T-M3-09 | F-M3-08 | `scripts/rpc_proxy.py` + `chain_ctl` (state-preserving pause); FAIL-03 and FAIL-08 behaviour; read-model mismatch flag on release detail | T-M3-05…07 | NFR-011 and NFR-012 hold | TEST-FAIL-003, 008 | TODO |
-| T-M3-10 | F-M3-08 | `seed_demo` stages 0–5 with device enrolment; `demo_drop`; certify DEMO-2 (A+B), 3, 4, 5 | T-M3-06…09 | `certify_demo --demos 1,2,3,4,5` PASS | TEST-DEMO-002…005 | TODO |
+| T-M3-02 | (F-M5-01/02, pulled forward) | `blockos_core.hashchain` (genesis, eventHash, chain hash) + agent spool (the full docs/04 §6 schema) + a single-writer `AuditWriter` (one SQLite transaction per event). Merkle, the event JSON Schemas and the collectors stay in M5 | T-M3-01 | Genesis and chain vectors; `seq` contiguous, and the stored hashes recompute | TEST-CORE-006 | DONE |
+| T-M3-03 | F-M3-02 | Agent skeleton: `agent.toml` + environment + test override, device keystore, JSON-lines logging, device-signed API client, `blockos-agent enroll` and `status` | T-M3-02 | Encrypted keystore; signed request; fingerprint format; polls until APPROVED/REJECTED | TEST-AGENT-001 | DONE |
+| T-M3-04 | F-M3-03 | Migration 0003 (M3 subset of docs/04: `devices`, `enrollment_requests`, `installations`, `alerts`); device-signature auth (docs/08 §3); API-AGENT-01/02, API-DEV-01…05, 09; relayer `enrollDevice` + dev faucet (31337 only); indexer projections `DeviceEnrolled`, `DeviceUnenrolled`, `InstallationRecorded` | T-M3-03 | Approve → CONFIRMED only after the 4-part rule; `devices` chain columns from the indexer | TEST-API-060, 061 | DONE |
+| T-M3-05 | F-M3-04 | Gatekeeper: watch + filter + 2 s stability + manifest pairing; staging move, read-only, placeholder, locked-file retry; hashing; `evaluate()`; decision matrix; quarantine + `quarantine.json`; re-verify scheduler (60 s held, 30 s pending, block change, operator); VERIFICATION_RESULT events + VERIFICATION outbox items | T-M3-02, 03 | Installer state machine (docs/15 §6.5) exactly | TEST-AGENT-010…015, 017 | DONE |
+| T-M3-06 | F-M3-05 | `blockos install`: re-verify at a fresh block, launch by extension, `recordInstallation` with the device key, spool `installations` and `installed_releases`, INSTALL_EXECUTED; installations read model | T-M3-04, 05 | `InstallationRecorded` on chain with the right code and indexed into `installations` | TEST-AGENT-016, TEST-INT-011 | DONE |
+| T-M3-07 | F-M3-06 | Outbox uploader (VERIFICATION kind; EVENTS and BATCH arrive in M5); API-INGEST-03; alert engine ALR-01…09 (generated only for newly inserted rows); ALR-23 (FAIL-03); API-ALR-01…05; WS channels `alerts`, `verifications`, `devices` | T-M3-04, 05 | Alerts dedupe and auto-resolve per docs/16 §4 | TEST-API-090, 092, 093 | DONE |
+| T-M3-08 | F-M3-07 | Dashboard SCR-10 Device Enrolment, SCR-11 Alerts (basic), SCR-17 Verifications Log | T-M3-04, 07 | Per docs/09 for these screens | TEST-E2E-006 | DONE |
+| T-M3-09 | F-M3-08 | `scripts/rpc_proxy.py` + `chain_ctl` (state-preserving pause); FAIL-03 and FAIL-08 behaviour; read-model mismatch flag on release detail | T-M3-05…07 | NFR-011 and NFR-012 hold | TEST-FAIL-003, 008 | DONE |
+| T-M3-10 | F-M3-08 | `seed_demo` stages 0–5 with device enrolment; `demo_drop`; certify DEMO-2 (A+B), 3, 4, 5 | T-M3-06…09 | `certify_demo --demos 1,2,3,4,5` PASS | TEST-DEMO-002…005 | DONE |
+
+**M3 implementation notes (2026-09-25).** None of these is an architecture deviation, and none needs an ADR:
+- **T-M3-02 (pulled forward from F-M5-01/02):** the gatekeeper's events need the hash chain, so these arrive now:
+  - `blockos_core.hashchain`, whose TEST-CORE-006 vectors come from an independent stdlib-only generator (`scripts/vectors/gen_hashchain.py`);
+  - the spool;
+  - the single-writer AuditWriter.
+
+  Merkle, event JSON-Schema validation, collectors, sealing and anchoring stay in M5.
+- **T-M3-05:** operator re-stage (`blockos-agent status --restage`, docs/05 §4) is not in any M3 feature or test, so it is not implemented yet. It must be assigned in the M4/M5 breakdown. The same applies to `--retry-anchor`, `--export-spool` and `seal-now` (M5/M6).
+- **T-M3-05:** the DOWNGRADE user message names release sequences ("sequence 2 to 1"). `evaluate()` has no installed version string, so it cannot name versions the way the docs/05 example does ("NovaEditor from 1.1.0 to 1.0.0").
+- **T-M3-07:** API-INGEST-03 also carries `fileHash`, an additive field needed by `verification_results.file_hash` and the ALR-01/02/03 dedupe keys.
+- **T-M3-07:** ALR-01…09 apply to agent-sourced results only, because they describe an endpoint incident and their dedupe keys need a `deviceId`. An ad-hoc `POST /verify` by a user raises no endpoint alert.
+- **T-M3-07:** alert idempotency is achieved by generating alerts only for newly inserted `verification_results` rows. docs/16 §4.2's `details.sources` has no column in the `alerts` DDL, and none is needed.
+- **T-M3-07:** custody records for alert and enrolment actions are written by the CUSTODY-LOG writer in M6 (F-M6-02).
+- **T-M3-08/09 additive API fields:** `VerificationRecordOut.userMessage` (derived by `blockos_core.verification.user_message`, the single source) and `ReleaseDetailOut.readModelMatchesChain`, plus 14 new operations.
+- **Frozen-API guard:** `check_interfaces` compares against `services/backend/openapi.frozen-m2.json` and `openapi.frozen-m3.json` under the docs/08 §8 additive rule.
+- **T-M3-09 (FAIL-03):** with the chain unreachable, chain-writing endpoints accept the action as QUEUED. The relayer re-simulates before any send and submits in FIFO order on recovery. FAIL-03's batch assertions ("batches stay PENDING_ANCHOR / all ANCHORED") join TEST-FAIL-003 in M5, when batches exist.
+- **T-M3-10:** certification runs the real `blockos-agent run`. It watches a dedicated drop folder through an explicit `agent.test.toml` (docs/06 §9), never the operator's real Downloads; the live demo uses Downloads as specified.
+- **T-M3-10:** the demo agents keep the LOCAL-TEST-ONLY fixture keys re-encrypted with the fixture passphrase. LAB-PC-02 uses `<data dir>-LAB-PC-02`.
+- **T-M3-10:** `reset_demo` wipes agent spools (new trust root) and uninstalls the harmless NovaEditor demo app (docs/11 stage 0).
+- **T-M3-10:** baseline inventory at stage 0 is reported SKIPPED until the registry collector (F-M5-04).
 
 ## 6. M3–M8 — Features (refined at each milestone start)
 
 | Feature | Milestone | Description | Tests | Status |
 |---|---|---|---|---|
 | F-M3-01 | M3 | Verification engine complete (all codes, precedence, earlier-signer manifests) + on-chain conformance | TEST-CORE-023…027, 029…032, TEST-INT-010 | DONE |
-| F-M3-02 | M3 | Agent skeleton: config, keystore, `enroll`, logging, `status` | TEST-AGENT-001 | TODO |
-| F-M3-03 | M3 | Enrolment API, relayer `enrollDevice`, dev faucet, device projections, SCR-10 | TEST-API-060, 061 | TODO |
-| F-M3-04 | M3 | Gatekeeper: watch, stability, staging, decision matrix, quarantine, hold, pending-chain, re-verify | TEST-AGENT-010…015, 017 | TODO |
-| F-M3-05 | M3 | `blockos install` + `recordInstallation` + the installations projection | TEST-AGENT-016, TEST-INT-011 | TODO |
-| F-M3-06 | M3 | Verification-result ingest, alert engine (ALR-01…09), alerts API, WebSocket hub | TEST-API-090, 092, 093 | TODO |
-| F-M3-07 | M3 | SCR-11 (basic), SCR-17 | TEST-E2E-006 | TODO |
-| F-M3-08 | M3 | FAIL-03 and FAIL-08 behaviour and tests; `chain_ctl` and RPC proxy; seed stages 0–5 with devices; certify DEMO-2B … 5 | TEST-FAIL-003, 008, TEST-DEMO-002…005 | TODO |
+| F-M3-02 | M3 | Agent skeleton: config, keystore, `enroll`, logging, `status` | TEST-AGENT-001 | DONE |
+| F-M3-03 | M3 | Enrolment API, relayer `enrollDevice`, dev faucet, device projections, SCR-10 | TEST-API-060, 061 | DONE |
+| F-M3-04 | M3 | Gatekeeper: watch, stability, staging, decision matrix, quarantine, hold, pending-chain, re-verify | TEST-AGENT-010…015, 017 | DONE |
+| F-M3-05 | M3 | `blockos install` + `recordInstallation` + the installations projection | TEST-AGENT-016, TEST-INT-011 | DONE |
+| F-M3-06 | M3 | Verification-result ingest, alert engine (ALR-01…09), alerts API, WebSocket hub | TEST-API-090, 092, 093 | DONE |
+| F-M3-07 | M3 | SCR-11 (basic), SCR-17 | TEST-E2E-006 | DONE |
+| F-M3-08 | M3 | FAIL-03 and FAIL-08 behaviour and tests; `chain_ctl` and RPC proxy; seed stages 0–5 with devices; certify DEMO-2B … 5 | TEST-FAIL-003, 008, TEST-DEMO-002…005 | DONE |
 | F-M4-01 | M4 | Key management API and UI | TEST-API-020, 021 | TODO |
 | F-M4-02 | M4 | Publisher lifecycle API and UI (suspend, reinstate, revoke) | TEST-API-012, 014 | TODO |
 | F-M4-03 | M4 | `blockos-publish resign` | TEST-CLI-004 | TODO |
