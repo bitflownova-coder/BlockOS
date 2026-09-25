@@ -122,6 +122,20 @@ The snapshot is `services/backend/openapi.frozen-m5.json`. M5 also added fields 
 
 **Freeze record:** event schema version 1 was frozen on **2026-09-25 at the M5 exit**: the envelope and the 19 event types in `packages/blockos_core/schemas/events/*.v1.json`. `check_interfaces` ("event-schema drift") fails the build when a schema and the docs/16 §3 catalogue disagree. Any change follows the cascade below with a new schema version (v2), never an edit of a v1 file.
 
+**Freeze record:** the 16 operations delivered in M6 were frozen on **2026-09-26 at the M6 exit (gate PASS)**. They are:
+- API-AGENT-04 (spool export)
+- API-EXP-01…04 (explorer)
+- API-FOR-01…05, API-FOR-07/08/09 (investigations, findings, conclude, export)
+- API-RPT-01…03 (reports and verified download)
+
+The snapshot is `services/backend/openapi.frozen-m6.json`. M6 also added fields to earlier operations, all additive:
+- API-DASH-01: the CTI components and band, `auditIntegrity.lastRunId` and `failedAnchorBatches`
+- `/chain/status`: `custodyDeviceStatus`
+- forensic run event results: `eventType` and `occurredAt`
+- forensic batch results: the anchoring tx and block
+- run summaries: `spoolExport`
+- API-EXP-02/03: `labels`
+
 An **ACCEPTED** change to a frozen **contract** interface requires the complete cascade, in this order, within one change set:
 
 1. Modify the contract, together with its NatSpec.

@@ -242,7 +242,7 @@ M5 is PASS (elevated gate). The gap analysis at M6 start found 16 docs/08 operat
 | T-M6-07 | F-M6-08 | Explorer API-EXP-01…04: blocks, tx decoded against the frozen ABIs (functions, events, custom errors), events | M5 | A reverted tx shows its decoded custom error and BLK code | TEST-API-110 | DONE |
 | T-M6-08 | F-M6-05/06 | Trust-graph and provenance API assertions for the demo dataset | M4 | Nodes/edges match chain state | TEST-API-100, 101 | DONE |
 | T-M6-09 | F-M6-07 | Forensic screens SCR-12 (list), SCR-13 (workspace, stepper, findings, custody trail), SCR-14 (integrity view, proof dialog), SCR-15 (timeline incl. unmonitored intervals), SCR-19 (reports) | T-M6-03…05 | docs/09 screen specs incl. loading/empty/error/offline | TEST-E2E-010 | DONE |
-| T-M6-10 | F-M6-05/06/08/09 | SCR-06 complete, SCR-07 complete + SCR-08, SCR-09 complete (Recharts sparkline), SCR-18 Explorer, SCR-02 CTI + tiles, SCR-16 admin users | T-M6-06…08 | docs/09 specs | TEST-E2E-002…005, 020…023 | PARTIAL (SCR-06 Export PNG BLOCKED on ADR-002) |
+| T-M6-10 | F-M6-05/06/08/09 | SCR-06 complete, SCR-07 complete + SCR-08, SCR-09 complete (Recharts sparkline), SCR-18 Explorer, SCR-02 CTI + tiles, SCR-16 admin users | T-M6-06…08 | docs/09 specs | TEST-E2E-002…005, 020…023 | DONE |
 | T-M6-11 | F-M6-10 | Responsive (1280×720, 1024, 768) and chain-offline E2E; certify DEMO-7 Part B; `certify_demo --all`; gate | all | docs/13 M6 exit | TEST-E2E-030, 031, TEST-DEMO-007 (Part B) | DONE |
 
 **M6 implementation notes (2026-09-25):**
@@ -254,7 +254,7 @@ M5 is PASS (elevated gate). The gap analysis at M6 start found 16 docs/08 operat
 - **T-M6-07, explorer labels:** SCR-18 names known addresses from the read models; API-EXP-02/03 carry an additive `labels` map (publisher keys as KEY-A/B… in order of addition, device agents, the relayer, the contracts).
 - **T-M6-09, sitemap vs API roles:** docs/09 §3 lists SCR-14 as viewable by SYS, but API-FOR-06 (docs/08) allows only FOR and SEC; the backend is the enforcement point, so for SYS the route shows the standard error card. To be reconciled in docs (no code change needed).
 - **T-M6-09/10, additive API fields for the screens:** run event results carry `eventType`/`occurredAt` (SCR-14 table), the summary's `auditIntegrity` carries `lastRunId` and `failedAnchorBatches` (SCR-02 tile link), and forensic batch results carry the anchoring tx/block taken from the indexed `BatchAnchored` event (the on-chain Batch struct has no tx hash; the SCR-14 rows previously showed anchored batches as "not anchored").
-- **T-M6-10:** SCR-06 "Export PNG" is BLOCKED on ADR-002 (the documented React Flow approach needs `html-to-image`, which is not on the docs/14 §3 approved list). Recharts (approved) is pinned at 3.10.1.
+- **T-M6-10:** SCR-06 "Export PNG" was BLOCKED on ADR-002; ADR-002 was ACCEPTED on 2026-09-25 and the button now uses `html-to-image` 1.11.13 (pinned) with React Flow's documented fit-to-image approach; TEST-E2E-020 asserts a non-empty PNG download. Recharts (approved) is pinned at 3.10.1.
 - **T-M6-11, DEMO-7 Part B:** certification drives docs/11 steps 5–7 through the API over Part A's tampered evidence (selecting 7B runs 7A first); the same workflow in the UI is TEST-E2E-010. The certify test that guards "unimplemented demos are BLOCKED" now withdraws 7B from IMPLEMENTED, because every demo is implemented.
 
 ## 6. M3–M8 — Features (refined at each milestone start)
@@ -288,7 +288,7 @@ M5 is PASS (elevated gate). The gap analysis at M6 start found 16 docs/08 operat
 | F-M6-02 | M6 | CUSTODY-LOG writer, sealer and anchorer; custody actions across the API | TEST-API-083 | DONE |
 | F-M6-03 | M6 | Evidence reports (HTML + JSON) and download verification | TEST-API-120 | DONE |
 | F-M6-04 | M6 | Spool export and spool-assisted localisation | TEST-TAMPER-006 | DONE |
-| F-M6-05 | M6 | Trust Graph complete (SCR-06) | TEST-API-100, TEST-E2E-020 | PARTIAL (Export PNG, ADR-002) |
+| F-M6-05 | M6 | Trust Graph complete (SCR-06) | TEST-API-100, TEST-E2E-020 | DONE |
 | F-M6-06 | M6 | Provenance complete (SCR-07), SCR-08 | TEST-API-101, TEST-E2E-004, 021 | DONE |
 | F-M6-07 | M6 | Forensic screens SCR-12, 13, 14, 15, 19 | TEST-E2E-010 | DONE |
 | F-M6-08 | M6 | SCR-09 complete, SCR-18 Explorer | TEST-API-110, TEST-E2E-022, 023 | DONE |

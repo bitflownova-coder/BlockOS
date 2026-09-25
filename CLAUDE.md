@@ -5,7 +5,7 @@
 > Thesis: BlockOS establishes a blockchain-backed chain of trust from publisher → signing key → software → release → update → endpoint installation → subsequent forensic audit evidence.
 
 ## Current phase
-Development is in progress. M0, M1, M2, M3, M4 and M5 are PASS; the current milestone is recorded in the latest report in `docs/dev-log/`. Start a milestone only when the user explicitly approves entry to it.
+Development is in progress. M0, M1, M2, M3, M4, M5 and M6 are PASS; the current milestone is recorded in the latest report in `docs/dev-log/`. Start a milestone only when the user explicitly approves entry to it.
 
 ## Before doing anything in a session
 1. Read [`docs/README.md`](docs/README.md) §3, the glossary. It is the terminology source of truth.
