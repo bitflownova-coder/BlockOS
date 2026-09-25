@@ -162,9 +162,13 @@ class Anchorer:
         log.error("batch FAILED_ANCHOR", extra={"batchId": b["batch_id"], "code": code})
 
     def pending(self) -> list[dict[str, Any]]:
+        """Batches of the CURRENT epoch only: after re-enrolment the old epoch's key has lost the AGENT role, so its
+        unanchored batches can never be anchored and stay PENDING (forensics reports them NOT_ANCHORED)."""
+        epoch = int(self.spool.get("epoch", "0") or 0)
         with self.spool._lock:
             return [dict(r) for r in self.spool.db.execute(
-                "SELECT * FROM batches WHERE state IN ('PENDING_ANCHOR','FAILED_ANCHOR') ORDER BY epoch, first_seq")]  # fmt: skip
+                "SELECT * FROM batches WHERE state IN ('PENDING_ANCHOR','FAILED_ANCHOR') AND epoch = ?"
+                " ORDER BY first_seq", (epoch,))]  # fmt: skip
 
     def tick(self) -> list[str]:
         """Anchor due batches strictly in order. Returns the outcomes (for logs and tests)."""

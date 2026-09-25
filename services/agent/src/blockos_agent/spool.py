@@ -195,21 +195,27 @@ class Spool:
         return self.get("enrolment_status") == "APPROVED" and int(self.get("epoch", "0") or 0) >= 1
 
     def initialise_epoch(self, device_id: str, epoch: int, agent_address: str) -> None:
-        """First approval of this device key: seq restarts at 1 from the epoch's genesis (docs/06 section 8)."""
+        """Approval of this device key: seq restarts at 1 from the epoch's genesis (docs/06 sections 8 and 8.1).
+
+        Epoch 1 starts empty. A later epoch (re-enrolment after unenrollDevice) starts with SEQUENCE_RESET as its
+        first event, `previousEpoch` taken from the spool, or epoch - 1 for a reinstalled agent whose spool was lost.
+        A spool never moves to an older epoch (BLK-AGENT-002)."""
         with self.tx() as conn:
             existing = conn.execute("SELECT value FROM agent_state WHERE key = 'epoch'").fetchone()
-            if existing and int(existing["value"]) >= 1:
-                if int(existing["value"]) == epoch:
-                    return  # idempotent
-                raise BlockOSError(
-                    "BLK-AGENT-002",
-                    "the spool already holds another epoch; re-enrolment (SEQUENCE_RESET) is delivered in M5",
-                    {"spoolEpoch": int(existing["value"]), "chainEpoch": epoch},
-                )
+            previous = int(existing["value"]) if existing and existing["value"] else 0
+            if previous == epoch:
+                return  # idempotent
+            if previous > epoch:
+                raise BlockOSError("BLK-AGENT-002", "the spool holds a newer epoch than the chain",
+                                   {"spoolEpoch": previous, "chainEpoch": epoch})  # fmt: skip
             self.set_many(conn, {
                 "device_id": device_id, "epoch": str(epoch), "enrolment_status": "APPROVED",
-                "agent_address": agent_address, "last_seq": "0",
+                "agent_address": agent_address, "last_seq": "0", "last_anchored_seq": "0",
                 "last_chain_hash": to_hex(hashchain.genesis(device_id, epoch)),
+            })  # fmt: skip
+        if epoch > 1:
+            self.append_event("SEQUENCE_RESET", "agent", "HIGH", {
+                "previousEpoch": previous or epoch - 1, "newEpoch": epoch, "reason": "REENROLLED",
             })  # fmt: skip
 
     # -- AuditWriter -----------------------------------------------------------------------------------------

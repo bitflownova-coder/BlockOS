@@ -435,6 +435,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices/{device_id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Disable Device
+         * @description unenrollDevice through the relayer (FAIL-12). The chain revokes the agent's AGENT role; the indexer then sets
+         *     lifecycle DISABLED. Re-enrolment needs a new agent key and gives epoch + 1 (docs/06 section 8.1).
+         */
+        post: operations["apiDev06DisableDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices/{device_id}/heartbeats": {
         parameters: {
             query?: never;
@@ -1339,6 +1360,10 @@ export interface components {
             lastAnchoredSeq: number | null;
             /** Lastingestedseq */
             lastIngestedSeq: number | null;
+            /** Unmonitored */
+            unmonitored?: {
+                [key: string]: unknown;
+            }[];
         };
         /** CtiOut */
         CtiOut: {
@@ -1383,6 +1408,13 @@ export interface components {
             device: components["schemas"]["DeviceOut"];
             /** Epochs */
             epochs: components["schemas"]["DeviceEpochOut"][];
+        };
+        /** DeviceDisableBody */
+        DeviceDisableBody: {
+            /** Confirmdeviceid */
+            confirmDeviceId: string;
+            /** Reason */
+            reason: string;
         };
         /** DeviceEpochOut */
         DeviceEpochOut: {
@@ -4824,6 +4856,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeviceDetailOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    apiDev06DisableDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceDisableBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainActionOut"];
                 };
             };
             /** @description Unauthorized */

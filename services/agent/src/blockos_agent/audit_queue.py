@@ -66,7 +66,8 @@ class AuditWriter:
     def depth(self) -> int:
         return self.queue.qsize()
 
-    def _write(self, item: PendingEvent) -> None:
+    def _write(self, item: PendingEvent) -> bool:
+        """False only for a spool write failure (the item is re-queued; no seq was committed)."""
         try:
             self.spool.append_event(
                 item.event_type, item.source, item.severity, item.payload, item.occurred_at
@@ -75,19 +76,32 @@ class AuditWriter:
             self.rejected += 1
             log.error("event rejected by schema", extra={"code": "BLK-AGENT-005", "eventType": item.event_type,
                                                          "error": str(exc)})  # fmt: skip
-        except BlockOSError as exc:  # spool write failure: re-queue (no seq was committed)
+        except BlockOSError as exc:
             self.write_failures += 1
             log.error("spool write failed; event re-queued", extra={"code": exc.code})
             self.queue.put(item)
+            return False
+        return True
 
     def run(self, stop: threading.Event) -> None:
+        backoff = 0.0
         while not (stop.is_set() and self.queue.empty()):
             try:
                 item = self.queue.get(timeout=0.2)
             except queue.Empty:
                 continue
-            if item is not None:
-                self._write(item)
+            if item is None:
+                continue
+            if self._write(item):
+                backoff = 0.0
+                continue
+            backoff = min(
+                max(backoff * 2, 0.5), 5.0
+            )  # a failing spool (disk full, locked) is retried, not spun on
+            if stop.wait(backoff):
+                log.error("stopping with events not chained", extra={"code": "BLK-AGENT-006",
+                                                                     "count": self.queue.qsize()})  # fmt: skip
+                return
 
     def start(self, stop: threading.Event) -> None:
         self._thread = threading.Thread(target=self.run, args=(stop,), name="audit-writer", daemon=True)

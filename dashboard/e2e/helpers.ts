@@ -13,6 +13,7 @@ export interface E2EState {
   deviceId: string;
   resultId: string;
   stagingId: string;
+  disposableDeviceId: string;
 }
 
 export function state(): E2EState {

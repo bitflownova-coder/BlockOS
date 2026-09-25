@@ -21,6 +21,7 @@ from blockos_core.hashing import keccak_text, to_hex
 from sqlalchemy.engine import Connection
 from web3 import Web3
 
+from ..alerts import raise_alert
 from ..db import Database, execute, must, one
 from .service import ChainService
 
@@ -217,11 +218,14 @@ class Indexer:
                           " revoked_by = :actor, last_event_block = :b WHERE release_key = :k",
                     ts=ts, r=a["reason"], actor=a["actor"], b=block, k=a["releaseKey"])  # fmt: skip
         elif event == "DeviceEnrolled":
+            prior = one(conn, "SELECT epoch FROM devices WHERE device_id = :d", d=a["deviceId"])
             execute(conn, "INSERT INTO devices (device_id, lifecycle_status, epoch, agent_address, enrolled_at,"
                           " enrolled_tx_hash) VALUES (:d, 'ACTIVE', :e, :a, :ts, :tx) ON CONFLICT (device_id) DO UPDATE"
                           " SET lifecycle_status = 'ACTIVE', epoch = :e, agent_address = :a, enrolled_at = :ts,"
                           " enrolled_tx_hash = :tx, disabled_at = NULL, disabled_tx_hash = NULL",
                     d=a["deviceId"], e=int(a["epoch"]), a=a["agent"], ts=ts, tx=tx)  # fmt: skip
+            if prior is not None and 0 < int(prior["epoch"]) < int(a["epoch"]):
+                self._new_epoch(conn, a["deviceId"], int(a["epoch"]))
         elif event == "DeviceUnenrolled":
             execute(conn, "UPDATE devices SET lifecycle_status = 'DISABLED', disabled_at = :ts, disabled_tx_hash = :tx"
                           " WHERE device_id = :d AND epoch = :e", d=a["deviceId"], e=int(a["epoch"]), ts=ts, tx=tx)  # fmt: skip
@@ -241,6 +245,18 @@ class Indexer:
                           "'PENDING_ANCHOR','FAILED_ANCHOR') THEN 'ANCHORED' ELSE state END"
                           " WHERE batch_id = :bid AND merkle_root = :root",
                     tx=tx, b=block, ts=ts, bid=a["batchId"], root=a["merkleRoot"])  # fmt: skip
+
+    def _new_epoch(self, conn: Connection, device_id: str, epoch: int) -> None:
+        """Re-enrolment (docs/06 section 8.1): sequences restart at 1, so the per-epoch read-model columns reset,
+        and ALR-15 is raised (it dedupes with the agent's SEQUENCE_RESET event on `{deviceId}|{epoch}`)."""
+        execute(conn, "UPDATE devices SET last_ingested_seq = NULL, last_reported_seq = NULL,"
+                      " last_reported_batch_id = NULL, health_status = 'UNKNOWN', collectors = '{}'::jsonb"
+                      " WHERE device_id = :d", d=device_id)  # fmt: skip
+        raise_alert(conn, rule="ALR-15", severity="HIGH",
+                    title=f"Agent re-enrolled / sequence reset: {device_id} epoch {epoch}",
+                    description=f"{device_id} was enrolled again on chain as epoch {epoch}; its audit sequence restarts"
+                                " at 1. Review why the previous epoch ended.",
+                    dedupe_key=f"{device_id}|{epoch}", device_id=device_id)  # fmt: skip
 
     @staticmethod
     def _managed_software(conn: Connection, device_id: str, release_key: str, ts: datetime) -> None:

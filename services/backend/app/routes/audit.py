@@ -45,6 +45,7 @@ Viewers = Annotated[
 ]
 ProofViewers = Annotated[User, Depends(require_roles("FORENSIC_INVESTIGATOR", "SECURITY_ADMINISTRATOR"))]
 MAX_EVENTS = 200
+CONTINUITY_REPEAT = 3  # ALR-22 (b): BLK-INGEST-002 repeated x3
 
 
 def last_ingested(conn: Connection, device_id: str, epoch: int) -> int:
@@ -71,9 +72,49 @@ def ingest_events(body: IngestEvents, signed: Signed, request: Request) -> Any:
     seqs = [e.seq for e in body.events]
     if seqs != list(range(seqs[0], seqs[0] + len(seqs))):
         raise BlockOSError("BLK-INGEST-002", "events must be ascending and contiguous")
+    new_envs: list[dict[str, Any]] = []
+    try:
+        result = _ingest(body, signed, request, new_envs)
+    except BlockOSError as exc:
+        if exc.code == "BLK-INGEST-002":
+            _continuity_violation(request, body.device_id, body.epoch, exc)
+        raise
+    violations(request).pop((body.device_id, body.epoch), None)
+    return result
+
+
+def violations(request: Request) -> dict[tuple[str, int], int]:
+    """Consecutive BLK-INGEST-002 refusals per (device, epoch), for ALR-22 (b). Reset by a successful ingest."""
+    state = request.app.state
+    if not hasattr(state, "ingest_violations"):
+        state.ingest_violations = {}
+    return state.ingest_violations  # type: ignore[no-any-return]
+
+
+def _continuity_violation(request: Request, device_id: str, epoch: int, exc: BlockOSError) -> None:
+    counts = violations(request)
+    counts[(device_id, epoch)] = counts.get((device_id, epoch), 0) + 1
+    if counts[(device_id, epoch)] < CONTINUITY_REPEAT:
+        return
+    seq = int(exc.details.get("lastIngestedSeq", 0)) + 1
+    with (
+        request.app.state.db.engine.begin() as conn
+    ):  # the refused request rolled back; the alert commits alone
+        alert, created = raise_alert(
+            conn, rule="ALR-22", severity="HIGH", title=f"Audit sequence gap/conflict from {device_id} at seq {seq}",
+            description=f"Ingest continuity was violated {counts[(device_id, epoch)]} times in a row: {exc.message}.",
+            dedupe_key=f"{device_id}|{epoch}|{seq}", device_id=device_id, error_code="BLK-INGEST-002",
+        )  # fmt: skip
+    request.app.state.hub.publish(
+        "alerts", "alert.created" if created else "alert.updated", alert_json(alert)
+    )
+
+
+def _ingest(
+    body: IngestEvents, signed: SignedRequest, request: Request, new_envs: list[dict[str, Any]]
+) -> Any:
     hub = request.app.state.hub
     accepted = duplicates = 0
-    new_envs: list[dict[str, Any]] = []
     with request.app.state.db.engine.begin() as conn:
         device = require_active_device(conn, signed)
         if body.epoch > int(device["epoch"]):
@@ -140,6 +181,13 @@ def ingest_events(body: IngestEvents, signed: Signed, request: Request) -> Any:
                 d=body.device_id,
             )
         changed = on_ingested_events(conn, body.device_id, body.epoch, new_envs) if conflict is None else []
+        if conflict is None and accepted:  # ALR-22 (b) auto-resolves when ingest catches up
+            for row in rows(conn, "UPDATE alerts SET status = 'RESOLVED', resolved_at = now(), resolution = :r"
+                                  " WHERE rule = 'ALR-22' AND status IN ('OPEN','ACKNOWLEDGED') AND device_id = :d"
+                                  " AND error_code = 'BLK-INGEST-002' AND split_part(dedupe_key, '|', 2) = :e"
+                                  " AND split_part(dedupe_key, '|', 3)::bigint <= :s RETURNING *",
+                            r=f"auto: ingest caught up to seq {last}", d=body.device_id, e=str(body.epoch), s=last):  # fmt: skip
+                changed.append((row, "alert.updated"))
     if conflict is not None:  # committed (the alert), then refused (docs/25 BLK-INGEST-008)
         hub.publish("alerts", "alert.created", alert_json(conflict))
         raise BlockOSError(

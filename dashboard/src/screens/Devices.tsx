@@ -2,10 +2,12 @@
 // "last anchored (chain)" is a fresh chain read and shows ⧗ when the chain is unreachable.
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import type { Schemas } from "../api/client";
+import { api, newIdempotencyKey, type Schemas } from "../api/client";
 import { useDevice, useDeviceSoftware, useDevices, useHeartbeats } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
-import { Card, Empty, ErrorCard, HashText, Skeleton, StatusBadge } from "../components/ui";
+import { ChainActionModal } from "../components/ChainActionModal";
+import { useChainOffline } from "../components/Layout";
+import { Card, Empty, ErrorCard, HashText, Modal, Skeleton, StatusBadge } from "../components/ui";
 import { localTime } from "../domain/format";
 import { can } from "../domain/permissions";
 
@@ -86,11 +88,32 @@ function DeviceDetail({ id }: { id: string }) {
   const role = session!.user.role;
   const detail = useDevice(id);
   const beats = useHeartbeats(id, can.viewHeartbeats(role));
+  const offline = useChainOffline();
+  const [confirming, setConfirming] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [reason, setReason] = useState("");
+  const [disabling, setDisabling] = useState(false);
   if (detail.isPending) return <Skeleton rows={4} />;
   if (detail.isError) return <ErrorCard error={detail.error} onRetry={() => void detail.refetch()} />;
   const { device, collectors, continuity, epochs } = detail.data;
   return (
-    <Card title={`Detail: ${device.deviceId}`}>
+    <Card
+      title={`Detail: ${device.deviceId}`}
+      actions={
+        can.disableDevice(role) &&
+        device.lifecycleStatus === "ACTIVE" && (
+          <button
+            type="button"
+            className="rounded bg-red-700 px-3 py-1 text-xs text-white disabled:opacity-40"
+            disabled={offline}
+            title={offline ? "Blockchain offline: chain writes are unavailable" : undefined}
+            onClick={() => setConfirming(true)}
+          >
+            Disable device
+          </button>
+        )
+      }
+    >
       <div className="space-y-3 text-sm" data-testid="device-detail">
         <div data-testid="collector-matrix" className="flex flex-wrap items-center gap-2">
           <span className="font-medium">Collectors:</span>
@@ -134,6 +157,56 @@ function DeviceDetail({ id }: { id: string }) {
         </div>
         <Inventory id={device.deviceId} />
       </div>
+      {confirming && (
+        <Modal title={`Disable ${device.deviceId}`} onClose={() => setConfirming(false)}>
+          <p className="text-sm">
+            Unenrols the device on chain and revokes its agent key. The agent can no longer anchor;
+            re-enrolment needs a new key and starts epoch {device.epoch + 1}. Type the device id to confirm.
+          </p>
+          <input
+            name="confirmDeviceId"
+            className="mt-3 w-full rounded border px-2 py-1 font-mono"
+            placeholder={device.deviceId}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+          />
+          <textarea
+            name="reason"
+            className="mt-2 w-full rounded border p-2 text-sm"
+            placeholder="Reason (required)"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          <div className="mt-3 flex justify-end">
+            <button
+              type="button"
+              className="rounded bg-red-700 px-3 py-1.5 text-sm text-white disabled:opacity-40"
+              disabled={typed !== device.deviceId || !reason.trim()}
+              onClick={() => {
+                setConfirming(false);
+                setDisabling(true);
+              }}
+            >
+              Continue
+            </button>
+          </div>
+        </Modal>
+      )}
+      {disabling && (
+        <ChainActionModal
+          title="Disable device"
+          contractCall={`AuditAnchor.unenrollDevice(${device.deviceId})`}
+          onSubmit={() =>
+            api<Schemas["ChainActionOut"]>(`/devices/${encodeURIComponent(device.deviceId)}/disable`, {
+              method: "POST",
+              idempotencyKey: newIdempotencyKey(),
+              body: { confirmDeviceId: typed, reason },
+            })
+          }
+          onConfirmed={() => void detail.refetch()}
+          onClose={() => setDisabling(false)}
+        />
+      )}
     </Card>
   );
 }

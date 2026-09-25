@@ -62,6 +62,11 @@ class EnrollmentRejectBody(ApiModel):
     reason: str = Field(min_length=1, max_length=500)
 
 
+class DeviceDisableBody(ApiModel):
+    confirm_device_id: str = Field(min_length=1, max_length=31)
+    reason: str = Field(min_length=1, max_length=500)
+
+
 def request_json(r: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": str(r["id"]), "deviceId": r["device_id"], "agentAddress": Web3.to_checksum_address(r["agent_address"]),
@@ -285,6 +290,17 @@ def get_device(device_id: str, user: DeviceReader, request: Request) -> Any:
         entry["enrolledAt" if h["event_name"] == "DeviceEnrolled" else "unenrolledAt"] = ts(
             h["block_timestamp"]
         )
+    with (
+        request.app.state.db.engine.connect() as conn
+    ):  # docs/17 FAIL-04: agent restarts = unmonitored intervals
+        restarts = rows(conn, "SELECT s.epoch, s.seq, s.occurred_at AS started_at, p.occurred_at AS last_event_at,"
+                              " p.event_type AS last_event_type, (s.payload->>'previousShutdownClean')::boolean AS clean"
+                              " FROM audit_events s JOIN audit_events p ON p.device_id = s.device_id"
+                              " AND p.epoch = s.epoch AND p.seq = s.seq - 1 WHERE s.device_id = :d"
+                              " AND s.event_type = 'AGENT_STARTED' ORDER BY s.epoch, s.seq", d=device_id)  # fmt: skip
+    unmonitored = [{"epoch": r["epoch"], "from": ts(r["last_event_at"]), "to": ts(r["started_at"]),
+                    "afterSeq": r["seq"] - 1, "cleanStop": r["last_event_type"] == "AGENT_STOPPED" and bool(r["clean"])}
+                   for r in restarts]  # fmt: skip
     reported, ingested = device["last_reported_seq"], int(device["last_ingested_seq"] or 0)
     gaps = ([{"epoch": device["epoch"], "fromSeq": ingested + 1, "toSeq": int(reported), "kind": "NOT_INGESTED"}]
             if reported is not None and int(reported) > ingested else [])  # fmt: skip
@@ -312,9 +328,31 @@ def get_device(device_id: str, user: DeviceReader, request: Request) -> Any:
             "lastIngestedSeq": device["last_ingested_seq"],
             "lastAnchoredSeq": last_anchored,
             "gaps": gaps,
+            "unmonitored": unmonitored,
         },
         "chainState": chain_state,
     }
+
+
+@router.post(
+    "/devices/{device_id}/disable",
+    status_code=202,
+    operation_id="apiDev06DisableDevice",
+    response_model=ChainActionOut,
+    responses=ERROR_RESPONSES,
+)
+def disable_device(device_id: str, body: DeviceDisableBody, user: SysAdmin, request: Request) -> Any:
+    """unenrollDevice through the relayer (FAIL-12). The chain revokes the agent's AGENT role; the indexer then sets
+    lifecycle DISABLED. Re-enrolment needs a new agent key and gives epoch + 1 (docs/06 section 8.1)."""
+    if body.confirm_device_id != device_id:
+        raise BlockOSError("BLK-DB-007", "confirmDeviceId must repeat the deviceId")
+    with request.app.state.db.engine.connect() as conn:
+        device = must(one(conn, "SELECT * FROM devices WHERE device_id = :d", d=device_id), "device")
+    if device["lifecycle_status"] != "ACTIVE" or device["is_virtual"]:
+        raise BlockOSError("BLK-ANCHOR-012", f"device is {device['lifecycle_status']}")
+    params = {"deviceId": device_id, "epoch": int(device["epoch"]), "reason": body.reason}
+    return request.app.state.relayer.enqueue("unenrollDevice", params, idempotency_key(request), user.id,
+                                             correlation_id(request))  # fmt: skip
 
 
 @router.get(

@@ -136,7 +136,7 @@ def test_api_090_dedupe_idempotency_and_auto_resolve(api: Api) -> None:
     (held,) = alerts(api, rule="ALR-08")
     assert (
         held["status"] == "RESOLVED"
-        and held["resolution"] == "installer TRUSTED"
+        and held["resolution"] == "auto: installer TRUSTED"
         and held["resolvedBy"] is None
     )
 

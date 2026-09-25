@@ -69,6 +69,11 @@ def _device_enrolled(svc: ChainService, p: dict[str, Any], block: int) -> bool:
     return bool(dev[0]) and str(dev[2]).lower() == p["agent"].lower() and int(dev[3]) == 0  # ACTIVE
 
 
+def _device_unenrolled(svc: ChainService, p: dict[str, Any], block: int) -> bool:
+    dev = svc.reader().call("AuditAnchor", "getDevice", ids.to_bytes32(p["deviceId"]), block=block)
+    return bool(dev[0]) and int(dev[3]) == 1 and int(dev[4]) == int(p["epoch"])  # UNENROLLED, same epoch
+
+
 def _publisher_status(expected: int) -> Callable[[ChainService, dict[str, Any], int], bool]:
     def check(svc: ChainService, p: dict[str, Any], block: int) -> bool:
         pub = svc.reader().call(
@@ -132,6 +137,10 @@ ACTIONS: dict[str, ActionSpec] = {
     "enrollDevice": ActionSpec(
         "AuditAnchor", "enrollDevice", "DeviceEnrolled",
         lambda p: [ids.to_bytes32(p["deviceId"]), Web3.to_checksum_address(p["agent"])], _device_enrolled,
+    ),
+    "unenrollDevice": ActionSpec(
+        "AuditAnchor", "unenrollDevice", "DeviceUnenrolled", lambda p: [ids.to_bytes32(p["deviceId"])],
+        _device_unenrolled,
     ),
 }  # fmt: skip
 
@@ -327,6 +336,10 @@ class Relayer:
         with self.db.engine.begin() as conn:
             execute(conn, "UPDATE enrollment_requests SET status = 'APPROVED', decided_at = now()"
                           " WHERE id = :id AND status = 'PENDING_ENROLMENT'", id=params["requestId"])  # fmt: skip
+            # a re-enrolled device (new epoch) now runs the approved request's key and host metadata
+            execute(conn, "UPDATE devices d SET key_fingerprint = r.key_fingerprint, hostname = r.hostname,"
+                          " os_version = r.os_version, agent_version = r.agent_version FROM enrollment_requests r"
+                          " WHERE r.id = :id AND d.device_id = r.device_id", id=params["requestId"])  # fmt: skip
         self.publish(
             "devices", "device.enrollment", {"deviceId": params["deviceId"], "status": "APPROVED"}, None
         )

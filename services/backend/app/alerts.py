@@ -54,6 +54,8 @@ VERDICT_RULES: dict[str, VerdictRule] = {
 }  # fmt: skip
 HELD_RESOLVING_STATES = ("TRUSTED", "QUARANTINED", "INSTALLING", "INSTALLED", "INSTALL_FAILED")
 
+AUTO = "auto: "  # prefix of every system resolution (docs/16 section 4.3)
+
 
 def alert_json(r: dict[str, Any]) -> dict[str, Any]:
     return {
@@ -99,7 +101,9 @@ def raise_alert(conn: Connection, *, rule: str, severity: str, title: str, descr
 
 def auto_resolve(conn: Connection, rule: str, resolution: str, *, dedupe_key: str | None = None,
                  dedupe_prefix: str | None = None) -> list[dict[str, Any]]:  # fmt: skip
-    """Resolve active alerts of a rule (system action: resolved_by stays NULL)."""
+    """Resolve active alerts of a rule (system action: resolved_by stays NULL, resolution "auto: <condition>",
+    docs/16 section 4.3). The CUSTODY_ACTION with actor `system` is written by the CUSTODY-LOG writer (M6)."""
+    resolution = resolution if resolution.startswith(AUTO) else AUTO + resolution
     return rows(
         conn,
         "UPDATE alerts SET status = 'RESOLVED', resolved_at = now(), resolution = :res WHERE rule = :rule"

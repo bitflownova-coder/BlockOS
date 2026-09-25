@@ -5,12 +5,14 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 
 import pytest
 from blockos_agent.audit_queue import AuditWriter
 from blockos_agent.faults import InjectedFault
 from blockos_agent.spool import Spool
 from blockos_core import hashchain
+from blockos_core.errors import BlockOSError
 from blockos_core.events import EventSchemaError, event_types, validate_envelope
 
 from .conftest import DEVICE
@@ -95,3 +97,43 @@ def test_overflow_drops_only_file_events_and_counts_them(spool: Spool) -> None:
     writer.drain()
     stop.set()
     assert [json.loads(r["canonical_json"])["eventType"] for r in spool.events(1)][-1] == "AGENT_STOPPED"
+
+
+class FlakySpool:
+    """append_event fails `failures` times (BLK-AGENT-006, e.g. a locked or full disk), then succeeds."""
+
+    def __init__(self, failures: int) -> None:
+        self.failures = failures
+        self.attempts = 0
+        self.written: list[str] = []
+
+    def append_event(self, event_type: str, *_: object) -> None:
+        self.attempts += 1
+        if self.attempts <= self.failures:
+            raise BlockOSError("BLK-AGENT-006", "spool write failed")
+        self.written.append(event_type)
+
+
+def test_spool_write_failure_is_retried_with_backoff_not_spun() -> None:
+    flaky = FlakySpool(failures=2)
+    writer = AuditWriter(flaky)  # type: ignore[arg-type]
+    stop = threading.Event()
+    writer.start(stop)
+    writer.submit("FILE_DELETED", "watchdog", "WARNING", _file_payload(1))
+    deadline = time.monotonic() + 5
+    while not flaky.written and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert flaky.written == ["FILE_DELETED"] and flaky.attempts == 3  # 0.5 s + 1 s backoff, then chained
+    assert writer.write_failures == 2
+
+    dead = FlakySpool(failures=10**9)
+    writer = AuditWriter(dead)  # type: ignore[arg-type]
+    stop = threading.Event()
+    writer.start(stop)
+    writer.submit("FILE_DELETED", "watchdog", "WARNING", _file_payload(2))
+    time.sleep(1.2)
+    assert dead.attempts <= 3  # a busy loop would have made thousands of attempts
+    stop.set()
+    assert writer._thread is not None
+    writer._thread.join(timeout=6)
+    assert not writer._thread.is_alive()  # stopping with a dead spool exits (BLK-AGENT-006 logged)

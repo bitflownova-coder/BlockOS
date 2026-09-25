@@ -58,6 +58,7 @@ export const can = {
   approveRelease: (role: Role) => role === "SECURITY_ADMINISTRATOR",
   revokeRelease: (role: Role) => role === "SECURITY_ADMINISTRATOR",
   decideEnrolment: (role: Role) => role === "SYSTEM_ADMINISTRATOR",
+  disableDevice: (role: Role) => role === "SYSTEM_ADMINISTRATOR",
   acknowledgeAlert: (role: Role) => role === "SECURITY_ADMINISTRATOR" || role === "SYSTEM_ADMINISTRATOR",
   resolveAlert: (role: Role) => role === "SECURITY_ADMINISTRATOR",
   viewHeartbeats: (role: Role) => role === "SYSTEM_ADMINISTRATOR",

@@ -50,10 +50,14 @@ class Endpoint:
                 break
 
 
-def endpoint(api: Api, tmp_path: Path, device_id: str = "LAB-PC-01") -> Endpoint:
-    key = enrol_device(api, device_id)
-    cfg = AgentConfig(device_id, tmp_path / f"agent-{device_id}", [tmp_path / "dl"], "http://127.0.0.1:8545",
-                      "http://testserver", api.chain.deployments_path, "x", timings=Timings())  # fmt: skip
+def endpoint(api: Api, tmp_path: Path, device_id: str = "LAB-PC-01", key: bytes | None = None,
+             data_name: str | None = None) -> Endpoint:  # fmt: skip
+    """An enrolled agent. `key` reuses an already-approved key (re-enrolment); `data_name` picks the spool folder
+    (a new folder models a reinstalled agent whose spool was lost)."""
+    key = key or enrol_device(api, device_id)
+    cfg = AgentConfig(device_id, tmp_path / (data_name or f"agent-{device_id}"), [tmp_path / "dl"],
+                      "http://127.0.0.1:8545", "http://testserver", api.chain.deployments_path, "x",
+                      timings=Timings())  # fmt: skip
     cfg.ensure_dirs()
     spool = Spool(cfg.spool_path)
     epoch = int(api.sql("SELECT epoch FROM devices WHERE device_id = :d", d=device_id)[0]["epoch"])

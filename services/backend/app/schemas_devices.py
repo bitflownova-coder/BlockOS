@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from pydantic import Field
+
 from .schemas import Out
 
 
@@ -66,6 +68,9 @@ class ContinuityOut(Out):
     last_ingested_seq: int | None
     last_anchored_seq: int | None
     gaps: list[dict[str, Any]]
+    unmonitored: list[dict[str, Any]] = Field(
+        default_factory=list
+    )  # M5 (additive): agent-down intervals, docs/17 FAIL-04
 
 
 class DeviceDetailOut(Out):

@@ -89,9 +89,13 @@ def main() -> int:
                        "usb": "ENABLED", "process": "DISABLED_NO_PRIVILEGE", "registry": "ENABLED"},
         "counters": {"queueDepth": 0, "outboxDepth": 0, "overflowDropped": 0, "pendingAnchor": 0},
     })  # fmt: skip
+    disposable = f"E2E-DIS-{suffix}"  # disabled by the SCR-09 spec (API-DEV-06); nothing else uses it
+    rows, _epoch = enrol_device(disposable, bytes(Account.create().key))
+    if any(r[1] != "PASS" for r in rows):
+        raise SystemExit(f"e2e setup: disposable device enrolment failed: {rows}")
     print(json.dumps({"publisherId": publisher, "softwareId": software, "releaseKey": release_key,
                       "signer": address_of(key), "deviceId": device_id, "resultId": result.result_id,
-                      "stagingId": staging_id}))  # fmt: skip
+                      "stagingId": staging_id, "disposableDeviceId": disposable}))  # fmt: skip
     return 0
 
 

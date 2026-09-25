@@ -103,7 +103,7 @@ def test_int_020_reevaluation_trust_category_alr10_and_restore(api: Api) -> None
     settle(api, f"/releases/{rk}/approve")
     row = wait_row(api, "TRUSTED")
     (alert,) = alr10(api)
-    assert alert["status"] == "RESOLVED" and alert["resolution"].startswith("trust restored at block ")
+    assert alert["status"] == "RESOLVED" and alert["resolution"].startswith("auto: trust restored at block ")
 
     # PublisherSuspended -> PUBLISHER_SUSPENDED (a new ALR-10), reinstate -> resolved
     settle(api, "/publishers/PUB-001/suspend")

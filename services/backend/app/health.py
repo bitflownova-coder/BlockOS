@@ -166,10 +166,11 @@ class HealthMonitor:
                             r=f"auto: ingest caught up to seq {ingested}", d=device_id):  # fmt: skip
                 changed.append((row, "alert.updated"))
             return
-        since = one(conn, "SELECT min(received_at) AS t FROM heartbeats h WHERE device_id = :d AND received_at >"
-                          " COALESCE((SELECT max(received_at) FROM heartbeats WHERE device_id = :d"
+        since = one(conn, "SELECT min(received_at) AS t FROM heartbeats h WHERE device_id = :d"
+                          " AND (payload->>'epoch')::int = :e AND received_at > COALESCE((SELECT max(received_at)"
+                          " FROM heartbeats WHERE device_id = :d AND (payload->>'epoch')::int = :e"
                           " AND (payload->>'lastSeq')::bigint <= :i), '-infinity')",
-                    d=device_id, i=ingested)  # fmt: skip
+                    d=device_id, e=epoch, i=ingested)  # fmt: skip
         started = since["t"] if since else None
         if started is None or datetime.now(UTC) - started < timedelta(seconds=GAP_PERSIST_S):
             return

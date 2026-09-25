@@ -36,3 +36,26 @@ test("SCR-09 hides the heartbeat history from the forensic investigator", async 
   await expect(page.getByTestId("device-detail")).toBeVisible();
   await expect(page.getByTestId("heartbeat-strip")).toHaveCount(0);
 });
+
+test("SCR-09 Disable device: typed confirmation, unenrollDevice confirmed on chain, lifecycle DISABLED", async ({
+  page,
+}) => {
+  const s = state();
+  await login(page, "sysadmin");
+  await page.goto(`/devices/${s.disposableDeviceId}`);
+  const detail = page.getByTestId("device-detail");
+  await expect(detail).toBeVisible();
+  await page.getByRole("button", { name: "Disable device" }).click();
+  const proceed = page.getByRole("button", { name: "Continue" });
+  await page.locator("input[name=confirmDeviceId]").fill("WRONG-ID");
+  await page.locator("textarea[name=reason]").fill("e2e: agent reinstalled");
+  await expect(proceed).toBeDisabled();
+  await page.locator("input[name=confirmDeviceId]").fill(s.disposableDeviceId);
+  await proceed.click();
+  await page.getByRole("button", { name: "Confirm" }).click();
+  await expect(page.locator("[data-status=CONFIRMED]")).toBeVisible({ timeout: 45_000 });
+  await page.getByRole("button", { name: "Close", exact: true }).last().click();
+  const row = page.locator(`[data-device="${s.disposableDeviceId}"]`);
+  await expect(row.locator("[data-status=DISABLED]")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Disable device" })).toHaveCount(0);
+});
