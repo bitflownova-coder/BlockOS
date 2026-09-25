@@ -118,11 +118,26 @@ def classify(report: Any, attacked: int | None) -> tuple[bool, str]:
     return detected, "none"
 
 
+def _wait_template_free(conn: Any, timeout: float = 30.0) -> None:
+    """CREATE DATABASE ... TEMPLATE needs zero other sessions on blockos_eval. Wait for them to close (never kill
+    them: another session may belong to someone else); fail with a clear message if they do not."""
+    deadline = time.monotonic() + timeout
+    while True:
+        others = conn.execute(text("SELECT count(*) FROM pg_stat_activity WHERE datname = 'blockos_eval'"
+                                   " AND pid <> pg_backend_pid()")).scalar()  # fmt: skip
+        if not others:
+            return
+        if time.monotonic() > deadline:
+            raise RuntimeError(f"blockos_eval still has {others} open session(s); close them and re-run E3")
+        time.sleep(0.5)
+
+
 def run_case(maint: Any, ev: Evidence, attack: str, seq: int | None, variant: str) -> dict[str, Any]:
     from blockos_core.forensics import StoredEvent
 
     with maint.connect() as conn:
         conn.execute(text(f"DROP DATABASE IF EXISTS {CASE_DB}"))
+        _wait_template_free(conn)
         conn.execute(text(f"CREATE DATABASE {CASE_DB} TEMPLATE blockos_eval"))
     eng = engine(CASE_DB)
     summary = "control (no attack)"

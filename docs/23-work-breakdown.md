@@ -309,6 +309,16 @@ M6 is PASS. The user approved "start M7". The gap analysis at M7 start found:
   - The power plan and AC state are checked automatically.
 - **T-M7-04, dashboard and environment measurements:** TEST-PERF-004 and TEST-PERF-005 are Playwright tests (`dashboard/e2e/perf.spec.ts`), with the device side in `scripts/e2e_perf.py`; each uses its own fresh device. TEST-DEMO-008 and TEST-DEMO-009 are `scripts/certify_env.py reset|bootstrap`. They are environment certifications, not docs/11 demos, so `certify_demo`'s registry is unchanged. The TEST-DEMO-009 clone gets its own `BLOCKOS_DATA_DIR`, so it cannot overwrite the dev keys.
 
+- **T-M7-05, results (run `evaluation/results/2026-09-26-m7`):**
+  - E1 BlockOS was correct in every scenario with a consistent and a compromised registry; the DB-only baseline was wrong in 5 of 10 when compromised; lookup about 27 ms vs 7 ms.
+  - E2 gas per event fell from 275,282 (N = 1) to 306 (N = 1,000).
+  - E3 BlockOS detected 500/500 attacks (DB-only 400/500, missing every consistent rewrite), with 0 false positives on 100 controls; with the spool copy, every localisation was exact.
+  - E4 idle CPU 0.01–0.07 %, RSS at most 93.4 MB.
+  - E5 about 10.2 MB (N = 1) vs 0.1 MB (N = 100) on chain per 10,000 events; a release registration is 503 raw bytes for 1 KB and 50 MB alike.
+  - E6 at least 951 events/s, 0 errors.
+  - E4 and E5 were re-run after two harness defects that only appear at full size (session-token expiry; device funding); recorded in the run's DEVIATIONS.md.
+- **T-M7-06, NFR criteria:** the project owner decided on 2026-09-26 that latency targets are judged on the **worst case**, not a percentile. NFR-001 is therefore **NOT met**: worst case 3762.6 ms for a 50 MB artefact, typical 106 ms, p95 500 ms. The report must state the value and analyse the cause. NFR-002 to NFR-007 are met (docs/15 §3 status column).
+
 ## 6. M3–M8 — Features (refined at each milestone start)
 
 | Feature | Milestone | Description | Tests | Status |

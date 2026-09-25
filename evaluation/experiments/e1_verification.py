@@ -158,6 +158,7 @@ def accuracy(
                 rows.append({"scenario": f.label, "expected": f.expected, "db_state": db_state,
                              "condition": condition, "verdict": verdict,
                              "correct": "n/a" if verdict == "n/a" else str(verdict == f.expected)})  # fmt: skip
+    eng.dispose()  # release every pooled connection (E3 clones blockos_eval, which needs zero sessions)
     run.write_csv(NAME, "accuracy", rows)
     return rows
 
@@ -208,6 +209,7 @@ def latency(run: Run, chain: Chain, work: Path) -> None:
                 rows.append({"run": i - warmup, "size": label, "condition": condition, "hash_ns": hash_ns,
                              "lookup_ns": lookup_ns, "total_ns": hash_ns + lookup_ns})  # fmt: skip
         run.write_csv(NAME, f"latency_{label}", rows)
+    eng.dispose()
 
 
 def gatekeeper(run: Run, chain: Chain, node_url: str, work: Path) -> None:
