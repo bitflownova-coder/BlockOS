@@ -4,3 +4,4 @@ playwright-report
 test-results
 src/api/schema.d.ts
 e2e/.state.json
+e2e/.sessions.json

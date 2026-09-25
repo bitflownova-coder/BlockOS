@@ -9,6 +9,7 @@ import { screenAllowed } from "./domain/permissions";
 import { Alerts } from "./screens/Alerts";
 import { Approvals } from "./screens/Approvals";
 import { DeviceEnrolment } from "./screens/DeviceEnrolment";
+import { Provenance } from "./screens/Provenance";
 import { Login } from "./screens/Login";
 import { Publishers } from "./screens/Publishers";
 import { SecurityCenter } from "./screens/SecurityCenter";
@@ -59,6 +60,7 @@ export function App() {
               <Route index element={<SecurityCenter />} />
               <Route path="publishers" element={<Publishers />} />
               <Route path="software" element={<Software />} />
+              <Route path="software/:id/provenance" element={<Provenance />} />
               <Route path="approvals" element={<Approvals />} />
               <Route path="trust-graph" element={<TrustGraph />} />
               <Route path="alerts" element={<Alerts />} />

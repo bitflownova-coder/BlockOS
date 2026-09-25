@@ -12,4 +12,5 @@ export default function globalSetup(): void {
   const out = execFileSync(python, [resolve(root, "scripts/e2e_setup.py")], { cwd: root, encoding: "utf-8" });
   const line = out.trim().split(/\r?\n/).pop() ?? "{}";
   writeFileSync(resolve(here, ".state.json"), line);
+  writeFileSync(resolve(here, ".sessions.json"), "{}"); // sessions never outlive one run (the DB may be reset)
 }

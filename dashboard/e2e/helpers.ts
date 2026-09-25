@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,12 +26,51 @@ export const USERS = {
   investigator: "Demo-Investigator-2026",
 } as const;
 
+const SESSION_KEY = "blockos.session"; // src/auth/AuthContext.tsx
+const SESSIONS = resolve(here, ".sessions.json");
+
+type Cache = Record<string, { value: string; expiresAt: string }>;
+
+function readCache(): Cache {
+  return existsSync(SESSIONS) ? (JSON.parse(readFileSync(SESSIONS, "utf-8")) as Cache) : {};
+}
+
+/** Drop a cached session (e.g. after the test signed out, which revokes the JWT server-side). */
+export function forget(username: keyof typeof USERS): void {
+  const cache = readCache();
+  delete cache[username];
+  writeFileSync(SESSIONS, JSON.stringify(cache));
+}
+
+/**
+ * Sign in through the login form once per role, then reuse that session, as a real user does. The backend
+ * rate-limits logins to 10 per minute per IP (docs/10), which the growing suite would otherwise exceed.
+ */
 export async function login(page: Page, username: keyof typeof USERS): Promise<void> {
+  const cached = readCache()[username];
+  if (cached && new Date(cached.expiresAt).getTime() - Date.now() > 5 * 60_000) {
+    await page.goto("/login");
+    await page.evaluate(([k, v]) => sessionStorage.setItem(k, v), [SESSION_KEY, cached.value] as const);
+    await page.goto("/");
+    const reused = await page
+      .getByRole("heading", { name: "Security Center" })
+      .waitFor({ state: "visible", timeout: 10_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (reused) return;
+    await page.evaluate((k) => sessionStorage.removeItem(k), SESSION_KEY); // stale: fall back to the form
+  }
   await page.goto("/login");
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password").fill(USERS[username]);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Security Center" })).toBeVisible();
+  const value = await page.evaluate((k) => sessionStorage.getItem(k), SESSION_KEY);
+  if (value) {
+    const cache = readCache();
+    cache[username] = { value, expiresAt: (JSON.parse(value) as { expiresAt: string }).expiresAt };
+    writeFileSync(SESSIONS, JSON.stringify(cache));
+  }
 }
 
 export function randomAddress(): string {

@@ -1,7 +1,7 @@
 // TEST-E2E-006 (verifications log detail: checks[], dimensions, user message) + SCR-10 / SCR-11 smoke.
 // Data is real: e2e_setup enrols a device via the API and ingests a genuine NOT_APPROVED evaluate() result.
 import { expect, test } from "@playwright/test";
-import { login, state } from "./helpers";
+import { forget, login, state } from "./helpers";
 
 test("TEST-E2E-006 verifications log detail shows checks, dimensions and the user message", async ({
   page,
@@ -57,6 +57,7 @@ test("SCR-10 lists the enrolled device for the system administrator only", async
   await expect(row.locator("[data-status=APPROVED]")).toBeVisible();
   await page.goto("/");
   await page.getByRole("button", { name: /log ?out|sign out/i }).click();
+  forget("sysadmin"); // signing out revoked that token
   await login(page, "secadmin");
   await expect(page.getByRole("link", { name: "Device Enrolment", exact: true })).toHaveCount(0);
 });

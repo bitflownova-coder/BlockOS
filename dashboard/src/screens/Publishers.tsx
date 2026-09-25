@@ -1,10 +1,11 @@
-// SCR-03 Publishers (docs/09 section 5). Lifecycle actions (suspend / reinstate / revoke / keys) arrive in M4.
+// SCR-03 Publishers (docs/09 section 5): list, detail, registration and lifecycle actions (M4).
 import { useState } from "react";
 import { api, newIdempotencyKey, type Schemas } from "../api/client";
 import { usePublisher, usePublisherHistory, usePublishers } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { ChainActionModal } from "../components/ChainActionModal";
 import { useChainOffline } from "../components/Layout";
+import { PublisherActions } from "../components/PublisherActions";
 import { Card, Empty, ErrorCard, HashText, Modal, Skeleton, StatusBadge } from "../components/ui";
 import { ADDRESS_PATTERN, HASH_PATTERN, ID_PATTERN, localTime } from "../domain/format";
 import { can } from "../domain/permissions";
@@ -62,7 +63,7 @@ function RegisterForm({ onCancel, onReady }: { onCancel: () => void; onReady: (d
   );
 }
 
-function Detail({ id }: { id: string }) {
+function Detail({ id, canManage, offline }: { id: string; canManage: boolean; offline: boolean }) {
   const detail = usePublisher(id);
   const history = usePublisherHistory(id);
   if (detail.isPending) return <Skeleton rows={5} />;
@@ -84,6 +85,18 @@ function Detail({ id }: { id: string }) {
           )
         )}
       </div>
+      {canManage && (
+        <div className="mb-3">
+          <PublisherActions
+            detail={p}
+            offline={offline}
+            onDone={() => {
+              void detail.refetch();
+              void history.refetch();
+            }}
+          />
+        </div>
+      )}
       <h3 className="mb-1 text-xs font-semibold uppercase text-slate-500">Keys</h3>
       <table className="mb-4 w-full text-sm">
         <tbody>
@@ -188,7 +201,7 @@ export function Publishers() {
           </tbody>
         </table>
       )}
-      {selected && <Detail id={selected} />}
+      {selected && <Detail id={selected} canManage={can.registerPublisher(role)} offline={offline} />}
       {form && (
         <RegisterForm
           onCancel={() => setForm(false)}

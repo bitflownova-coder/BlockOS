@@ -1,5 +1,6 @@
 // SCR-04 Software Catalogue (docs/09 section 5). Software is registered only through the publisher CLI.
 import { useState } from "react";
+import { Link } from "react-router";
 import { useSoftwareList, useSoftwareReleases } from "../api/hooks";
 import { Card, Empty, ErrorCard, HashText, Skeleton, StatusBadge } from "../components/ui";
 import { localTime } from "../domain/format";
@@ -9,7 +10,17 @@ function Releases({ id }: { id: string }) {
   if (releases.isPending) return <Skeleton />;
   if (releases.isError) return <ErrorCard error={releases.error} onRetry={() => void releases.refetch()} />;
   return (
-    <Card title={`Releases of ${id}`}>
+    <Card
+      title={`Releases of ${id}`}
+      actions={
+        <Link
+          className="text-xs text-blue-700 underline"
+          to={`/software/${encodeURIComponent(id)}/provenance`}
+        >
+          Provenance timeline →
+        </Link>
+      }
+    >
       {releases.data.items.length === 0 ? (
         <Empty>No releases yet.</Empty>
       ) : (
