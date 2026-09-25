@@ -1,6 +1,6 @@
 """blockos-publish: publisher CLI (FR-014, FR-020, FR-030; docs/05 section 5.2).
 
-Commands: keygen, status, register, hash, sign, release (resign arrives in M4, F-M4-03).
+Commands: keygen, status, register, hash, sign, release, resign (F-M4-03).
 Exit codes (docs/25 section 2.9): 0 ok, 1 usage, 2 local error, 3 chain revert, 4 chain unavailable.
 """
 
@@ -132,14 +132,19 @@ def register(
     """Register a software product with the publisher's own key (FR-020)."""
     private = unlock(key, passphrase_env)
     io = _io(rpc, deployments)
-    result = io.send(
-        private,
-        "SoftwareRegistry",
-        "registerSoftware",
-        ids.to_bytes32(software),
-        ids.to_bytes32(publisher),
-        name,
-    )
+    try:
+        result = io.send(
+            private,
+            "SoftwareRegistry",
+            "registerSoftware",
+            ids.to_bytes32(software),
+            ids.to_bytes32(publisher),
+            name,
+        )
+    except BlockOSError as exc:
+        if exc.details.get("code") == "BLK-CHAIN-120":  # FAIL-11: say who registered it and when
+            raise BlockOSError(exc.code, _software_exists_message(io, software), exc.details) from exc
+        raise
     emit(
         {
             "softwareId": software,
@@ -232,10 +237,18 @@ def release(
         raise BlockOSError("BLK-CLI-007", "artefact next to the manifest does not match manifest fileHash")
     private = unlock(key, passphrase_env)
     io = _io(rpc, deployments)
-    result = io.send(
-        private, "SoftwareRegistry", "registerRelease", ids.to_bytes32(m.software_id), m.release_sequence, m.version,
-        bytes.fromhex(m.file_hash[2:]), bytes.fromhex(m.previous_release_key[2:]), bytes.fromhex(m.signature[2:]),
-    )  # fmt: skip
+    try:
+        result = io.send(
+            private, "SoftwareRegistry", "registerRelease", ids.to_bytes32(m.software_id), m.release_sequence,
+            m.version, bytes.fromhex(m.file_hash[2:]), bytes.fromhex(m.previous_release_key[2:]),
+            bytes.fromhex(m.signature[2:]),
+        )  # fmt: skip
+    except BlockOSError as exc:
+        if exc.details.get("code") in ("BLK-CHAIN-124", "BLK-CHAIN-125"):  # FAIL-13
+            raise BlockOSError(
+                exc.code, _sequence_message(io, m.software_id, exc.details), exc.details
+            ) from exc
+        raise
     emit(
         {
             "releaseKey": m.release_key,
@@ -244,6 +257,78 @@ def release(
             "block": result.block_number,
         }
     )
+
+
+@app.command()
+def resign(
+    release_key: Annotated[str, typer.Option("--release", help="releaseKey to re-sign")],
+    key: KeyOpt,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="also write a manifest signed by the new key")
+    ] = None,
+    file_name: Annotated[str | None, typer.Option("--file-name", help="artefact file name for --out")] = None,
+    passphrase_env: PassOpt = None,
+    rpc: RpcOpt = "",
+    deployments: DeplOpt = Path(),
+) -> None:
+    """Re-sign an existing release with a new ACTIVE key after key loss or compromise (FR-036, FAIL-09/10).
+
+    The contract appends the signer to the release's signer history and sets the release back to PENDING:
+    it must be re-approved by the security administrator."""
+    private = unlock(key, passphrase_env)
+    io = _io(rpc, deployments)
+    rel = io.reader.call("SoftwareRegistry", "getRelease", bytes.fromhex(release_key.removeprefix("0x")))
+    if not rel[0]:
+        raise BlockOSError("BLK-CLI-005", f"release {release_key} does not exist", {"code": "BLK-CHAIN-129"})
+    software_hex, seq, version = "0x" + bytes(rel[2]).hex(), int(rel[3]), str(rel[4])
+    file_hash, previous = "0x" + bytes(rel[5]).hex(), "0x" + bytes(rel[6]).hex()
+    fields = ReleaseFields(software_hex, seq, version, file_hash, previous)
+    signature = sign_digest(
+        private, release_digest(io.deployments.chain_id, io.reader.software_registry, fields)
+    )
+    result = io.send(private, "SoftwareRegistry", "reSignRelease", bytes.fromhex(release_key.removeprefix("0x")),
+                     bytes.fromhex(signature[2:]))  # fmt: skip
+    history = io.reader.call(
+        "SoftwareRegistry", "signerHistory", bytes.fromhex(release_key.removeprefix("0x"))
+    )
+    data: dict[str, Any] = {"releaseKey": release_key.lower(), "status": "PENDING", "signer": address_of(private),
+                            "signerHistory": [str(a) for a in history], "txHash": result.tx_hash,
+                            "block": result.block_number}  # fmt: skip
+    if out is not None:
+        software = ids.from_bytes32(bytes(rel[2]))
+        manifest = ReleaseManifest(ids.from_bytes32(bytes(rel[7])), software, seq, version,
+                                   file_name or f"{software}-{version}", file_hash, previous, release_key.lower(),
+                                   io.deployments.chain_id, io.reader.software_registry, address_of(private),
+                                   signature)  # fmt: skip
+        out.write_bytes(canonical.dumps(manifest.to_json()))
+        data["manifest"] = str(out)
+    emit(data)
+
+
+def _software_exists_message(io: ChainIO, software: str) -> str:
+    sw = io.reader.call("SoftwareRegistry", "getSoftware", ids.to_bytes32(software))
+    owner = ids.from_bytes32(bytes(sw[2]))
+    block = "?"
+    try:
+        start = io.deployments.contracts["SoftwareRegistry"].deploy_block
+        logs = (
+            io.contract("SoftwareRegistry")
+            .events.SoftwareRegistered()
+            .get_logs(from_block=start, argument_filters={"softwareId": ids.to_bytes32(software)})
+        )
+        block = str(logs[0]["blockNumber"]) if logs else "?"
+    except (ValueError, OSError):  # best effort: the decoded error still stands without the block number
+        block = "?"
+    return f"Software {software} is already registered (by {owner} at block {block})"
+
+
+def _sequence_message(io: ChainIO, software: str, details: dict[str, Any]) -> str:
+    sw = io.reader.call("SoftwareRegistry", "getSoftware", ids.to_bytes32(software))
+    last, last_key = int(sw[5]), "0x" + bytes(sw[6]).hex()
+    hint = f"Next sequence: {last + 1}; previousReleaseKey: {last_key}"
+    if details.get("code") == "BLK-CHAIN-124":
+        return f"Release sequence must be > {last} (last registered). {hint}"
+    return f"previousReleaseKey must be the last registered release {last_key}. {hint}"
 
 
 def _io(rpc: str, deployments: Path) -> ChainIO:
