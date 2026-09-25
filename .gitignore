@@ -1,0 +1,62 @@
+# ---- Secrets (never commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore.json
+keystore*.json
+**/keys/**
+!tests/fixtures/keys/
+!tests/fixtures/keys/LOCAL-TEST-ONLY-*.json
+!tests/fixtures/keys/README.md
+*mnemonic*
+*.secret
+
+# ---- Generated deployment / runtime state ----
+deployments/localhost.json
+/logs/
+*.log
+# Runtime data lives under C:\ProgramData\BlockOS (outside the repo); guard against local copies at repo root only
+/spool/
+/staging/
+/quarantine/
+/reports/
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# ---- Node / Hardhat / Dashboard ----
+node_modules/
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+contracts/coverage/
+contracts/coverage.json
+dashboard/dist/
+dashboard/playwright-report/
+dashboard/test-results/
+coverage/
+
+# ---- Evaluation (large raw outputs) ----
+evaluation/results/*/raw-large/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp

@@ -1,0 +1,11 @@
+{
+  "chainId": 31337,
+  "abiVersion": "1.0.0",
+  "deployedAt": "2026-10-05T10:00:00.000000Z",
+  "contracts": {
+    "PublisherRegistry": { "address": "0x0000000000000000000000000000000000000000", "deployBlock": 1 },
+    "SoftwareRegistry":  { "address": "0x0000000000000000000000000000000000000000", "deployBlock": 2 },
+    "AuditAnchor":       { "address": "0x0000000000000000000000000000000000000000", "deployBlock": 3 }
+  },
+  "roles": { "defaultAdmin": "0x0000000000000000000000000000000000000000", "securityAdmin": "0x0000000000000000000000000000000000000000" }
+}

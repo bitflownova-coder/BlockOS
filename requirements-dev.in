@@ -1,0 +1,12 @@
+# Top-level development requirements (docs/14 section 3). Pinned versions are in requirements-dev.txt.
+-e packages/blockos_core
+-e services/backend
+-e services/agent
+-e tools/publisher_cli
+ruff
+mypy
+pytest
+pytest-asyncio
+pytest-benchmark
+pyyaml
+hatchling

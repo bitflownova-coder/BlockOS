@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "blockos-core"
+version = "0.1.0"
+description = "BlockOS core: the single implementation of crypto, canonical JSON, hashing, Merkle, verdicts"
+requires-python = ">=3.11"
+dependencies = [
+  "eth-account>=0.13",
+  "eth-abi>=5.0",
+  "eth-hash[pycryptodome]>=0.7",
+  "web3>=7.0,<8",
+  "jsonschema>=4.20",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/blockos_core"]

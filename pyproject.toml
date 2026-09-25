@@ -1,0 +1,46 @@
+# Root tool configuration (not a package). Packages live in packages/, services/, tools/.
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["contracts", "dashboard", "node_modules", ".venv", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106"]
+"scripts/**" = ["S603", "S607", "S404"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+namespace_packages = true
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = "blockos_core.*"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = [
+  "packages/blockos_core/tests",
+  "services/backend/tests",
+  "services/agent/tests",
+  "tools/publisher_cli/tests",
+  "scripts/tests",
+  "tests",
+]
+markers = [
+  "windows: requires real Windows APIs",
+  "admin: requires Administrator privileges",
+  "chain: requires a running Hardhat node",
+  "db: requires PostgreSQL",
+  "flaky_investigation: known flaky, under investigation (docs/19 section 6)",
+]
+addopts = "-ra --strict-markers --import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

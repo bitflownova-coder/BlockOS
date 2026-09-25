@@ -1,0 +1,194 @@
+# 23 — Work Breakdown (Epic → Feature → Task)
+
+**Task status values:** `TODO`, `IN_PROGRESS`, `DONE`, `PARTIAL`, `BLOCKED` ([README §3.5](README.md)).
+
+A task is `DONE` only when its acceptance criteria and tests pass, and its observable completion criteria are shown ([24 §6](24-claude-execution-protocol.md)).
+
+**Refinement rule.** M0–M2 are broken down to task level now. M3–M8 are broken down to feature level. At the **start** of each of those milestones, Claude breaks its features into tasks (T-Mx-NN) in this document. Nothing is added beyond the specification, and the break-down is recorded in the development report.
+
+Effort is estimated in focused hours.
+
+---
+
+## 1. Epics
+
+| Epic | Name | Milestones | Modules |
+|---|---|---|---|
+| EP-01 | Foundation and tooling | M0 | — |
+| EP-02 | Smart contracts | M1 | MOD-PUB, MOD-KEY, MOD-SW, MOD-REL, MOD-DEV, MOD-ANC |
+| EP-03 | Core library `blockos_core` | M2, M3, M5 | MOD-UPD, MOD-AUD, MOD-FOR |
+| EP-04 | Publisher CLI | M2, M4 | MOD-KEY, MOD-SW, MOD-REL |
+| EP-05 | Backend platform | M2–M7 | all server modules |
+| EP-06 | Dashboard | M2–M6 | MOD-TG, MOD-PROV, MOD-HLTH, MOD-EXP, MOD-RPT |
+| EP-07 | Agent and gatekeeper | M3 | MOD-GATE, MOD-DEV |
+| EP-08 | Revocation lifecycle | M4 | MOD-PUB, MOD-KEY, MOD-REL, MOD-UPD |
+| EP-09 | Endpoint monitoring, audit and anchoring | M5 | MOD-MON, MOD-AUD, MOD-ANC, MOD-HLTH |
+| EP-10 | Forensics, custody and reports | M5, M6 | MOD-FOR, MOD-RPT |
+| EP-11 | Hardening and evaluation | M7 | MOD-AUTH, all |
+| EP-12 | Academic deliverables | M1–M8 (parallel) | — |
+
+## 2. Dependency graph
+
+```mermaid
+flowchart LR
+    M0[EP-01 Foundation] --> C[EP-02 Contracts + ABI]
+    C --> CORE[EP-03 blockos_core]
+    CORE --> CLI[EP-04 Publisher CLI]
+    CORE --> BE[EP-05 Backend core<br/>auth · indexer · relayer]
+    C --> BE
+    BE --> UI0[EP-06 Dashboard skeleton]
+    CORE --> VER[Verification engine]
+    VER --> GATE[EP-07 Gatekeeper]
+    BE --> ENR[Enrolment API/relayer]
+    ENR --> GATE
+    GATE --> INST[blockos install + recordInstallation]
+    VER --> REV[EP-08 Revocation + re-evaluation]
+    INST --> REV
+    CORE --> AUD[EP-09 Event schema → collectors → spool]
+    AUD --> ANC[Seal + anchor]
+    ANC --> ING[Backend ingest]
+    ING --> FOR[EP-10 Forensics]
+    FOR --> RPT[Investigations · custody · reports]
+    UI0 --> UI[EP-06 Full dashboard]
+    RPT --> UI
+    REV --> UI
+    UI --> H[EP-11 Hardening + evaluation]
+```
+
+**Independent tracks** (usable when one track is blocked):
+- **Trust:** EP-02 → EP-03 (signing, verification) → EP-04 → EP-07 → EP-08.
+- **Audit:** EP-03 (canonical, Merkle) → EP-09 → EP-10.
+- **UI:** EP-06 screens can proceed against **mocked API fixtures** generated from `openapi.json` while the backend endpoints are in progress.
+- **Academic:** EP-12 is independent throughout.
+
+---
+
+## 3. M0 — Foundation (EP-01)
+
+| Task | Description | Depends | Acceptance criteria | Test / check | Effort | Status |
+|---|---|---|---|---|---|---|
+| T-M0-01 | Initialise the git repository; add `.gitignore`, `.env.example` and `CLAUDE.md`, which already exist from the spec phase (verify them) | — | `git status` clean after the first commit; `.env` is ignored | `scripts/check_secrets` | 1 h | TODO |
+| T-M0-02 | Create the monorepo directory skeleton ([14 §2](14-repo-and-tooling.md)) with a README in each package | T-M0-01 | The tree matches 14 §2 | manual diff | 2 h | TODO |
+| T-M0-03 | Python tooling: root `.venv`; `pyproject.toml` per package (hatchling); editable installs; ruff, mypy and pytest config; `requirements-dev.txt` with pinned versions | T-M0-02 | `ruff check`, `mypy` and `pytest` run (empty suites allowed) | `scripts/verify_all` | 3 h | TODO |
+| T-M0-04 | Initialise the Hardhat 2.x project in `contracts/` with hardhat-toolbox, solidity-coverage and solhint; pin solc to the exact 0.8.x version; lock files committed | T-M0-02 | `npx hardhat compile` and `npx hardhat node` work | `check_env` | 2 h | TODO |
+| T-M0-05 | Backend skeleton: FastAPI app with `/api/v1/health`, config loader (env contract only), Alembic initialised, first migration (domains, `citext`) | T-M0-03 | `/health` → 200; `alembic upgrade head` on `blockos_dev` and `blockos_test` | TEST-DB-001 (initial) | 4 h | TODO |
+| T-M0-06 | Dashboard skeleton: Vite + React 18 + TS strict, ESLint, Prettier, Tailwind, Vitest, Playwright installed, proxy config for `/api` and `/ws` | T-M0-02 | `npm run lint`, `typecheck` and `test` pass; the dev server serves a shell | `verify_all` | 3 h | TODO |
+| T-M0-07 | `scripts/check_env`: tool versions, ports 5173/8000/5432/8545 free or owned by BlockOS, PostgreSQL reachable, required env vars present, data directory exists, audit-policy **report** (read-only) | T-M0-03 | Clear PASS/FAIL table output; non-zero exit on FAIL | run it | 3 h | TODO |
+| T-M0-08 | `scripts/bootstrap_dev` and `reset_dev`: install dependencies, create the databases (`blockos_dev`, `blockos_test`, `blockos_eval`), migrate, create `C:\ProgramData\BlockOS\` with its ACLs, generate `.env` from `.env.example` with a random JWT secret, start the Hardhat node in the background | T-M0-04, 05, 07 | One command from a clean clone gives a running environment | TEST-DEMO-009 (initial form) | 5 h | TODO |
+| T-M0-09 | `scripts/check_secrets` (a regex scanner for private keys, mnemonics and `.env` content, with an allow-list for `tests/fixtures/keys/LOCAL-TEST-ONLY-*`); a `scripts/check_interfaces` stub; `scripts/verify_all` running every available check | T-M0-03 | `verify_all` exits 0 on a clean repository and non-zero on an injected fake secret | self-test | 3 h | TODO |
+| T-M0-10 | Stubs for `seed_demo`, `reset_demo` and `certify_demo`. Certification reports unimplemented demos as **BLOCKED (not implemented)**, never PASS | T-M0-02 | Output lists DEMO-1…7 as BLOCKED | run it | 1 h | TODO |
+| T-M0-11 | Structured-logging foundation: `blockos_core.logging` (a JSON formatter with the [25 §3](25-error-and-observability.md) fields) and backend `structlog` config; log files `logs/<service>.jsonl` with rotation | T-M0-03, 05 | A backend request writes a JSON log line with `correlationId` | unit test | 2 h | TODO |
+| T-M0-12 | First development report in `docs/dev-log/`, including the M0 gate table | all | The report follows [24 §9](24-claude-execution-protocol.md) | — | 0.5 h | TODO |
+
+## 4. M1 — Smart contracts (EP-02)
+
+| Task | Description | Depends | Acceptance criteria | Tests | Effort | Status |
+|---|---|---|---|---|---|---|
+| T-M1-01 | `BlockOSTypes.sol`: enums, shared errors and file-level structs ([03 §3](03-smart-contracts.md)) | M0 | Compiles | — | 1 h | TODO |
+| T-M1-02 | `PublisherRegistry` implementation (roles incl. `LOCKED_ROLE`, rules in check order, events) | T-M1-01 | Matches [03 §4](03-smart-contracts.md) exactly | T-M1-03 | 6 h | TODO |
+| T-M1-03 | PublisherRegistry tests | T-M1-02 | All pass | TEST-CONTRACT-001…007, 010…014 | 6 h | TODO |
+| T-M1-04 | `SoftwareRegistry` implementation: `releaseDigest`, `ecrecover` (`ECDSA.tryRecover`), lifecycle, views, `verifySoftware` | T-M1-02 | Matches [03 §6](03-smart-contracts.md) | T-M1-05 | 8 h | TODO |
+| T-M1-05 | SoftwareRegistry tests (table-driven `verifySoftware`) | T-M1-04 | All pass | TEST-CONTRACT-020…022, 030…042 | 10 h | TODO |
+| T-M1-06 | `AuditAnchor` implementation | T-M1-01 | Matches [03 §7](03-smart-contracts.md) | T-M1-07 | 6 h | TODO |
+| T-M1-07 | AuditAnchor tests | T-M1-06 | All pass | TEST-CONTRACT-050…058 | 6 h | TODO |
+| T-M1-08 | `scripts/deploy.ts`: deploy the 3 contracts, grant the relayer role, write `deployments/localhost.json`, export ABIs to `packages/abi/` | T-M1-02, 04, 06 | Deterministic addresses on a fresh node; the JSON matches [03 §9](03-smart-contracts.md) | manual + TEST-INT (M2) | 3 h | TODO |
+| T-M1-09 | Vector generators `scripts/vectors/gen_crypto.ts` and `merkle_ref.ts`; commit `crypto.v1.json` and `merkle.v1.json` (the TS side) | T-M1-04 | The digest vector equals the contract `releaseDigest` | TEST-CONTRACT-041 | 4 h | TODO |
+| T-M1-10 | Coverage ≥ 90 % and solhint clean | T-M1-03, 05, 07 | Coverage report committed under `contracts/coverage-summary.json` | NFR-010 | 3 h | TODO |
+| T-M1-11 | `scripts/check_interfaces`: compares the ABI function, event and error signatures with the committed snapshot and with the names listed in [03](03-smart-contracts.md) | T-M1-08 | A drift exits non-zero | self-test | 2 h | TODO |
+
+## 5. M2 — CLI, backend core, Demos 1 and 2A, dashboard skeleton (EP-03, 04, 05, 06)
+
+| Task | Description | Depends | Acceptance criteria | Tests | Effort | Status |
+|---|---|---|---|---|---|---|
+| T-M2-01 | `blockos_core`: `ids`, `enums`, `canonical`, `hashing`, JSON Schemas folder | M1 | Vectors pass | TEST-CORE-001…005, 009 | 8 h | TODO |
+| T-M2-02 | `blockos_core`: `signing` (release digest, EIP-191 sign and recover), `agent_auth`; Python vector generator; cross-check with the TS vectors | T-M2-01, T-M1-09 | The Python and TS generators agree byte for byte | TEST-CORE-010, 011 | 6 h | TODO |
+| T-M2-03 | `blockos_core.chain_reader`: deployments loader, chainId and code checks (`BLK-CHAIN-003/004`), pinned-block snapshot, timeouts and retry (`BLK-CHAIN-001/002`) | T-M2-01 | Snapshot consistency under concurrent writes | TEST-INT-012 | 6 h | TODO |
+| T-M2-04 | `blockos_core.verification` (partial): result structure, three dimensions, `checks[]`, codes TRUSTED, NOT_APPROVED, UNKNOWN_RELEASE, HASH_MISMATCH; manifest parsing and resolution by hash | T-M2-02, 03 | The known-answer fixtures pass | TEST-CORE-020, 021, 022, 028, 033, 051 (manifest) | 8 h | TODO |
+| T-M2-05 | `blockos-publish keygen` and `status` | T-M2-02 | Encrypted keystore; the address and fingerprint are printed | TEST-CLI-001 | 3 h | TODO |
+| T-M2-06 | `blockos-publish register`, `hash`, `sign`, `release`; decoding custom errors into BLK messages; exit codes | T-M2-05, 03 | Real transactions on Hardhat; manifests written | TEST-CLI-002, 003, 005 | 8 h | TODO |
+| T-M2-07 | Fixture keystores (LOCAL-TEST-ONLY) + `demo/dataset.yaml` + `scripts/build_demo_artefacts` + `dataset.lock.json` | T-M2-05 | Deterministic artefact hashes that match the lock on rebuild | certify check | 4 h | TODO |
+| T-M2-08 | Backend migrations for M2 tables (users, publishers, publisher_keys, software, releases, release_signers, chain_events, indexer_state, chain_actions, verification_results) + immutability triggers + `blockos_allow_tamper()` guard | M0 | Upgrade, downgrade, upgrade round trip | TEST-DB-001, 002, 003 | 6 h | TODO |
+| T-M2-09 | Auth (argon2id, JWT, denylist, rate limit) + users API + RBAC dependency | T-M2-08 | Endpoints per [08 §4.1](08-backend-api.md) | TEST-API-001, 002, 003 | 6 h | TODO |
+| T-M2-10 | Indexer (PublisherRegistry and SoftwareRegistry projections), idempotent, with a parent-hash check and a deployments-hash check | T-M2-08, 03 | Re-indexing from `deployBlock` reproduces the read models | TEST-INT-021 (first two contracts) | 8 h | TODO |
+| T-M2-11 | Relayer: queue, simulation, serial nonce, receipt polling, custom-error decoding, **4-part completion rule**; ChainAction API | T-M2-10 | CONFIRMED only after receipt + event + getter + indexer | TEST-API-010, 011 | 8 h | TODO |
+| T-M2-12 | Publisher, software and release APIs (reads, `POST /publishers`, approve and revoke, approval queue `withDimensions`) + `POST /verify` | T-M2-11, 04 | Endpoints per [08](08-backend-api.md) | TEST-API-013, 030, 040, 041, 042, 050 | 10 h | TODO |
+| T-M2-13 | OpenAPI export + TS type generation + drift check in `verify_all` | T-M2-12 | Drift detection works | TEST-API-141 | 2 h | TODO |
+| T-M2-14 | Dashboard shell: layout, login flow, routing, `permissions.ts`, badges, chain pill (WS `chain`), offline banner, `ChainActionModal`, `DimensionStrip`, error card | T-M0-06, T-M2-13 | Vitest domain tests; the offline banner appears when the chain is paused | Vitest; TEST-E2E-031 (initial) | 10 h | TODO |
+| T-M2-15 | Screens SCR-01, SCR-02 (skeleton), SCR-03, SCR-04, SCR-05, SCR-06 (skeleton: publisher, key, software, release nodes) | T-M2-14 | Per [09 §5](09-dashboard.md) for the listed screens | TEST-E2E-001, 005 | 14 h | TODO |
+| T-M2-16 | `seed_demo` stages 1–3 (without devices), `reset_demo`, and `certify_demo` for DEMO-1 and DEMO-2 Part A | T-M2-06, 07, 12 | `certify_demo --demos 1,2A` PASS | TEST-DEMO-001, 002 (Part A) | 6 h | TODO |
+
+## 6. M3–M8 — Features (refined at each milestone start)
+
+| Feature | Milestone | Description | Tests | Status |
+|---|---|---|---|---|
+| F-M3-01 | M3 | Verification engine complete (all codes, precedence, earlier-signer manifests) + on-chain conformance | TEST-CORE-023…027, 029…032, TEST-INT-010 | TODO |
+| F-M3-02 | M3 | Agent skeleton: config, keystore, `enroll`, logging, `status` | TEST-AGENT-001 | TODO |
+| F-M3-03 | M3 | Enrolment API, relayer `enrollDevice`, dev faucet, device projections, SCR-10 | TEST-API-060, 061 | TODO |
+| F-M3-04 | M3 | Gatekeeper: watch, stability, staging, decision matrix, quarantine, hold, pending-chain, re-verify | TEST-AGENT-010…015, 017 | TODO |
+| F-M3-05 | M3 | `blockos install` + `recordInstallation` + the installations projection | TEST-AGENT-016, TEST-INT-011 | TODO |
+| F-M3-06 | M3 | Verification-result ingest, alert engine (ALR-01…09), alerts API, WebSocket hub | TEST-API-090, 092, 093 | TODO |
+| F-M3-07 | M3 | SCR-11 (basic), SCR-17 | TEST-E2E-006 | TODO |
+| F-M3-08 | M3 | FAIL-03 and FAIL-08 behaviour and tests; `chain_ctl` and RPC proxy; seed stages 0–5 with devices; certify DEMO-2B … 5 | TEST-FAIL-003, 008, TEST-DEMO-002…005 | TODO |
+| F-M4-01 | M4 | Key management API and UI | TEST-API-020, 021 | TODO |
+| F-M4-02 | M4 | Publisher lifecycle API and UI (suspend, reinstate, revoke) | TEST-API-012, 014 | TODO |
+| F-M4-03 | M4 | `blockos-publish resign` | TEST-CLI-004 | TODO |
+| F-M4-04 | M4 | Re-evaluation job, minimal `device_software` for managed items, ALR-10 with auto-resolve | TEST-INT-020 | TODO |
+| F-M4-05 | M4 | SCR-07 skeleton | — (E2E in M6) | TODO |
+| F-M4-06 | M4 | FAIL-09, 10, 11, 13; certify DEMO-6 | TEST-FAIL-009…011, 013, TEST-DEMO-006 | TODO |
+| F-M5-01 | M5 | Core: Merkle, hash chain, `forensics.verify_window` | TEST-CORE-006…008, 040, 041 | TODO |
+| F-M5-02 | M5 | Event schemas v1, normaliser, AuditWriter, spool | TEST-CORE-051, TEST-AGENT-031 | TODO |
+| F-M5-03 | M5 | Collectors: Watchdog, Security, System, USB, Process (+ UNVERIFIED_EXECUTION), privilege matrix | TEST-AGENT-020…024, 026 | TODO |
+| F-M5-04 | M5 | Registry inventory, baseline, managed/unknown matching, ALR-12 | TEST-AGENT-025, 030 | TODO |
+| F-M5-05 | M5 | Sealer, anchorer (strict order, retry, resync) | TEST-AGENT-033, 034 | TODO |
+| F-M5-06 | M5 | Outbox upload; ingest of events and batches; audit API; Merkle proof endpoint; API-FOR-10 | TEST-API-070, 071, 080 | TODO |
+| F-M5-07 | M5 | Heartbeat, health monitor, ALR-13/14/24, SCR-09 (basic) | TEST-AGENT-032, TEST-API-072, 073 | TODO |
+| F-M5-08 | M5 | Device disable and re-enrolment (epochs), SEQUENCE_RESET, alert rules ALR-11 … 22 | TEST-API-062, 063, 091 | TODO |
+| F-M5-09 | M5 | Tamper harness and scripts (`demo_generate_events`, `demo_tamper`); FAIL tests; certify DEMO-7A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014, TEST-DEMO-007 (Part A) | TODO |
+| F-M6-01 | M6 | Investigations API, runs, findings, conclude | TEST-API-081, 082 | TODO |
+| F-M6-02 | M6 | CUSTODY-LOG writer, sealer and anchorer; custody actions across the API | TEST-API-083 | TODO |
+| F-M6-03 | M6 | Evidence reports (HTML + JSON) and download verification | TEST-API-120 | TODO |
+| F-M6-04 | M6 | Spool export and spool-assisted localisation | TEST-TAMPER-006 | TODO |
+| F-M6-05 | M6 | Trust Graph complete (SCR-06) | TEST-API-100, TEST-E2E-020 | TODO |
+| F-M6-06 | M6 | Provenance complete (SCR-07), SCR-08 | TEST-API-101, TEST-E2E-004, 021 | TODO |
+| F-M6-07 | M6 | Forensic screens SCR-12, 13, 14, 15, 19 | TEST-E2E-010 | TODO |
+| F-M6-08 | M6 | SCR-09 complete, SCR-18 Explorer | TEST-API-110, TEST-E2E-022, 023 | TODO |
+| F-M6-09 | M6 | Security Center complete + CTI; SCR-16 admin | TEST-CORE-050, TEST-API-121, TEST-E2E-002, 003 | TODO |
+| F-M6-10 | M6 | Responsive and offline E2E; certify DEMO-7B; full certification | TEST-E2E-030, 031, TEST-DEMO-007 (Part B) | TODO |
+| F-M7-01 | M7 | Permission sweep and PUBLISHER scoping | TEST-API-004, 130 | TODO |
+| F-M7-02 | M7 | Observability completeness and correlation propagation | TEST-API-140 | TODO |
+| F-M7-03 | M7 | Remaining failure tests (FAIL-15, 16) and a full FAIL regression | TEST-FAIL-015, 016 (+ all) | TODO |
+| F-M7-04 | M7 | Evaluation harness and baselines (DB-only verifier, DB-only log verifier, load generators) | TEST-PERF-001…008 | TODO |
+| F-M7-05 | M7 | Run E1–E6; analysis scripts; charts | — | TODO |
+| F-M7-06 | M7 | NFR measured-value report; reset-time and bootstrap certification | TEST-DEMO-008, 009 | TODO |
+| F-M8-01 | M8 | Report chapters 1–8, 10, 11 from the docs | — | TODO |
+| F-M8-02 | M8 | Chapters 9, 12–15 and appendices | — | TODO |
+| F-M8-03 | M8 | Bibliography fully VERIFIED | — | TODO |
+| F-M8-04 | M8 | Viva bank updated; 3 rehearsals with `certify_demo` PASS | TEST-DEMO-001…007 | TODO |
+| F-M8-05 | M8 | Demo fallback assets (VM snapshot, recorded videos) | — | TODO |
+| F-ACAD-01 | M1–M6 | Literature review per [20 §4](20-research-and-literature.md) | — | TODO |
+
+## 7. FR coverage check
+
+Every FR in [15 §2](15-product-requirements.md) is delivered by at least one task or feature above:
+
+| Requirements | Delivered by |
+|---|---|
+| FR-001…006 | T-M1-02/03, T-M2-11/12/15, F-M4-02 |
+| FR-010…014 | T-M1-02/03, T-M2-05, F-M4-01 |
+| FR-020…022 | T-M1-04/05, T-M2-06/12/15 |
+| FR-030…037 | T-M1-04/05, T-M2-06/12/15, F-M4-03 |
+| FR-040…044 | T-M2-04/12, F-M3-01, F-M4-04 |
+| FR-050…055 | F-M3-04, F-M3-05, F-M3-08 |
+| FR-060…064 | F-M3-02/03, F-M5-04, F-M5-08 |
+| FR-070…076 | F-M5-03, F-M5-04 |
+| FR-080…084 | F-M5-02, F-M5-06, F-M5-07 |
+| FR-090…093 | T-M1-06/07, F-M3-05, F-M5-05 |
+| FR-100…105 | F-M5-01, F-M5-06, F-M6-01…04 |
+| FR-110…112 | F-M3-06, F-M5-08 |
+| FR-120 | T-M2-15, F-M6-05 |
+| FR-130 | F-M4-05, F-M6-06 |
+| FR-140 | F-M5-07, F-M6-08 |
+| FR-150 | F-M6-08 |
+| FR-160, 161 | F-M6-03, F-M6-09 |
+| FR-170…173 | T-M2-09, F-M7-01 |
+| FR-180, 181 | T-M0-08/10, T-M2-16, F-M3-08, F-M5-09, F-M7-06 |
