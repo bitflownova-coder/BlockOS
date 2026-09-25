@@ -26,7 +26,16 @@ def _test_url() -> str:
 
 def _alembic(*args: str) -> None:
     subprocess.run(  # noqa: S603 - fixed developer command
-        [sys.executable, "-m", "alembic", "-c", "services/backend/alembic.ini", "-x", f"url={_test_url()}", *args],
+        [
+            sys.executable,
+            "-m",
+            "alembic",
+            "-c",
+            "services/backend/alembic.ini",
+            "-x",
+            f"url={_test_url()}",
+            *args,
+        ],
         cwd=REPO_ROOT,
         check=True,
         capture_output=True,

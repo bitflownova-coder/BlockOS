@@ -65,7 +65,11 @@ def ensure_python(rep: Report, skip_install: bool) -> None:
         cwd=REPO_ROOT,
         timeout=1800,
     )
-    rep.add("python deps", "PASS" if proc.returncode == 0 else "FAIL", (proc.stderr or "").strip()[-160:])
+    rep.add(
+        "python deps",
+        "PASS" if proc.returncode == 0 else "FAIL",
+        "" if proc.returncode == 0 else (proc.stderr or "").strip()[-160:],
+    )
 
 
 def ensure_node(rep: Report, skip_install: bool) -> None:
@@ -75,7 +79,9 @@ def ensure_node(rep: Report, skip_install: bool) -> None:
             continue
         proc = run(["npm", "ci", "--no-audit", "--no-fund"], cwd=REPO_ROOT / folder, timeout=1800)
         rep.add(
-            f"npm ci {folder}", "PASS" if proc.returncode == 0 else "FAIL", (proc.stderr or "").strip()[-160:]
+            f"npm ci {folder}",
+            "PASS" if proc.returncode == 0 else "FAIL",
+            "" if proc.returncode == 0 else (proc.stderr or "").strip()[-160:],
         )
 
 
