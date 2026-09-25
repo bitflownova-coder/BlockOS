@@ -184,6 +184,22 @@ flowchart LR
 - **T-M4-06:** FAIL-10's rogue release is modelled as one approved before the compromise was discovered. Only an APPROVED release can verify as KEY_REVOKED; a PENDING one stops at step 2 (NOT_APPROVED).
 - **T-M4-07:** the E2E helper reuses one session per role, because the growing suite exceeded the docs/10 login limit of 10 per minute per IP. The backend limit is unchanged.
 
+## 5c. M5 — Task breakdown (refined at M5 start, 2026-09-25)
+
+"Admin" marks work whose live test tier needs an elevated session (docs/19 §1). Its non-elevated tier (recorded fixtures, mocks, privilege detection) is delivered and run regardless.
+
+| Task | Feature | Description | Depends | Acceptance criteria | Tests | Status |
+|---|---|---|---|---|---|---|
+| T-M5-01 | F-M5-01 | `blockos_core.merkle` (root, proof, verify) and `blockos_core.forensics.verify_window` (docs/07 §6) | M4 | Matches the independent TS Merkle vectors; the full scenario table of docs/07 §6.4 | TEST-CORE-007, 008, 040, 041 | TODO |
+| T-M5-02 | F-M5-02 | Event JSON Schemas v1 (one per type, docs/16 §3); validation before chaining; the AuditWriter as a single writer thread with a bounded queue and overflow counter; event-schema drift check | T-M5-01 | Invalid events are never chained; no seq gaps under concurrency or a crash | TEST-CORE-051 (event schemas), TEST-AGENT-031 | TODO |
+| T-M5-03 | F-M5-03 | Collectors: Watchdog (500 ms debounce), SecurityLog (4624/4672/4719), SystemLog (7045), USB (WMI), Process (scope, UNVERIFIED_EXECUTION); privilege detection → `DISABLED_NO_PRIVILEGE` | T-M5-02 | docs/06 §4 matrix | TEST-AGENT-020…024, 026 (fixtures/mocks; **admin**: live 021, 024) | TODO |
+| T-M5-04 | F-M5-04 | Registry inventory (60 s poll), baseline at enrolment, SOFTWARE_INSTALLED/REMOVED, backend managed/unknown matching, ALR-12 | T-M5-03, 06 | docs/06 §11 | TEST-AGENT-025, 030 | TODO |
+| T-M5-05 | F-M5-05 | Sealer (100 / 300 s / `seal-now`), anchorer (strict order, retry 10/30/90 s, resync, BatchExists), `--retry-anchor` | T-M5-02 | docs/06 §7.1–7.2 | TEST-AGENT-033, 034 | TODO |
+| T-M5-06 | F-M5-06 | Migration 0005 (`audit_events`, `audit_batches`, `heartbeats`, `investigations`, `forensic_*` DDL); EVENTS/BATCH outbox; API-INGEST-01/02; `BatchAnchored` projection; API-AUDIT-01…05 (Merkle proof); API-FOR-10 + API-FOR-06; ALR-17 | T-M5-01, 05 | docs/08 §4.7–4.9 | TEST-API-070, 071, 080 | TODO |
+| T-M5-07 | F-M5-07 | Heartbeat (30 s) and API-AGENT-03; health monitor (ONLINE/WARNING/OFFLINE, 2 min start grace); ALR-13/14/24; SCR-09 (basic) | T-M5-06 | docs/06 §7.4, docs/17 FAIL-02/04 | TEST-AGENT-032, TEST-API-072, 073 | TODO |
+| T-M5-08 | F-M5-08 | API-DEV-06 disable (`unenrollDevice`); re-enrolment with a new epoch and SEQUENCE_RESET; alert rules ALR-11…22 (and the "auto: …" resolution rule) | T-M5-06, 07 | docs/06 §8.1, docs/16 §4.3 | TEST-API-062, 063, 091 | TODO |
+| T-M5-09 | F-M5-09 | `demo_generate_events`, `demo_tamper`; tamper tests; FAIL-01/02/04/05/06/07/12/14; certify DEMO-7A | T-M5-01…08 | docs/17, docs/11 DEMO-7 Part A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014 (**admin**: 014 process part), TEST-DEMO-007 A | TODO |
+
 ## 6. M3–M8 — Features (refined at each milestone start)
 
 | Feature | Milestone | Description | Tests | Status |
