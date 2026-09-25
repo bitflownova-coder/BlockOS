@@ -20,7 +20,7 @@ def render() -> str:
     from app.main import create_app
 
     settings = Settings(
-        db_url="postgresql+psycopg://openapi:unused@127.0.0.1:1/unused",
+        db_url="postgresql+psycopg://127.0.0.1:1/unused",
         rpc_url="http://127.0.0.1:1",
         api_url="http://127.0.0.1:8000",
         jwt_secret=secrets.token_urlsafe(32),  # throwaway: the app is only introspected, never served

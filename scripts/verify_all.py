@@ -41,6 +41,19 @@ def step(
     return False
 
 
+def _chain_up(rpc: str) -> bool:
+    import json
+    import urllib.request
+
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}).encode()
+    req = urllib.request.Request(rpc, data=body, headers={"Content-Type": "application/json"})  # noqa: S310
+    try:
+        with urllib.request.urlopen(req, timeout=3) as resp:  # noqa: S310 - local dev RPC from .env
+            return resp.status == 200
+    except OSError:
+        return False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="BlockOS full verification")
     parser.add_argument("--include-windows-admin", action="store_true", help="also run @windows/@admin tiers")
@@ -72,6 +85,8 @@ def main() -> int:
     step(rep, "hardhat coverage >= 90%", ["npm", "run", "coverage"], cwd=CONTRACTS)
     step(rep, "solhint (0 warnings)", ["npm", "run", "lint"], cwd=CONTRACTS)
     step(rep, "crypto/merkle vectors", ["npm", "run", "vectors:check"], cwd=CONTRACTS)
+    step(rep, "crypto vectors (python)", [PY, "scripts/vectors/gen_crypto.py", "--check"])
+    step(rep, "demo artefacts lock", [PY, "scripts/build_demo_artefacts.py", "--check"])
 
     # Frontend
     step(rep, "dashboard lint", ["npm", "run", "lint"], cwd=DASH)
@@ -80,6 +95,9 @@ def main() -> int:
     step(rep, "dashboard unit tests", ["npm", "test"], cwd=DASH)
     if args.skip_e2e:
         rep.add("playwright e2e", "SKIPPED", "--skip-e2e")
+    elif not _chain_up(env.get("BLOCKOS_RPC_URL", "http://127.0.0.1:8545")):
+        # E2E drives the real stack (no mocks for chain state); a missing chain is a FAIL, not a skip.
+        rep.add("playwright e2e", "FAIL", "dev chain not running - run scripts/bootstrap_dev first")
     else:
         step(rep, "playwright e2e", ["npx", "playwright", "test"], cwd=DASH)
 

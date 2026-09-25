@@ -1,0 +1,37 @@
+// UI visibility mirror of docs/10 section 3. The backend is the enforcement point; this only hides elements.
+export type Role = "SYSTEM_ADMINISTRATOR" | "SECURITY_ADMINISTRATOR" | "PUBLISHER" | "FORENSIC_INVESTIGATOR";
+
+export interface ScreenDef {
+  id: string;
+  path: string;
+  label: string;
+  roles: Role[];
+  available: boolean; // false = arrives in a later milestone (hidden from navigation)
+}
+
+const ALL: Role[] = ["SYSTEM_ADMINISTRATOR", "SECURITY_ADMINISTRATOR", "PUBLISHER", "FORENSIC_INVESTIGATOR"];
+
+export const SCREENS: ScreenDef[] = [
+  { id: "SCR-02", path: "/", label: "Security Center", roles: ALL, available: true },
+  { id: "SCR-06", path: "/trust-graph", label: "Trust Graph", roles: ALL, available: true },
+  { id: "SCR-03", path: "/publishers", label: "Publishers", roles: ALL, available: true },
+  { id: "SCR-04", path: "/software", label: "Software", roles: ALL, available: true },
+  {
+    id: "SCR-05",
+    path: "/approvals",
+    label: "Approvals",
+    roles: ["SECURITY_ADMINISTRATOR", "PUBLISHER"],
+    available: true,
+  },
+];
+
+export const can = {
+  registerPublisher: (role: Role) => role === "SECURITY_ADMINISTRATOR",
+  approveRelease: (role: Role) => role === "SECURITY_ADMINISTRATOR",
+  revokeRelease: (role: Role) => role === "SECURITY_ADMINISTRATOR",
+};
+
+export function screenAllowed(path: string, role: Role): boolean {
+  const screen = SCREENS.find((s) => s.path === path);
+  return !screen || screen.roles.includes(role);
+}

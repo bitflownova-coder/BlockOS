@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { App } from "./App";
 
 describe("App shell", () => {
-  it("renders the BlockOS title", () => {
+  it("renders the BlockOS login when there is no session (auth guard redirects)", async () => {
     render(<App />);
-    expect(screen.getByText(/BlockOS Security Center/)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Sign in" })).toBeTruthy();
+    expect(screen.getByText(/BlockOS/)).toBeTruthy();
   });
 });

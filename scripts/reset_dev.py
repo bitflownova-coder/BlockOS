@@ -84,6 +84,11 @@ def clear_runtime(rep: Report, data_dir: Path) -> None:
 def main() -> int:
     env = load_env()
     rep = Report("reset_dev")
+    from _backend import stop as stop_backend
+
+    rep.add(
+        "stop backend", "PASS", stop_backend(Path(env.get("BLOCKOS_DATA_DIR", r"C:\ProgramData\BlockOS")))
+    )
     base = env.get("BLOCKOS_DB_URL", "")
     data_dir = Path(env.get("BLOCKOS_DATA_DIR", r"C:\ProgramData\BlockOS"))
     if not base or "CHANGE_ME" in base:

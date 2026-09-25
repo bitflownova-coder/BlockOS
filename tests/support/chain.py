@@ -124,7 +124,9 @@ def deploy_fresh(tmp_dir: Path, extra_security_admin: str | None = None) -> Chai
                 contract.functions.grantRole(role, extra_security_admin).transact({"from": admin})
             )
         w3.eth.wait_for_transaction_receipt(
-            w3.eth.send_transaction({"from": admin, "to": extra_security_admin, "value": Web3.to_wei(100, "ether")})
+            w3.eth.send_transaction(
+                {"from": admin, "to": extra_security_admin, "value": Web3.to_wei(100, "ether")}
+            )
         )
     path = tmp_dir / "deployments.json"
     path.write_text(

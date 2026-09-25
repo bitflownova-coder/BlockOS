@@ -100,22 +100,32 @@ flowchart LR
 
 | Task | Description | Depends | Acceptance criteria | Tests | Effort | Status |
 |---|---|---|---|---|---|---|
-| T-M2-01 | `blockos_core`: `ids`, `enums`, `canonical`, `hashing`, JSON Schemas folder | M1 | Vectors pass | TEST-CORE-001…005, 009 | 8 h | TODO |
-| T-M2-02 | `blockos_core`: `signing` (release digest, EIP-191 sign and recover), `agent_auth`; Python vector generator; cross-check with the TS vectors | T-M2-01, T-M1-09 | The Python and TS generators agree byte for byte | TEST-CORE-010, 011 | 6 h | TODO |
-| T-M2-03 | `blockos_core.chain_reader`: deployments loader, chainId and code checks (`BLK-CHAIN-003/004`), pinned-block snapshot, timeouts and retry (`BLK-CHAIN-001/002`) | T-M2-01 | Snapshot consistency under concurrent writes | TEST-INT-012 | 6 h | TODO |
-| T-M2-04 | `blockos_core.verification` (partial): result structure, three dimensions, `checks[]`, codes TRUSTED, NOT_APPROVED, UNKNOWN_RELEASE, HASH_MISMATCH; manifest parsing and resolution by hash | T-M2-02, 03 | The known-answer fixtures pass | TEST-CORE-020, 021, 022, 028, 033, 051 (manifest) | 8 h | TODO |
-| T-M2-05 | `blockos-publish keygen` and `status` | T-M2-02 | Encrypted keystore; the address and fingerprint are printed | TEST-CLI-001 | 3 h | TODO |
-| T-M2-06 | `blockos-publish register`, `hash`, `sign`, `release`; decoding custom errors into BLK messages; exit codes | T-M2-05, 03 | Real transactions on Hardhat; manifests written | TEST-CLI-002, 003, 005 | 8 h | TODO |
-| T-M2-07 | Fixture keystores (LOCAL-TEST-ONLY) + `demo/dataset.yaml` + `scripts/build_demo_artefacts` + `dataset.lock.json` | T-M2-05 | Deterministic artefact hashes that match the lock on rebuild | certify check | 4 h | TODO |
-| T-M2-08 | Backend migrations for M2 tables (users, publishers, publisher_keys, software, releases, release_signers, chain_events, indexer_state, chain_actions, verification_results) + immutability triggers + `blockos_allow_tamper()` guard | M0 | Upgrade, downgrade, upgrade round trip | TEST-DB-001, 002, 003 | 6 h | TODO |
-| T-M2-09 | Auth (argon2id, JWT, denylist, rate limit) + users API + RBAC dependency | T-M2-08 | Endpoints per [08 §4.1](08-backend-api.md) | TEST-API-001, 002, 003 | 6 h | TODO |
-| T-M2-10 | Indexer (PublisherRegistry and SoftwareRegistry projections), idempotent, with a parent-hash check and a deployments-hash check | T-M2-08, 03 | Re-indexing from `deployBlock` reproduces the read models | TEST-INT-021 (first two contracts) | 8 h | TODO |
-| T-M2-11 | Relayer: queue, simulation, serial nonce, receipt polling, custom-error decoding, **4-part completion rule**; ChainAction API | T-M2-10 | CONFIRMED only after receipt + event + getter + indexer | TEST-API-010, 011 | 8 h | TODO |
-| T-M2-12 | Publisher, software and release APIs (reads, `POST /publishers`, approve and revoke, approval queue `withDimensions`) + `POST /verify` | T-M2-11, 04 | Endpoints per [08](08-backend-api.md) | TEST-API-013, 030, 040, 041, 042, 050 | 10 h | TODO |
-| T-M2-13 | OpenAPI export + TS type generation + drift check in `verify_all` | T-M2-12 | Drift detection works | TEST-API-141 | 2 h | TODO |
-| T-M2-14 | Dashboard shell: layout, login flow, routing, `permissions.ts`, badges, chain pill (WS `chain`), offline banner, `ChainActionModal`, `DimensionStrip`, error card | T-M0-06, T-M2-13 | Vitest domain tests; the offline banner appears when the chain is paused | Vitest; TEST-E2E-031 (initial) | 10 h | TODO |
-| T-M2-15 | Screens SCR-01, SCR-02 (skeleton), SCR-03, SCR-04, SCR-05, SCR-06 (skeleton: publisher, key, software, release nodes) | T-M2-14 | Per [09 §5](09-dashboard.md) for the listed screens | TEST-E2E-001, 005 | 14 h | TODO |
-| T-M2-16 | `seed_demo` stages 1–3 (without devices), `reset_demo`, and `certify_demo` for DEMO-1 and DEMO-2 Part A | T-M2-06, 07, 12 | `certify_demo --demos 1,2A` PASS | TEST-DEMO-001, 002 (Part A) | 6 h | TODO |
+| T-M2-01 | `blockos_core`: `ids`, `enums`, `canonical`, `hashing`, JSON Schemas folder | M1 | Vectors pass | TEST-CORE-001…005, 009 | 8 h | DONE |
+| T-M2-02 | `blockos_core`: `signing` (release digest, EIP-191 sign and recover), `agent_auth`; Python vector generator; cross-check with the TS vectors | T-M2-01, T-M1-09 | The Python and TS generators agree byte for byte | TEST-CORE-010, 011 | 6 h | DONE |
+| T-M2-03 | `blockos_core.chain_reader`: deployments loader, chainId and code checks (`BLK-CHAIN-003/004`), pinned-block snapshot, timeouts and retry (`BLK-CHAIN-001/002`) | T-M2-01 | Snapshot consistency under concurrent writes | TEST-INT-012 | 6 h | DONE |
+| T-M2-04 | `blockos_core.verification` (partial): result structure, three dimensions, `checks[]`, codes TRUSTED, NOT_APPROVED, UNKNOWN_RELEASE, HASH_MISMATCH; manifest parsing and resolution by hash | T-M2-02, 03 | The known-answer fixtures pass | TEST-CORE-020, 021, 022, 028, 033, 051 (manifest) | 8 h | DONE |
+| T-M2-05 | `blockos-publish keygen` and `status` | T-M2-02 | Encrypted keystore; the address and fingerprint are printed | TEST-CLI-001 | 3 h | DONE |
+| T-M2-06 | `blockos-publish register`, `hash`, `sign`, `release`; decoding custom errors into BLK messages; exit codes | T-M2-05, 03 | Real transactions on Hardhat; manifests written | TEST-CLI-002, 003, 005 | 8 h | DONE |
+| T-M2-07 | Fixture keystores (LOCAL-TEST-ONLY) + `demo/dataset.yaml` + `scripts/build_demo_artefacts` + `dataset.lock.json` | T-M2-05 | Deterministic artefact hashes that match the lock on rebuild | certify check | 4 h | DONE |
+| T-M2-08 | Backend migrations for M2 tables (users, publishers, publisher_keys, software, releases, release_signers, chain_events, indexer_state, chain_actions, verification_results) + immutability triggers + `blockos_allow_tamper()` guard | M0 | Upgrade, downgrade, upgrade round trip | TEST-DB-001, 002, 003 | 6 h | DONE |
+| T-M2-09 | Auth (argon2id, JWT, denylist, rate limit) + users API + RBAC dependency | T-M2-08 | Endpoints per [08 §4.1](08-backend-api.md) | TEST-API-001, 002, 003 | 6 h | DONE |
+| T-M2-10 | Indexer (PublisherRegistry and SoftwareRegistry projections), idempotent, with a parent-hash check and a deployments-hash check | T-M2-08, 03 | Re-indexing from `deployBlock` reproduces the read models | TEST-INT-021 (first two contracts) | 8 h | DONE |
+| T-M2-11 | Relayer: queue, simulation, serial nonce, receipt polling, custom-error decoding, **4-part completion rule**; ChainAction API | T-M2-10 | CONFIRMED only after receipt + event + getter + indexer | TEST-API-010, 011 | 8 h | DONE |
+| T-M2-12 | Publisher, software and release APIs (reads, `POST /publishers`, approve and revoke, approval queue `withDimensions`) + `POST /verify` | T-M2-11, 04 | Endpoints per [08](08-backend-api.md) | TEST-API-013, 030, 040, 041, 042, 050 | 10 h | DONE |
+| T-M2-13 | OpenAPI export + TS type generation + drift check in `verify_all` | T-M2-12 | Drift detection works | TEST-API-141 | 2 h | DONE |
+| T-M2-14 | Dashboard shell: layout, login flow, routing, `permissions.ts`, badges, chain pill (WS `chain`), offline banner, `ChainActionModal`, `DimensionStrip`, error card | T-M0-06, T-M2-13 | Vitest domain tests; the offline banner appears when the chain is paused | Vitest; TEST-E2E-031 (initial) | 10 h | DONE |
+| T-M2-15 | Screens SCR-01, SCR-02 (skeleton), SCR-03, SCR-04, SCR-05, SCR-06 (skeleton: publisher, key, software, release nodes) | T-M2-14 | Per [09 §5](09-dashboard.md) for the listed screens | TEST-E2E-001, 005 | 14 h | DONE |
+| T-M2-16 | `seed_demo` stages 1–3 (without devices), `reset_demo`, and `certify_demo` for DEMO-1 and DEMO-2 Part A | T-M2-06, 07, 12 | `certify_demo --demos 1,2A` PASS | TEST-DEMO-001, 002 (Part A) | 6 h | DONE |
+
+**M2 implementation notes (2026-09-25).** None of these is an architecture deviation, and none needs an ADR:
+- **T-M2-04:** `blockos_core.verification.evaluate` already implements the full frozen check order (every `VerificationCode`). M2 claims only the test IDs listed above; the remaining codes are claimed by F-M3-01 once their tests exist.
+- **T-M2-12:** `POST /verify` returns HTTP 503 with a `VERIFICATION_UNAVAILABLE` body when the RPC is down. It never falls back to the read models.
+- **T-M2-12:** API responses use Pydantic response models (camelCase aliases, `extra=forbid`), so the OpenAPI schema and the generated TS types are exact.
+- **T-M2-12:** writing custody fields for devices is deferred to M6 (F-M6), because devices do not exist before M5.
+- **T-M2-14:** `react-router` is pinned to v7 (v8 requires React 19; docs/14 pins React 18).
+- **T-M2-14/15:** the added dev-only packages are `@xyflow/react`, `dagre`, `openapi-typescript` and `@playwright/test`, all within the docs/14 stack.
+- **T-M2-15:** the part of TEST-E2E-005 that checks "Approve is disabled when the signing key is revoked" needs `revokeKey` through the relayer, so it moves to F-M4-02.
+- **T-M2-15:** E2E tests run against the real dev stack (chain, backend and PostgreSQL), and `scripts/e2e_setup.py` creates unique data for each run. `verify_all` reports E2E as FAIL, not as a skip, when the chain is down.
 
 ## 6. M3–M8 — Features (refined at each milestone start)
 

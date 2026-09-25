@@ -1,0 +1,69 @@
+"""e2e_setup (T-M2-15): prepare unique E2E data on the running dev stack and print it as JSON.
+
+Creates demo users if missing, then a fresh publisher (unique id, new funded key) with one software product and a
+PENDING release, so Playwright tests never depend on (or disturb) the Demo Master Dataset.
+"""
+
+from __future__ import annotations
+
+import json
+import secrets
+import sys
+from pathlib import Path
+
+from _backend import start
+from _common import load_env
+from _demo import call, cli, login, wait_action, wait_for
+from _demo_steps import ensure_users
+from blockos_core import ids
+from blockos_core.hashing import sha256_hex
+from blockos_core.signing import ReleaseFields, address_of, release_digest, sign_digest
+from eth_account import Account
+from web3 import Web3
+
+
+def main() -> int:
+    env = load_env()
+    start(Path(env.get("BLOCKOS_DATA_DIR", r"C:\ProgramData\BlockOS")))
+    ensure_users(env["BLOCKOS_DB_URL"])
+    suffix = secrets.token_hex(3).upper()
+    publisher, software = f"PUB-E{suffix}", f"SW-E{suffix}"
+    key = bytes(Account.create().key)
+    c = cli()
+    w3 = Web3(Web3.HTTPProvider(c.rpc))
+    w3.eth.wait_for_transaction_receipt(
+        w3.eth.send_transaction(
+            {"from": w3.eth.accounts[0], "to": address_of(key), "value": Web3.to_wei(5, "ether")}
+        )
+    )
+    token = login("secadmin")
+    action = call("POST", "/publishers", token, {"publisherId": publisher, "name": f"E2E Publisher {suffix}",
+                                                  "initialKey": address_of(key)}, idempotent=True)  # fmt: skip
+    if wait_action(token, action["id"])["status"] != "CONFIRMED":
+        raise SystemExit("e2e setup: publisher registration failed")
+    from blockos_publish.chainio import ChainIO
+
+    io = ChainIO(c.rpc, c.deployments)
+    io.send(
+        key,
+        "SoftwareRegistry",
+        "registerSoftware",
+        ids.to_bytes32(software),
+        ids.to_bytes32(publisher),
+        "E2E App",
+    )
+    file_hash = sha256_hex(f"e2e-{suffix}".encode())
+    fields = ReleaseFields(ids.to_bytes32_hex(software), 1, "1.0.0", file_hash, ids.ZERO32)
+    sig = sign_digest(key, release_digest(io.deployments.chain_id, io.reader.software_registry, fields))
+    io.send(key, "SoftwareRegistry", "registerRelease", ids.to_bytes32(software), 1, "1.0.0",
+            bytes.fromhex(file_hash[2:]), bytes(32), bytes.fromhex(sig[2:]))  # fmt: skip
+    release_key = ids.release_key(software, 1)
+    wait_for(lambda: any(r["releaseKey"] == release_key for r in call("GET", "/releases?status=PENDING", token)["items"]),
+             what="pending release indexed")  # fmt: skip
+    print(json.dumps({"publisherId": publisher, "softwareId": software, "releaseKey": release_key,
+                      "signer": address_of(key)}))  # fmt: skip
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
