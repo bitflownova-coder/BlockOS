@@ -12,6 +12,9 @@ ignore = ["E501"]
 "**/tests/**" = ["S101", "S105", "S106"]
 "tests/**" = ["S101", "S105", "S106"]
 "scripts/**" = ["S603", "S607", "S404"]
+# evaluation harness: asserts are the run's own correctness checks; the seeded RNG is required by docs/12 (not crypto);
+# the throwaway evaluation-chain keystore passphrase and user are not secrets (chain 31337, deleted after the run)
+"evaluation/**" = ["S101", "S311", "S105", "S603", "S607", "S404"]
 
 [tool.mypy]
 python_version = "3.11"

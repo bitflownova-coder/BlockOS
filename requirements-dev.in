@@ -10,3 +10,7 @@ pytest-asyncio
 pytest-benchmark
 pyyaml
 hatchling
+# evaluation (docs/12, docs/14 section 3)
+numpy
+pandas
+matplotlib
