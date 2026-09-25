@@ -243,7 +243,9 @@ def check_event_schemas(rep: Report) -> None:
         m = re.match(r"^\| ([A-Z_]+) \|", line)
         if not m:
             continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        cells = [
+            c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))
+        ]  # keep escaped \| in cells
         tick = re.compile(r"`([A-Za-z][A-Za-z0-9]*)`")
         rows[m.group(1)] = (set(tick.findall(cells[2])), set(tick.findall(line)))
     schema_dir = REPO_ROOT / "packages" / "blockos_core" / "schemas" / "events"

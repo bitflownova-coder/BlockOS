@@ -34,7 +34,7 @@ def event_types() -> list[str]:
 
 
 def source_of(event_type: str) -> str:
-    schema: dict[str, Any] = _validators()[event_type].schema  # type: ignore[assignment]
+    schema: dict[str, Any] = _validators()[event_type].schema
     return str(schema["x-blockos-source"])
 
 
