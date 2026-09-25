@@ -86,7 +86,7 @@ The mapping is implemented once in `src/domain/badges.ts`.
 | SCR-11 | Alerts | `/alerts` | ack | manage | — | view |
 | SCR-12 | Investigations | `/investigations` | — | view | — | manage |
 | SCR-13 | Investigation Workspace | `/investigations/:id` | — | view | — | manage |
-| SCR-14 | Forensic Integrity View | `/forensics/runs/:runId` (also embedded in SCR-13) | view | view | — | ✓ |
+| SCR-14 | Forensic Integrity View | `/forensics/runs/:runId` (also embedded in SCR-13) | — | view | — | ✓ |
 | SCR-15 | Audit Event Timeline (Forensic Timeline) | `/audit` | ✓ | ✓ | — | ✓ |
 | SCR-16 | Administration (Users) | `/admin/users` | manage | — | — | — |
 | SCR-17 | Verifications Log | `/verifications` | ✓ | ✓ | — | ✓ |

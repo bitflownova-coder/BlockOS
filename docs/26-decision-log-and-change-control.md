@@ -72,6 +72,7 @@ ACCEPTED / REJECTED — date — notes.
 |---|---|---|---|
 | [ADR-001](decisions/ADR-001-batch-root-from-stored-vs-recomputed-leaves.md) | Forensic batch root: stored vs recomputed leaves (DEMO-7 vs docs/07 §6.2) | ACCEPTED (Option 1) | 2026-09-25 |
 | [ADR-002](decisions/ADR-002-trust-graph-export-png-dependency.md) | Trust Graph Export PNG needs `html-to-image` (not on docs/14 §3) | ACCEPTED (Option 1) | 2026-09-25 |
+| [ADR-003](decisions/ADR-003-scr14-role-visibility.md) | SCR-14 role visibility: docs/09 and docs/10 said SYS may view it, API-FOR-06 does not allow SYS | ACCEPTED (Option 1: align the screens with the API) | 2026-09-26 |
 
 ## 4. Interface freeze and change cascade
 

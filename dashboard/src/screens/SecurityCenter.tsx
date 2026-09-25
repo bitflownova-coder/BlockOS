@@ -7,6 +7,7 @@ import { useAuth } from "../auth/AuthContext";
 import { useChainStatus, useDevices, useSummary, useVerifications } from "../api/hooks";
 import { Card, ErrorCard, Skeleton, StatusBadge } from "../components/ui";
 import { localTime } from "../domain/format";
+import { can } from "../domain/permissions";
 
 const CTI_NOTICE =
   'The CTI is a project-defined operational indicator. It summarises selected BlockOS-observable conditions. It is not an objective measurement of overall cybersecurity, and "93" does not mean "93 % secure".';
@@ -161,6 +162,8 @@ function TrustOverview({ s }: { s: Summary }) {
 
 function AuditIntegrityCard({ s }: { s: Summary }) {
   const a = s.auditIntegrity;
+  const { session } = useAuth();
+  const canOpenRun = can.viewForensicRuns(session!.user.role); // SCR-14 is FOR/SEC only (ADR-003)
   const tampered = a.status === "TAMPERED";
   return (
     <div
@@ -176,7 +179,7 @@ function AuditIntegrityCard({ s }: { s: Summary }) {
           </div>
           <div className="text-xs text-slate-500">
             last run {localTime(a.lastRunAt)}{" "}
-            {a.lastRunId && (
+            {a.lastRunId && canOpenRun && (
               <Link className="text-blue-700 underline" to={`/forensics/runs/${a.lastRunId}`}>
                 open →
               </Link>

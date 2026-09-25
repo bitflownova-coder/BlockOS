@@ -107,7 +107,7 @@ Legend:
 | SCR-10 Enrolment / approve, reject | ✓ / ✓ | — | — | — |
 | SCR-11 Alerts / acknowledge / resolve, false positive | ✓ / ✓ / — | ✓ / ✓ / ✓ | — | view / — / — |
 | SCR-12–13 Investigations / create, verify, finding, conclude, export | — | view / — | — | ✓ / ✓ |
-| SCR-14 Forensic Integrity | view | view | — | ✓ |
+| SCR-14 Forensic Integrity | — | view | — | ✓ |
 | SCR-15 Audit timeline | ✓ | ✓ | — | ✓ |
 | SCR-16 Users | ✓ | — | — | — |
 | SCR-17 Verifications | ✓ | ✓ | — | ✓ |

@@ -1,0 +1,61 @@
+scenario,expected,db_state,condition,verdict,correct
+1 approved release,TRUSTED,consistent,baseline,TRUSTED,True
+1 approved release,TRUSTED,consistent,treatment_a,TRUSTED,True
+1 approved release,TRUSTED,consistent,treatment_b,TRUSTED,True
+4 unregistered software,UNKNOWN_RELEASE,consistent,baseline,UNKNOWN_RELEASE,True
+4 unregistered software,UNKNOWN_RELEASE,consistent,treatment_a,UNKNOWN_RELEASE,True
+4 unregistered software,UNKNOWN_RELEASE,consistent,treatment_b,UNKNOWN_RELEASE,True
+3 one byte changed,HASH_MISMATCH,consistent,baseline,HASH_MISMATCH,True
+3 one byte changed,HASH_MISMATCH,consistent,treatment_a,HASH_MISMATCH,True
+3 one byte changed,HASH_MISMATCH,consistent,treatment_b,HASH_MISMATCH,True
+3b manifest hash edited,BAD_SIGNATURE,consistent,baseline,BAD_SIGNATURE,True
+3b manifest hash edited,BAD_SIGNATURE,consistent,treatment_a,BAD_SIGNATURE,True
+3b manifest hash edited,BAD_SIGNATURE,consistent,treatment_b,n/a,n/a
+6 signing key revoked,KEY_REVOKED,consistent,baseline,KEY_REVOKED,True
+6 signing key revoked,KEY_REVOKED,consistent,treatment_a,KEY_REVOKED,True
+6 signing key revoked,KEY_REVOKED,consistent,treatment_b,KEY_REVOKED,True
+6e publisher suspended,PUBLISHER_SUSPENDED,consistent,baseline,PUBLISHER_SUSPENDED,True
+6e publisher suspended,PUBLISHER_SUSPENDED,consistent,treatment_a,PUBLISHER_SUSPENDED,True
+6e publisher suspended,PUBLISHER_SUSPENDED,consistent,treatment_b,PUBLISHER_SUSPENDED,True
+T1 publisher revoked,PUBLISHER_REVOKED,consistent,baseline,PUBLISHER_REVOKED,True
+T1 publisher revoked,PUBLISHER_REVOKED,consistent,treatment_a,PUBLISHER_REVOKED,True
+T1 publisher revoked,PUBLISHER_REVOKED,consistent,treatment_b,PUBLISHER_REVOKED,True
+1 release pending,NOT_APPROVED,consistent,baseline,NOT_APPROVED,True
+1 release pending,NOT_APPROVED,consistent,treatment_a,NOT_APPROVED,True
+1 release pending,NOT_APPROVED,consistent,treatment_b,NOT_APPROVED,True
+6d release revoked,RELEASE_REVOKED,consistent,baseline,RELEASE_REVOKED,True
+6d release revoked,RELEASE_REVOKED,consistent,treatment_a,RELEASE_REVOKED,True
+6d release revoked,RELEASE_REVOKED,consistent,treatment_b,RELEASE_REVOKED,True
+5b downgrade,DOWNGRADE,consistent,baseline,DOWNGRADE,True
+5b downgrade,DOWNGRADE,consistent,treatment_a,DOWNGRADE,True
+5b downgrade,DOWNGRADE,consistent,treatment_b,DOWNGRADE,True
+1 approved release,TRUSTED,compromised,baseline,BAD_SIGNATURE,False
+1 approved release,TRUSTED,compromised,treatment_a,TRUSTED,True
+1 approved release,TRUSTED,compromised,treatment_b,TRUSTED,True
+4 unregistered software,UNKNOWN_RELEASE,compromised,baseline,UNKNOWN_RELEASE,True
+4 unregistered software,UNKNOWN_RELEASE,compromised,treatment_a,UNKNOWN_RELEASE,True
+4 unregistered software,UNKNOWN_RELEASE,compromised,treatment_b,UNKNOWN_RELEASE,True
+3 one byte changed,HASH_MISMATCH,compromised,baseline,BAD_SIGNATURE,False
+3 one byte changed,HASH_MISMATCH,compromised,treatment_a,HASH_MISMATCH,True
+3 one byte changed,HASH_MISMATCH,compromised,treatment_b,HASH_MISMATCH,True
+3b manifest hash edited,BAD_SIGNATURE,compromised,baseline,BAD_SIGNATURE,True
+3b manifest hash edited,BAD_SIGNATURE,compromised,treatment_a,BAD_SIGNATURE,True
+3b manifest hash edited,BAD_SIGNATURE,compromised,treatment_b,n/a,n/a
+6 signing key revoked,KEY_REVOKED,compromised,baseline,TRUSTED,False
+6 signing key revoked,KEY_REVOKED,compromised,treatment_a,KEY_REVOKED,True
+6 signing key revoked,KEY_REVOKED,compromised,treatment_b,KEY_REVOKED,True
+6e publisher suspended,PUBLISHER_SUSPENDED,compromised,baseline,PUBLISHER_SUSPENDED,True
+6e publisher suspended,PUBLISHER_SUSPENDED,compromised,treatment_a,PUBLISHER_SUSPENDED,True
+6e publisher suspended,PUBLISHER_SUSPENDED,compromised,treatment_b,PUBLISHER_SUSPENDED,True
+T1 publisher revoked,PUBLISHER_REVOKED,compromised,baseline,PUBLISHER_REVOKED,True
+T1 publisher revoked,PUBLISHER_REVOKED,compromised,treatment_a,PUBLISHER_REVOKED,True
+T1 publisher revoked,PUBLISHER_REVOKED,compromised,treatment_b,PUBLISHER_REVOKED,True
+1 release pending,NOT_APPROVED,compromised,baseline,TRUSTED,False
+1 release pending,NOT_APPROVED,compromised,treatment_a,NOT_APPROVED,True
+1 release pending,NOT_APPROVED,compromised,treatment_b,NOT_APPROVED,True
+6d release revoked,RELEASE_REVOKED,compromised,baseline,RELEASE_REVOKED,True
+6d release revoked,RELEASE_REVOKED,compromised,treatment_a,RELEASE_REVOKED,True
+6d release revoked,RELEASE_REVOKED,compromised,treatment_b,RELEASE_REVOKED,True
+5b downgrade,DOWNGRADE,compromised,baseline,BAD_SIGNATURE,False
+5b downgrade,DOWNGRADE,compromised,treatment_a,DOWNGRADE,True
+5b downgrade,DOWNGRADE,compromised,treatment_b,DOWNGRADE,True

@@ -99,6 +99,8 @@ export const can = {
   viewHeartbeats: (role: Role) => role === "SYSTEM_ADMINISTRATOR",
   manageInvestigations: (role: Role) => role === "FORENSIC_INVESTIGATOR",
   viewProofs: (role: Role) => role === "FORENSIC_INVESTIGATOR" || role === "SECURITY_ADMINISTRATOR",
+  // SCR-14 / API-FOR-06: investigators and security administrators only (docs/10 section 3, ADR-003)
+  viewForensicRuns: (role: Role) => role === "FORENSIC_INVESTIGATOR" || role === "SECURITY_ADMINISTRATOR",
   manageUsers: (role: Role) => role === "SYSTEM_ADMINISTRATOR",
 };
 

@@ -1,0 +1,30 @@
+{
+  "NFR-001": {
+    "target": "gatekeeper verdict <= 2 s (<= 50 MB), stable staged file -> stored verdict",
+    "criterion": "worst case (max over all runs and sizes) <= 2000 ms",
+    "measured": "max 3762.6 ms; p95 500.0 ms (50MB)",
+    "met": false,
+    "source": "E1 gatekeeper_*.csv (TEST-PERF-001)"
+  },
+  "NFR-002": {
+    "target": "agent CPU < 5 % averaged over 10 min at idle",
+    "criterion": "every idle run's mean < 5 %",
+    "measured": "idle run means 0.01 %, 0.04 %, 0.07 % (normalised)",
+    "met": true,
+    "source": "E4 samples.csv"
+  },
+  "NFR-003": {
+    "target": "agent resident memory < 150 MB at idle",
+    "criterion": "max idle RSS < 150 MB",
+    "measured": "max idle RSS 93.4 MB",
+    "met": true,
+    "source": "E4 samples.csv"
+  },
+  "NFR-006": {
+    "target": "ingest >= 200 events/s sustained",
+    "criterion": "every run (1 and 4 devices) >= 200 events/s with 0 errors",
+    "measured": "lowest run 951 events/s; errors 0",
+    "met": true,
+    "source": "E6 runs.csv"
+  }
+}

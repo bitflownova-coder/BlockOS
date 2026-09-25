@@ -1,0 +1,12 @@
+{
+  "collectors": {
+    "usb": "ENABLED",
+    "process": "DISABLED_NO_PRIVILEGE",
+    "registry": "ENABLED",
+    "watchdog": "ENABLED",
+    "system_log": "ENABLED",
+    "security_log": "DISABLED_NO_PRIVILEGE"
+  },
+  "elevated": false,
+  "health": null
+}

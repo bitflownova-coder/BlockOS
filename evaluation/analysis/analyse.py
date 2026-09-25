@@ -114,10 +114,14 @@ class Analysis:
                                                          if k in ("n", "mean", "p50", "p95", "max")}})  # fmt: skip
         largest = gk_rows[-1] if gk_rows else None
         if largest is not None:
-            self.nfr["NFR-001"] = {"target": "gatekeeper verdict <= 2 s (<= 50 MB), stable staged file -> stored verdict",
-                                   "criterion": "p95 of the largest artefact <= 2000 ms",
-                                   "measured": f"p95 {largest['p95']:.1f} ms, max {largest['max']:.1f} ms ({largest['size']})",
-                                   "met": largest["p95"] <= 2000.0, "source": "E1 gatekeeper_*.csv (TEST-PERF-001)"}  # fmt: skip
+            # criterion decided by the project owner (2026-09-26): the WORST case must meet the target, not a percentile
+            self.nfr["NFR-001"] = {
+                "target": "gatekeeper verdict <= 2 s (<= 50 MB), stable staged file -> stored verdict",
+                "criterion": "worst case (max over all runs and sizes) <= 2000 ms",
+                "measured": f"max {max(r['max'] for r in gk_rows):.1f} ms; p95 {largest['p95']:.1f} ms ({largest['size']})",
+                "met": max(r["max"] for r in gk_rows) <= 2000.0,
+                "source": "E1 gatekeeper_*.csv (TEST-PERF-001)",
+            }
         self.section("E1 — verification latency and verdict accuracy",
                      table(rows, ["size", "condition", "lookup mean", "lookup sd", "lookup p50", "lookup p95", "hash mean",
                                   "total p95"]) + "\n\n(milliseconds)",
@@ -295,6 +299,32 @@ class Analysis:
         self.section("E6 — ingest throughput", table(g.to_dict("records"), ["devices", "runs", "events_per_s", "min_events_per_s",
                                                                            "p95_request_ms", "errors"]), f"![]({bars})")  # fmt: skip
 
+    # ------------------------------------------------------------------ dashboard (Playwright: TEST-PERF-004/005)
+    def perf(self) -> None:
+        d = self.root / "perf"
+        rows = []
+        p4 = d / "perf_004.csv"
+        if p4.exists():
+            a = pd.read_csv(p4)
+            st = stats(a["latency_ms"])
+            rows.append({"test": "TEST-PERF-004 alert propagation (ms)", **st})
+            self.nfr["NFR-004"] = {"target": "alert propagation (ingest -> visible in the dashboard) < 3 s",
+                                   "criterion": "p95 < 3000 ms", "measured": f"p95 {st['p95']:.0f} ms, max {st['max']:.0f} ms",
+                                   "met": st["p95"] < 3000.0, "source": "perf/perf_004.csv (TEST-PERF-004)"}  # fmt: skip
+        p5 = d / "perf_005.csv"
+        if p5.exists():
+            a = pd.read_csv(p5)
+            st = stats(a["render_ms"])
+            rows.append({"test": "TEST-PERF-005 timeline render, 10 000 events (ms)", **st})
+            self.nfr["NFR-007"] = {"target": "list pages render in <= 2 s for 10,000 rows (server-side pagination)",
+                                   "criterion": "p95 <= 2000 ms", "measured": f"p95 {st['p95']:.0f} ms, max {st['max']:.0f} ms",
+                                   "met": st["p95"] <= 2000.0, "source": "perf/perf_005.csv (TEST-PERF-005)"}  # fmt: skip
+        if rows:
+            self.section(
+                "Dashboard measurements (Playwright)",
+                table(rows, ["test", "n", "mean", "sd", "p50", "p95", "max"]),
+            )
+
     def write(self) -> None:
         env = (
             json.loads((self.root / "env.json").read_text(encoding="utf-8"))
@@ -321,7 +351,7 @@ class Analysis:
 
 def analyse(root: Path) -> dict[str, dict[str, Any]]:
     a = Analysis(root)
-    for step in (a.e1, a.e2, a.e3, a.e4, a.e5, a.e6):
+    for step in (a.e1, a.e2, a.e3, a.e4, a.e5, a.e6, a.perf):
         step()
     a.write()
     return a.nfr

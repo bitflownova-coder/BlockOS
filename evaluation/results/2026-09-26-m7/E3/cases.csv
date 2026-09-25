@@ -1,0 +1,601 @@
+attack,variant,position,applied,db_only_detected,db_only_localisation,db_only_first_anomaly,db_only_status,db_only_verify_ns,blockos_detected,blockos_localisation,blockos_first_anomaly,blockos_status,blockos_verify_ns,blockos_spool_detected,blockos_spool_localisation,blockos_spool_first_anomaly,blockos_spool_status,blockos_spool_verify_ns
+modify,hash recomputed,142,seq 142 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0141.txt.harmless (event hash recomputed),True,exact,142,TAMPERED,8372100,True,exact,142,TAMPERED,66018800,True,exact,142,TAMPERED,43595000
+modify,canonical_json (stale hash),152,seq 152 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0151.txt.harmless (hash left stale),True,exact,152,TAMPERED,9012700,True,exact,152,TAMPERED,29677600,True,exact,152,TAMPERED,36674900
+modify,payload column,80,payload column of seq 80 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0079.txt.harmless,True,exact,80,TAMPERED,12490600,True,exact,80,TAMPERED,35740800,True,exact,80,TAMPERED,31422200
+modify,hash recomputed,284,seq 284 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0283.txt.harmless (event hash recomputed),True,exact,284,TAMPERED,9457900,True,exact,284,TAMPERED,29251400,True,exact,284,TAMPERED,36361400
+modify,payload column,12,payload column of seq 12 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0011.txt.harmless,True,exact,12,TAMPERED,17102100,True,exact,12,TAMPERED,31049300,True,exact,12,TAMPERED,23143300
+modify,hash recomputed,58,seq 58 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0057.txt.harmless (event hash recomputed),True,exact,58,TAMPERED,13392000,True,exact,58,TAMPERED,32911200,True,exact,58,TAMPERED,26311100
+modify,hash recomputed,148,seq 148 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0147.txt.harmless (event hash recomputed),True,exact,148,TAMPERED,12367600,True,exact,148,TAMPERED,26347900,True,exact,148,TAMPERED,82480000
+modify,hash recomputed,146,seq 146 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0145.txt.harmless (event hash recomputed),True,exact,146,TAMPERED,17520000,True,exact,146,TAMPERED,42837700,True,exact,146,TAMPERED,32594800
+modify,hash recomputed,227,seq 227 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0226.txt.harmless (event hash recomputed),True,exact,227,TAMPERED,12371600,True,exact,227,TAMPERED,39200100,True,exact,227,TAMPERED,48960300
+modify,hash recomputed,212,seq 212 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0211.txt.harmless (event hash recomputed),True,exact,212,TAMPERED,20661400,True,exact,212,TAMPERED,50534800,True,exact,212,TAMPERED,58490000
+modify,payload column,195,payload column of seq 195 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0194.txt.harmless,True,exact,195,TAMPERED,14298000,True,exact,195,TAMPERED,32006900,True,exact,195,TAMPERED,26410100
+modify,payload column,5,payload column of seq 5 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0004.txt.harmless,True,exact,5,TAMPERED,17653400,True,exact,5,TAMPERED,30127400,True,exact,5,TAMPERED,42910700
+modify,canonical_json (stale hash),188,seq 188 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0187.txt.harmless (hash left stale),True,exact,188,TAMPERED,17107800,True,exact,188,TAMPERED,36473200,True,exact,188,TAMPERED,38458200
+modify,canonical_json (stale hash),189,seq 189 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0188.txt.harmless (hash left stale),True,exact,189,TAMPERED,8415200,True,exact,189,TAMPERED,40829600,True,exact,189,TAMPERED,37855500
+modify,canonical_json (stale hash),193,seq 193 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0192.txt.harmless (hash left stale),True,exact,193,TAMPERED,16781300,True,exact,193,TAMPERED,35515400,True,exact,193,TAMPERED,37021200
+modify,payload column,152,payload column of seq 152 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0151.txt.harmless,True,exact,152,TAMPERED,17585600,True,exact,152,TAMPERED,32112900,True,exact,152,TAMPERED,25979600
+modify,payload column,28,payload column of seq 28 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0027.txt.harmless,True,exact,28,TAMPERED,9113000,True,exact,28,TAMPERED,38175600,True,exact,28,TAMPERED,52637500
+modify,canonical_json (stale hash),81,seq 81 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0080.txt.harmless (hash left stale),True,exact,81,TAMPERED,20609700,True,exact,81,TAMPERED,34511300,True,exact,81,TAMPERED,37230700
+modify,hash recomputed,160,seq 160 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0159.txt.harmless (event hash recomputed),True,exact,160,TAMPERED,16332300,True,exact,160,TAMPERED,35408400,True,exact,160,TAMPERED,32929500
+modify,hash recomputed,268,seq 268 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0267.txt.harmless (event hash recomputed),True,exact,268,TAMPERED,10903900,True,exact,268,TAMPERED,33697700,True,exact,268,TAMPERED,37093900
+modify,payload column,256,payload column of seq 256 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0255.txt.harmless,True,exact,256,TAMPERED,19747900,True,exact,256,TAMPERED,39726000,True,exact,256,TAMPERED,31304000
+modify,hash recomputed,8,seq 8 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0007.txt.harmless (event hash recomputed),True,exact,8,TAMPERED,9650700,True,exact,8,TAMPERED,38949000,True,exact,8,TAMPERED,36337100
+modify,hash recomputed,89,seq 89 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0088.txt.harmless (event hash recomputed),True,exact,89,TAMPERED,22599400,True,exact,89,TAMPERED,36296100,True,exact,89,TAMPERED,30844000
+modify,hash recomputed,243,seq 243 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0242.txt.harmless (event hash recomputed),True,exact,243,TAMPERED,14283200,True,exact,243,TAMPERED,32622500,True,exact,243,TAMPERED,30391300
+modify,canonical_json (stale hash),70,seq 70 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0069.txt.harmless (hash left stale),True,exact,70,TAMPERED,15000300,True,exact,70,TAMPERED,36731500,True,exact,70,TAMPERED,31633100
+modify,canonical_json (stale hash),291,seq 291 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0290.txt.harmless (hash left stale),True,exact,291,TAMPERED,15449400,True,exact,291,TAMPERED,34797300,True,exact,291,TAMPERED,31205200
+modify,payload column,186,payload column of seq 186 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0185.txt.harmless,True,exact,186,TAMPERED,13190600,True,exact,186,TAMPERED,25724800,True,exact,186,TAMPERED,37069300
+modify,payload column,133,payload column of seq 133 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0132.txt.harmless,True,exact,133,TAMPERED,19036500,True,exact,133,TAMPERED,40311400,True,exact,133,TAMPERED,46409900
+modify,hash recomputed,11,seq 11 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0010.txt.harmless (event hash recomputed),True,exact,11,TAMPERED,10509200,True,exact,11,TAMPERED,24576700,True,exact,11,TAMPERED,28732500
+modify,canonical_json (stale hash),28,seq 28 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0027.txt.harmless (hash left stale),True,exact,28,TAMPERED,9838500,True,exact,28,TAMPERED,25079400,True,exact,28,TAMPERED,24569800
+modify,payload column,35,payload column of seq 35 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0034.txt.harmless,True,exact,35,TAMPERED,8965400,True,exact,35,TAMPERED,28287800,True,exact,35,TAMPERED,35899500
+modify,payload column,219,payload column of seq 219 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0218.txt.harmless,True,exact,219,TAMPERED,19512100,True,exact,219,TAMPERED,38811500,True,exact,219,TAMPERED,29941300
+modify,hash recomputed,94,seq 94 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0093.txt.harmless (event hash recomputed),True,exact,94,TAMPERED,9825100,True,exact,94,TAMPERED,34311300,True,exact,94,TAMPERED,28853000
+modify,hash recomputed,255,seq 255 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0254.txt.harmless (event hash recomputed),True,exact,255,TAMPERED,29173300,True,exact,255,TAMPERED,42637800,True,exact,255,TAMPERED,26101700
+modify,payload column,36,payload column of seq 36 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0035.txt.harmless,True,exact,36,TAMPERED,22081700,True,exact,36,TAMPERED,49198300,True,exact,36,TAMPERED,41419800
+modify,hash recomputed,2,seq 2 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0001.txt.harmless (event hash recomputed),True,exact,2,TAMPERED,15368500,True,exact,2,TAMPERED,40476600,True,exact,2,TAMPERED,50060200
+modify,canonical_json (stale hash),156,seq 156 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0155.txt.harmless (hash left stale),True,exact,156,TAMPERED,11514600,True,exact,156,TAMPERED,50902400,True,exact,156,TAMPERED,37207100
+modify,canonical_json (stale hash),298,seq 298 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0297.txt.harmless (hash left stale),True,exact,298,TAMPERED,13261700,True,exact,298,TAMPERED,34020300,True,exact,298,TAMPERED,30832900
+modify,hash recomputed,137,seq 137 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0136.txt.harmless (event hash recomputed),True,exact,137,TAMPERED,16007500,True,exact,137,TAMPERED,33230900,True,exact,137,TAMPERED,28709400
+modify,payload column,153,payload column of seq 153 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0152.txt.harmless,True,exact,153,TAMPERED,15216800,True,exact,153,TAMPERED,25647400,True,exact,153,TAMPERED,23793500
+modify,payload column,10,payload column of seq 10 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0009.txt.harmless,True,exact,10,TAMPERED,17913900,True,exact,10,TAMPERED,38879200,True,exact,10,TAMPERED,45705400
+modify,hash recomputed,142,seq 142 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0141.txt.harmless (event hash recomputed),True,exact,142,TAMPERED,13313800,True,exact,142,TAMPERED,34017500,True,exact,142,TAMPERED,40150700
+modify,payload column,185,payload column of seq 185 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0184.txt.harmless,True,exact,185,TAMPERED,10822000,True,exact,185,TAMPERED,25299600,True,exact,185,TAMPERED,34405500
+modify,payload column,141,payload column of seq 141 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0140.txt.harmless,True,exact,141,TAMPERED,19046500,True,exact,141,TAMPERED,48001500,True,exact,141,TAMPERED,52417300
+modify,payload column,183,payload column of seq 183 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0182.txt.harmless,True,exact,183,TAMPERED,14840800,True,exact,183,TAMPERED,47428100,True,exact,183,TAMPERED,31751600
+modify,hash recomputed,128,seq 128 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0127.txt.harmless (event hash recomputed),True,exact,128,TAMPERED,18275700,True,exact,128,TAMPERED,55636000,True,exact,128,TAMPERED,44383500
+modify,payload column,232,payload column of seq 232 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0231.txt.harmless,True,exact,232,TAMPERED,11475100,True,exact,232,TAMPERED,48159600,True,exact,232,TAMPERED,47311700
+modify,canonical_json (stale hash),108,seq 108 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0107.txt.harmless (hash left stale),True,exact,108,TAMPERED,25698900,True,exact,108,TAMPERED,31221800,True,exact,108,TAMPERED,37790200
+modify,canonical_json (stale hash),178,seq 178 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0177.txt.harmless (hash left stale),True,exact,178,TAMPERED,15250100,True,exact,178,TAMPERED,49437300,True,exact,178,TAMPERED,40922100
+modify,hash recomputed,173,seq 173 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0172.txt.harmless (event hash recomputed),True,exact,173,TAMPERED,23190700,True,exact,173,TAMPERED,32963800,True,exact,173,TAMPERED,29950600
+modify,hash recomputed,295,seq 295 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0294.txt.harmless (event hash recomputed),True,exact,295,TAMPERED,28048700,True,exact,295,TAMPERED,47375500,True,exact,295,TAMPERED,46535800
+modify,hash recomputed,22,seq 22 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0021.txt.harmless (event hash recomputed),True,exact,22,TAMPERED,15321000,True,exact,22,TAMPERED,36836700,True,exact,22,TAMPERED,29482900
+modify,hash recomputed,57,seq 57 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0056.txt.harmless (event hash recomputed),True,exact,57,TAMPERED,16995700,True,exact,57,TAMPERED,34957100,True,exact,57,TAMPERED,40479600
+modify,payload column,218,payload column of seq 218 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0217.txt.harmless,True,exact,218,TAMPERED,18837000,True,exact,218,TAMPERED,42201600,True,exact,218,TAMPERED,44462500
+modify,canonical_json (stale hash),149,seq 149 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0148.txt.harmless (hash left stale),True,exact,149,TAMPERED,17745000,True,exact,149,TAMPERED,31799600,True,exact,149,TAMPERED,27478200
+modify,hash recomputed,161,seq 161 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0160.txt.harmless (event hash recomputed),True,exact,161,TAMPERED,12975500,True,exact,161,TAMPERED,40108900,True,exact,161,TAMPERED,48098200
+modify,payload column,102,payload column of seq 102 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0101.txt.harmless,True,exact,102,TAMPERED,20580900,True,exact,102,TAMPERED,35997600,True,exact,102,TAMPERED,35026500
+modify,hash recomputed,282,seq 282 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0281.txt.harmless (event hash recomputed),True,exact,282,TAMPERED,12910200,True,exact,282,TAMPERED,29494900,True,exact,282,TAMPERED,26411300
+modify,hash recomputed,207,seq 207 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0206.txt.harmless (event hash recomputed),True,exact,207,TAMPERED,11020000,True,exact,207,TAMPERED,34920200,True,exact,207,TAMPERED,30956500
+modify,hash recomputed,247,seq 247 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0246.txt.harmless (event hash recomputed),True,exact,247,TAMPERED,14473700,True,exact,247,TAMPERED,33495900,True,exact,247,TAMPERED,42278500
+modify,payload column,277,payload column of seq 277 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0276.txt.harmless,True,exact,277,TAMPERED,11120600,True,exact,277,TAMPERED,41310000,True,exact,277,TAMPERED,29929700
+modify,canonical_json (stale hash),225,seq 225 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0224.txt.harmless (hash left stale),True,exact,225,TAMPERED,10784300,True,exact,225,TAMPERED,25559600,True,exact,225,TAMPERED,24459500
+modify,payload column,72,payload column of seq 72 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0071.txt.harmless,True,exact,72,TAMPERED,12244800,True,exact,72,TAMPERED,27411300,True,exact,72,TAMPERED,24801400
+modify,canonical_json (stale hash),294,seq 294 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0293.txt.harmless (hash left stale),True,exact,294,TAMPERED,10643500,True,exact,294,TAMPERED,30615600,True,exact,294,TAMPERED,24215700
+modify,canonical_json (stale hash),126,seq 126 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0125.txt.harmless (hash left stale),True,exact,126,TAMPERED,15475900,True,exact,126,TAMPERED,31193400,True,exact,126,TAMPERED,34258000
+modify,canonical_json (stale hash),199,seq 199 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0198.txt.harmless (hash left stale),True,exact,199,TAMPERED,13574500,True,exact,199,TAMPERED,25269600,True,exact,199,TAMPERED,44855500
+modify,canonical_json (stale hash),249,seq 249 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0248.txt.harmless (hash left stale),True,exact,249,TAMPERED,19077800,True,exact,249,TAMPERED,29766900,True,exact,249,TAMPERED,33864500
+modify,payload column,166,payload column of seq 166 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0165.txt.harmless,True,exact,166,TAMPERED,14846700,True,exact,166,TAMPERED,42018500,True,exact,166,TAMPERED,30537700
+modify,hash recomputed,123,seq 123 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0122.txt.harmless (event hash recomputed),True,exact,123,TAMPERED,11214900,True,exact,123,TAMPERED,46922100,True,exact,123,TAMPERED,33036100
+modify,hash recomputed,130,seq 130 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0129.txt.harmless (event hash recomputed),True,exact,130,TAMPERED,10749800,True,exact,130,TAMPERED,31036700,True,exact,130,TAMPERED,54118100
+modify,payload column,66,payload column of seq 66 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0065.txt.harmless,True,exact,66,TAMPERED,11544500,True,exact,66,TAMPERED,45489300,True,exact,66,TAMPERED,51920400
+modify,payload column,155,payload column of seq 155 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0154.txt.harmless,True,exact,155,TAMPERED,9743900,True,exact,155,TAMPERED,42419800,True,exact,155,TAMPERED,30893200
+modify,canonical_json (stale hash),175,seq 175 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0174.txt.harmless (hash left stale),True,exact,175,TAMPERED,20484900,True,exact,175,TAMPERED,53665600,True,exact,175,TAMPERED,44015100
+modify,payload column,158,payload column of seq 158 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0157.txt.harmless,True,exact,158,TAMPERED,10273900,True,exact,158,TAMPERED,36392200,True,exact,158,TAMPERED,34923500
+modify,canonical_json (stale hash),204,seq 204 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0203.txt.harmless (hash left stale),True,exact,204,TAMPERED,17776400,True,exact,204,TAMPERED,31106200,True,exact,204,TAMPERED,27415800
+modify,hash recomputed,180,seq 180 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0179.txt.harmless (event hash recomputed),True,exact,180,TAMPERED,9919500,True,exact,180,TAMPERED,31341600,True,exact,180,TAMPERED,27341900
+modify,payload column,236,payload column of seq 236 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0235.txt.harmless,True,exact,236,TAMPERED,15791000,True,exact,236,TAMPERED,47182700,True,exact,236,TAMPERED,32097400
+modify,payload column,271,payload column of seq 271 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0270.txt.harmless,True,exact,271,TAMPERED,18531400,True,exact,271,TAMPERED,29987700,True,exact,271,TAMPERED,41741400
+modify,hash recomputed,21,seq 21 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0020.txt.harmless (event hash recomputed),True,exact,21,TAMPERED,10060200,True,exact,21,TAMPERED,53674000,True,exact,21,TAMPERED,33452100
+modify,payload column,214,payload column of seq 214 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0213.txt.harmless,True,exact,214,TAMPERED,15228600,True,exact,214,TAMPERED,56414700,True,exact,214,TAMPERED,31123200
+modify,canonical_json (stale hash),286,seq 286 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0285.txt.harmless (hash left stale),True,exact,286,TAMPERED,12294300,True,exact,286,TAMPERED,45249700,True,exact,286,TAMPERED,38969300
+modify,hash recomputed,252,seq 252 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0251.txt.harmless (event hash recomputed),True,exact,252,TAMPERED,19388800,True,exact,252,TAMPERED,29416000,True,exact,252,TAMPERED,33708800
+modify,canonical_json (stale hash),6,seq 6 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0005.txt.harmless (hash left stale),True,exact,6,TAMPERED,11885000,True,exact,6,TAMPERED,49932200,True,exact,6,TAMPERED,45830900
+modify,payload column,33,payload column of seq 33 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0032.txt.harmless,True,exact,33,TAMPERED,8826800,True,exact,33,TAMPERED,27001500,True,exact,33,TAMPERED,27394500
+modify,canonical_json (stale hash),188,seq 188 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0187.txt.harmless (hash left stale),True,exact,188,TAMPERED,27045500,True,exact,188,TAMPERED,41382800,True,exact,188,TAMPERED,36200300
+modify,canonical_json (stale hash),193,seq 193 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0192.txt.harmless (hash left stale),True,exact,193,TAMPERED,17568300,True,exact,193,TAMPERED,26282700,True,exact,193,TAMPERED,27015700
+modify,hash recomputed,176,seq 176 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0175.txt.harmless (event hash recomputed),True,exact,176,TAMPERED,8933600,True,exact,176,TAMPERED,26417100,True,exact,176,TAMPERED,37746100
+modify,canonical_json (stale hash),43,seq 43 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0042.txt.harmless (hash left stale),True,exact,43,TAMPERED,22174600,True,exact,43,TAMPERED,37850600,True,exact,43,TAMPERED,25953900
+modify,hash recomputed,125,seq 125 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0124.txt.harmless (event hash recomputed),True,exact,125,TAMPERED,13748400,True,exact,125,TAMPERED,27336700,True,exact,125,TAMPERED,33729200
+modify,canonical_json (stale hash),271,seq 271 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0270.txt.harmless (hash left stale),True,exact,271,TAMPERED,15778200,True,exact,271,TAMPERED,27452900,True,exact,271,TAMPERED,37577300
+modify,canonical_json (stale hash),240,seq 240 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0239.txt.harmless (hash left stale),True,exact,240,TAMPERED,10783100,True,exact,240,TAMPERED,38219100,True,exact,240,TAMPERED,52910000
+modify,canonical_json (stale hash),274,seq 274 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0273.txt.harmless (hash left stale),True,exact,274,TAMPERED,18629400,True,exact,274,TAMPERED,31868300,True,exact,274,TAMPERED,29812600
+modify,payload column,284,payload column of seq 284 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0283.txt.harmless,True,exact,284,TAMPERED,10398600,True,exact,284,TAMPERED,29157900,True,exact,284,TAMPERED,23896300
+modify,canonical_json (stale hash),237,seq 237 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0236.txt.harmless (hash left stale),True,exact,237,TAMPERED,12909800,True,exact,237,TAMPERED,31466400,True,exact,237,TAMPERED,29200200
+modify,payload column,166,payload column of seq 166 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0165.txt.harmless,True,exact,166,TAMPERED,14076500,True,exact,166,TAMPERED,55483800,True,exact,166,TAMPERED,38987500
+modify,payload column,43,payload column of seq 43 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0042.txt.harmless,True,exact,43,TAMPERED,11214000,True,exact,43,TAMPERED,29972600,True,exact,43,TAMPERED,40217100
+modify,hash recomputed,3,seq 3 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0002.txt.harmless (event hash recomputed),True,exact,3,TAMPERED,10581300,True,exact,3,TAMPERED,33412500,True,exact,3,TAMPERED,41150500
+modify,hash recomputed,157,seq 157 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0156.txt.harmless (event hash recomputed),True,exact,157,TAMPERED,14237500,True,exact,157,TAMPERED,43932600,True,exact,157,TAMPERED,47054700
+modify,payload column,34,payload column of seq 34 set to C:\Users\eval\Documents\BlockOS-Watched\e3-0033.txt.harmless,True,exact,34,TAMPERED,15037000,True,exact,34,TAMPERED,28440000,True,exact,34,TAMPERED,34890500
+modify,canonical_json (stale hash),253,seq 253 path -> C:\Users\eval\Documents\BlockOS-Watched\e3-0252.txt.harmless (hash left stale),True,exact,253,TAMPERED,11093700,True,exact,253,TAMPERED,34135400,True,exact,253,TAMPERED,27997900
+delete,,198,seq 198 deleted,True,exact,198,TAMPERED,11348100,True,exact,198,TAMPERED,28857600,True,exact,198,TAMPERED,35871600
+delete,,255,seq 255 deleted,True,exact,255,TAMPERED,12445500,True,exact,255,TAMPERED,35833700,True,exact,255,TAMPERED,44906700
+delete,,8,seq 8 deleted,True,exact,8,TAMPERED,16188800,True,exact,8,TAMPERED,37292300,True,exact,8,TAMPERED,35233600
+delete,,140,seq 140 deleted,True,exact,140,TAMPERED,15675000,True,exact,140,TAMPERED,34175000,True,exact,140,TAMPERED,28512300
+delete,,148,seq 148 deleted,True,exact,148,TAMPERED,9367300,True,exact,148,TAMPERED,27184200,True,exact,148,TAMPERED,23714900
+delete,,180,seq 180 deleted,True,exact,180,TAMPERED,9587400,True,exact,180,TAMPERED,29991200,True,exact,180,TAMPERED,25783200
+delete,,292,seq 292 deleted,True,exact,292,TAMPERED,8896000,True,exact,292,TAMPERED,24380400,True,exact,292,TAMPERED,23769700
+delete,,99,seq 99 deleted,True,exact,99,TAMPERED,10704800,True,exact,99,TAMPERED,36547900,True,exact,99,TAMPERED,28904600
+delete,,92,seq 92 deleted,True,exact,92,TAMPERED,10198100,True,exact,92,TAMPERED,28793700,True,exact,92,TAMPERED,43731800
+delete,,134,seq 134 deleted,True,exact,134,TAMPERED,13140700,True,exact,134,TAMPERED,28995000,True,exact,134,TAMPERED,24734700
+delete,,102,seq 102 deleted,True,exact,102,TAMPERED,9790600,True,exact,102,TAMPERED,28850500,True,exact,102,TAMPERED,34987000
+delete,,64,seq 64 deleted,True,exact,64,TAMPERED,18324300,True,exact,64,TAMPERED,33890700,True,exact,64,TAMPERED,47194300
+delete,,292,seq 292 deleted,True,exact,292,TAMPERED,14334500,True,exact,292,TAMPERED,37638900,True,exact,292,TAMPERED,35514400
+delete,,247,seq 247 deleted,True,exact,247,TAMPERED,11643100,True,exact,247,TAMPERED,34038900,True,exact,247,TAMPERED,33351700
+delete,,205,seq 205 deleted,True,exact,205,TAMPERED,9930000,True,exact,205,TAMPERED,33578800,True,exact,205,TAMPERED,30071400
+delete,,297,seq 297 deleted,True,exact,297,TAMPERED,15419200,True,exact,297,TAMPERED,27938400,True,exact,297,TAMPERED,34717700
+delete,,2,seq 2 deleted,True,exact,2,TAMPERED,12387400,True,exact,2,TAMPERED,40107900,True,exact,2,TAMPERED,31668800
+delete,,281,seq 281 deleted,True,exact,281,TAMPERED,8481000,True,exact,281,TAMPERED,35804700,True,exact,281,TAMPERED,26845100
+delete,,251,seq 251 deleted,True,exact,251,TAMPERED,9352400,True,exact,251,TAMPERED,30949400,True,exact,251,TAMPERED,31404000
+delete,,127,seq 127 deleted,True,exact,127,TAMPERED,19328800,True,exact,127,TAMPERED,44167300,True,exact,127,TAMPERED,45409300
+delete,,287,seq 287 deleted,True,exact,287,TAMPERED,8370100,True,exact,287,TAMPERED,34053700,True,exact,287,TAMPERED,29799000
+delete,,137,seq 137 deleted,True,exact,137,TAMPERED,12329600,True,exact,137,TAMPERED,25772700,True,exact,137,TAMPERED,24853400
+delete,,123,seq 123 deleted,True,exact,123,TAMPERED,13329800,True,exact,123,TAMPERED,36625700,True,exact,123,TAMPERED,23963600
+delete,,95,seq 95 deleted,True,exact,95,TAMPERED,17583200,True,exact,95,TAMPERED,34788700,True,exact,95,TAMPERED,34386900
+delete,,255,seq 255 deleted,True,exact,255,TAMPERED,9288500,True,exact,255,TAMPERED,28690400,True,exact,255,TAMPERED,24884300
+delete,,284,seq 284 deleted,True,exact,284,TAMPERED,18669700,True,exact,284,TAMPERED,26222600,True,exact,284,TAMPERED,25783100
+delete,,201,seq 201 deleted,True,exact,201,TAMPERED,8450500,True,exact,201,TAMPERED,28190500,True,exact,201,TAMPERED,36827600
+delete,,6,seq 6 deleted,True,exact,6,TAMPERED,16785200,True,exact,6,TAMPERED,41417100,True,exact,6,TAMPERED,47982900
+delete,,258,seq 258 deleted,True,exact,258,TAMPERED,17332300,True,exact,258,TAMPERED,35896500,True,exact,258,TAMPERED,43369100
+delete,,158,seq 158 deleted,True,exact,158,TAMPERED,12207800,True,exact,158,TAMPERED,25232300,True,exact,158,TAMPERED,27460400
+delete,,1,seq 1 deleted,True,exact,1,TAMPERED,11046500,True,exact,1,TAMPERED,26498900,True,exact,1,TAMPERED,45846300
+delete,,104,seq 104 deleted,True,exact,104,TAMPERED,13306400,True,exact,104,TAMPERED,50393500,True,exact,104,TAMPERED,42368000
+delete,,279,seq 279 deleted,True,exact,279,TAMPERED,8914200,True,exact,279,TAMPERED,26211400,True,exact,279,TAMPERED,39876400
+delete,,197,seq 197 deleted,True,exact,197,TAMPERED,12908800,True,exact,197,TAMPERED,28570800,True,exact,197,TAMPERED,31031100
+delete,,20,seq 20 deleted,True,exact,20,TAMPERED,17269100,True,exact,20,TAMPERED,41592000,True,exact,20,TAMPERED,38066600
+delete,,118,seq 118 deleted,True,exact,118,TAMPERED,13528400,True,exact,118,TAMPERED,29671300,True,exact,118,TAMPERED,53242700
+delete,,12,seq 12 deleted,True,exact,12,TAMPERED,9642000,True,exact,12,TAMPERED,48197200,True,exact,12,TAMPERED,40910400
+delete,,14,seq 14 deleted,True,exact,14,TAMPERED,16670300,True,exact,14,TAMPERED,34756500,True,exact,14,TAMPERED,28390100
+delete,,256,seq 256 deleted,True,exact,256,TAMPERED,8749200,True,exact,256,TAMPERED,24542900,True,exact,256,TAMPERED,23931600
+delete,,47,seq 47 deleted,True,exact,47,TAMPERED,10236800,True,exact,47,TAMPERED,25862600,True,exact,47,TAMPERED,28654200
+delete,,226,seq 226 deleted,True,exact,226,TAMPERED,9182400,True,exact,226,TAMPERED,27186200,True,exact,226,TAMPERED,25099200
+delete,,28,seq 28 deleted,True,exact,28,TAMPERED,10468400,True,exact,28,TAMPERED,36777200,True,exact,28,TAMPERED,41756600
+delete,,109,seq 109 deleted,True,exact,109,TAMPERED,11174500,True,exact,109,TAMPERED,54478200,True,exact,109,TAMPERED,37863800
+delete,,135,seq 135 deleted,True,exact,135,TAMPERED,9014000,True,exact,135,TAMPERED,25973800,True,exact,135,TAMPERED,24250700
+delete,,275,seq 275 deleted,True,exact,275,TAMPERED,13382900,True,exact,275,TAMPERED,30114200,True,exact,275,TAMPERED,39256000
+delete,,256,seq 256 deleted,True,exact,256,TAMPERED,10026800,True,exact,256,TAMPERED,32564800,True,exact,256,TAMPERED,31865900
+delete,,217,seq 217 deleted,True,exact,217,TAMPERED,9935000,True,exact,217,TAMPERED,27775400,True,exact,217,TAMPERED,25409000
+delete,,104,seq 104 deleted,True,exact,104,TAMPERED,10511900,True,exact,104,TAMPERED,28039100,True,exact,104,TAMPERED,27642900
+delete,,209,seq 209 deleted,True,exact,209,TAMPERED,15919900,True,exact,209,TAMPERED,29161200,True,exact,209,TAMPERED,27221200
+delete,,104,seq 104 deleted,True,exact,104,TAMPERED,8662200,True,exact,104,TAMPERED,42055800,True,exact,104,TAMPERED,25689600
+delete,,58,seq 58 deleted,True,exact,58,TAMPERED,11754800,True,exact,58,TAMPERED,29215800,True,exact,58,TAMPERED,24228000
+delete,,271,seq 271 deleted,True,exact,271,TAMPERED,16099100,True,exact,271,TAMPERED,43762100,True,exact,271,TAMPERED,46375600
+delete,,298,seq 298 deleted,True,exact,298,TAMPERED,23644100,True,exact,298,TAMPERED,42199900,True,exact,298,TAMPERED,41297900
+delete,,56,seq 56 deleted,True,exact,56,TAMPERED,18707200,True,exact,56,TAMPERED,34844200,True,exact,56,TAMPERED,23469600
+delete,,68,seq 68 deleted,True,exact,68,TAMPERED,20808100,True,exact,68,TAMPERED,39556600,True,exact,68,TAMPERED,37583400
+delete,,164,seq 164 deleted,True,exact,164,TAMPERED,10848100,True,exact,164,TAMPERED,36640600,True,exact,164,TAMPERED,34242500
+delete,,93,seq 93 deleted,True,exact,93,TAMPERED,8758500,True,exact,93,TAMPERED,29232800,True,exact,93,TAMPERED,32418200
+delete,,28,seq 28 deleted,True,exact,28,TAMPERED,13521700,True,exact,28,TAMPERED,39617000,True,exact,28,TAMPERED,25724800
+delete,,167,seq 167 deleted,True,exact,167,TAMPERED,10682300,True,exact,167,TAMPERED,25424400,True,exact,167,TAMPERED,22370400
+delete,,174,seq 174 deleted,True,exact,174,TAMPERED,8953900,True,exact,174,TAMPERED,36728000,True,exact,174,TAMPERED,26404600
+delete,,264,seq 264 deleted,True,exact,264,TAMPERED,8579000,True,exact,264,TAMPERED,24818500,True,exact,264,TAMPERED,23596400
+delete,,254,seq 254 deleted,True,exact,254,TAMPERED,9344700,True,exact,254,TAMPERED,23135800,True,exact,254,TAMPERED,43469700
+delete,,248,seq 248 deleted,True,exact,248,TAMPERED,17561600,True,exact,248,TAMPERED,25519200,True,exact,248,TAMPERED,35497800
+delete,,27,seq 27 deleted,True,exact,27,TAMPERED,9218200,True,exact,27,TAMPERED,48559800,True,exact,27,TAMPERED,57047100
+delete,,33,seq 33 deleted,True,exact,33,TAMPERED,11786000,True,exact,33,TAMPERED,30963100,True,exact,33,TAMPERED,28499800
+delete,,262,seq 262 deleted,True,exact,262,TAMPERED,9553100,True,exact,262,TAMPERED,27743600,True,exact,262,TAMPERED,27955900
+delete,,60,seq 60 deleted,True,exact,60,TAMPERED,18802300,True,exact,60,TAMPERED,34578700,True,exact,60,TAMPERED,32975400
+delete,,113,seq 113 deleted,True,exact,113,TAMPERED,11131300,True,exact,113,TAMPERED,28331700,True,exact,113,TAMPERED,27415300
+delete,,52,seq 52 deleted,True,exact,52,TAMPERED,13668400,True,exact,52,TAMPERED,28245700,True,exact,52,TAMPERED,23899300
+delete,,165,seq 165 deleted,True,exact,165,TAMPERED,8804400,True,exact,165,TAMPERED,26829400,True,exact,165,TAMPERED,37385600
+delete,,222,seq 222 deleted,True,exact,222,TAMPERED,20596300,True,exact,222,TAMPERED,40438600,True,exact,222,TAMPERED,37820600
+delete,,136,seq 136 deleted,True,exact,136,TAMPERED,17880900,True,exact,136,TAMPERED,28018400,True,exact,136,TAMPERED,51955200
+delete,,42,seq 42 deleted,True,exact,42,TAMPERED,19064700,True,exact,42,TAMPERED,27551200,True,exact,42,TAMPERED,25318300
+delete,,199,seq 199 deleted,True,exact,199,TAMPERED,10692100,True,exact,199,TAMPERED,25484400,True,exact,199,TAMPERED,26833300
+delete,,55,seq 55 deleted,True,exact,55,TAMPERED,10115600,True,exact,55,TAMPERED,28492800,True,exact,55,TAMPERED,25677600
+delete,,156,seq 156 deleted,True,exact,156,TAMPERED,8932600,True,exact,156,TAMPERED,23483800,True,exact,156,TAMPERED,24056600
+delete,,167,seq 167 deleted,True,exact,167,TAMPERED,8561100,True,exact,167,TAMPERED,25858700,True,exact,167,TAMPERED,25341900
+delete,,142,seq 142 deleted,True,exact,142,TAMPERED,8857600,True,exact,142,TAMPERED,23857200,True,exact,142,TAMPERED,23342900
+delete,,197,seq 197 deleted,True,exact,197,TAMPERED,9814800,True,exact,197,TAMPERED,24741300,True,exact,197,TAMPERED,25465700
+delete,,126,seq 126 deleted,True,exact,126,TAMPERED,9002400,True,exact,126,TAMPERED,26960100,True,exact,126,TAMPERED,28596100
+delete,,148,seq 148 deleted,True,exact,148,TAMPERED,8488900,True,exact,148,TAMPERED,24876600,True,exact,148,TAMPERED,23927000
+delete,,189,seq 189 deleted,True,exact,189,TAMPERED,10470700,True,exact,189,TAMPERED,28781200,True,exact,189,TAMPERED,23729800
+delete,,134,seq 134 deleted,True,exact,134,TAMPERED,8788300,True,exact,134,TAMPERED,24095300,True,exact,134,TAMPERED,23596900
+delete,,62,seq 62 deleted,True,exact,62,TAMPERED,9134300,True,exact,62,TAMPERED,24989400,True,exact,62,TAMPERED,23781000
+delete,,70,seq 70 deleted,True,exact,70,TAMPERED,9589100,True,exact,70,TAMPERED,24982800,True,exact,70,TAMPERED,24366000
+delete,,110,seq 110 deleted,True,exact,110,TAMPERED,9006500,True,exact,110,TAMPERED,25186100,True,exact,110,TAMPERED,24583300
+delete,,117,seq 117 deleted,True,exact,117,TAMPERED,8315400,True,exact,117,TAMPERED,24396000,True,exact,117,TAMPERED,24070800
+delete,,22,seq 22 deleted,True,exact,22,TAMPERED,9267900,True,exact,22,TAMPERED,24968200,True,exact,22,TAMPERED,23481700
+delete,,268,seq 268 deleted,True,exact,268,TAMPERED,8598900,True,exact,268,TAMPERED,24100500,True,exact,268,TAMPERED,23436300
+delete,,97,seq 97 deleted,True,exact,97,TAMPERED,9118100,True,exact,97,TAMPERED,25444000,True,exact,97,TAMPERED,23719800
+delete,,139,seq 139 deleted,True,exact,139,TAMPERED,8594800,True,exact,139,TAMPERED,26760800,True,exact,139,TAMPERED,23409600
+delete,,193,seq 193 deleted,True,exact,193,TAMPERED,8814200,True,exact,193,TAMPERED,24399900,True,exact,193,TAMPERED,24288900
+delete,,248,seq 248 deleted,True,exact,248,TAMPERED,8949300,True,exact,248,TAMPERED,26102200,True,exact,248,TAMPERED,24515300
+delete,,274,seq 274 deleted,True,exact,274,TAMPERED,9721800,True,exact,274,TAMPERED,26939800,True,exact,274,TAMPERED,27144700
+delete,,167,seq 167 deleted,True,exact,167,TAMPERED,8571300,True,exact,167,TAMPERED,24741600,True,exact,167,TAMPERED,24944400
+delete,,238,seq 238 deleted,True,exact,238,TAMPERED,9617300,True,exact,238,TAMPERED,25315300,True,exact,238,TAMPERED,23368600
+delete,,247,seq 247 deleted,True,exact,247,TAMPERED,8795300,True,exact,247,TAMPERED,23472600,True,exact,247,TAMPERED,23016500
+delete,,213,seq 213 deleted,True,exact,213,TAMPERED,9033600,True,exact,213,TAMPERED,24264400,True,exact,213,TAMPERED,24516900
+delete,,246,seq 246 deleted,True,exact,246,TAMPERED,8849800,True,exact,246,TAMPERED,24520000,True,exact,246,TAMPERED,24712400
+delete,,294,seq 294 deleted,True,exact,294,TAMPERED,9041900,True,exact,294,TAMPERED,24632200,True,exact,294,TAMPERED,23430400
+insert,,196,fake event inserted at seq 196; 105 rows renumbered,True,batch,197,TAMPERED,8573600,True,batch,197,TAMPERED,24753800,True,exact,196,TAMPERED,24266500
+insert,,89,fake event inserted at seq 89; 212 rows renumbered,True,batch,90,TAMPERED,8978100,True,batch,90,TAMPERED,27124900,True,exact,89,TAMPERED,24150400
+insert,,236,fake event inserted at seq 236; 65 rows renumbered,True,batch,237,TAMPERED,9507800,True,batch,237,TAMPERED,24725500,True,exact,236,TAMPERED,24394500
+insert,,118,fake event inserted at seq 118; 183 rows renumbered,True,batch,119,TAMPERED,8421000,True,batch,119,TAMPERED,28871600,True,exact,118,TAMPERED,29166200
+insert,,235,fake event inserted at seq 235; 66 rows renumbered,True,batch,236,TAMPERED,9418600,True,batch,236,TAMPERED,25221300,True,exact,235,TAMPERED,24942400
+insert,,33,fake event inserted at seq 33; 268 rows renumbered,True,batch,34,TAMPERED,9098100,True,batch,34,TAMPERED,24666300,True,exact,33,TAMPERED,22512200
+insert,,155,fake event inserted at seq 155; 146 rows renumbered,True,batch,156,TAMPERED,9381500,True,batch,156,TAMPERED,25498800,True,exact,155,TAMPERED,24034600
+insert,,295,fake event inserted at seq 295; 6 rows renumbered,True,batch,296,TAMPERED,8468200,True,batch,296,TAMPERED,24485200,True,exact,295,TAMPERED,26074400
+insert,,274,fake event inserted at seq 274; 27 rows renumbered,True,batch,275,TAMPERED,9462200,True,batch,275,TAMPERED,24118700,True,exact,274,TAMPERED,23123800
+insert,,229,fake event inserted at seq 229; 72 rows renumbered,True,batch,230,TAMPERED,8761500,True,batch,230,TAMPERED,24580000,True,exact,229,TAMPERED,24965700
+insert,,216,fake event inserted at seq 216; 85 rows renumbered,True,batch,217,TAMPERED,8922500,True,batch,217,TAMPERED,24528500,True,exact,216,TAMPERED,25073500
+insert,,15,fake event inserted at seq 15; 286 rows renumbered,True,batch,16,TAMPERED,9572400,True,batch,16,TAMPERED,25405900,True,exact,15,TAMPERED,69086300
+insert,,18,fake event inserted at seq 18; 283 rows renumbered,True,batch,19,TAMPERED,9428600,True,batch,19,TAMPERED,24634000,True,exact,18,TAMPERED,22549400
+insert,,240,fake event inserted at seq 240; 61 rows renumbered,True,batch,241,TAMPERED,9538900,True,batch,241,TAMPERED,27475200,True,exact,240,TAMPERED,29934900
+insert,,81,fake event inserted at seq 81; 220 rows renumbered,True,batch,82,TAMPERED,8298200,True,batch,82,TAMPERED,26012000,True,exact,81,TAMPERED,23096300
+insert,,205,fake event inserted at seq 205; 96 rows renumbered,True,batch,206,TAMPERED,8633300,True,batch,206,TAMPERED,25126500,True,exact,205,TAMPERED,23402400
+insert,,202,fake event inserted at seq 202; 99 rows renumbered,True,batch,203,TAMPERED,8408700,True,batch,203,TAMPERED,24647700,True,exact,202,TAMPERED,23513600
+insert,,286,fake event inserted at seq 286; 15 rows renumbered,True,batch,287,TAMPERED,10023700,True,batch,287,TAMPERED,28476200,True,exact,286,TAMPERED,24424600
+insert,,74,fake event inserted at seq 74; 227 rows renumbered,True,batch,75,TAMPERED,9748400,True,batch,75,TAMPERED,26139100,True,exact,74,TAMPERED,25358000
+insert,,71,fake event inserted at seq 71; 230 rows renumbered,True,batch,72,TAMPERED,40366200,True,batch,72,TAMPERED,24708400,True,exact,71,TAMPERED,24512000
+insert,,265,fake event inserted at seq 265; 36 rows renumbered,True,batch,266,TAMPERED,11588200,True,batch,266,TAMPERED,25690200,True,exact,265,TAMPERED,23075300
+insert,,77,fake event inserted at seq 77; 224 rows renumbered,True,batch,78,TAMPERED,9091800,True,batch,78,TAMPERED,25860600,True,exact,77,TAMPERED,22983200
+insert,,45,fake event inserted at seq 45; 256 rows renumbered,True,batch,46,TAMPERED,8460800,True,batch,46,TAMPERED,24689300,True,exact,45,TAMPERED,21968200
+insert,,75,fake event inserted at seq 75; 226 rows renumbered,True,batch,76,TAMPERED,9610500,True,batch,76,TAMPERED,25487300,True,exact,75,TAMPERED,22915400
+insert,,40,fake event inserted at seq 40; 261 rows renumbered,True,batch,41,TAMPERED,9392100,True,batch,41,TAMPERED,24905200,True,exact,40,TAMPERED,23125300
+insert,,279,fake event inserted at seq 279; 22 rows renumbered,True,batch,280,TAMPERED,8695000,True,batch,280,TAMPERED,24421700,True,exact,279,TAMPERED,25925300
+insert,,133,fake event inserted at seq 133; 168 rows renumbered,True,batch,134,TAMPERED,9384000,True,batch,134,TAMPERED,24840500,True,exact,133,TAMPERED,23074900
+insert,,69,fake event inserted at seq 69; 232 rows renumbered,True,batch,70,TAMPERED,8612000,True,batch,70,TAMPERED,25643400,True,exact,69,TAMPERED,22707500
+insert,,75,fake event inserted at seq 75; 226 rows renumbered,True,batch,76,TAMPERED,8570300,True,batch,76,TAMPERED,25887700,True,exact,75,TAMPERED,23926000
+insert,,241,fake event inserted at seq 241; 60 rows renumbered,True,batch,242,TAMPERED,8444800,True,batch,242,TAMPERED,23844000,True,exact,241,TAMPERED,25436800
+insert,,158,fake event inserted at seq 158; 143 rows renumbered,True,batch,159,TAMPERED,8885400,True,batch,159,TAMPERED,24727400,True,exact,158,TAMPERED,24415400
+insert,,138,fake event inserted at seq 138; 163 rows renumbered,True,batch,139,TAMPERED,9602100,True,batch,139,TAMPERED,23791300,True,exact,138,TAMPERED,23748600
+insert,,25,fake event inserted at seq 25; 276 rows renumbered,True,batch,26,TAMPERED,9009800,True,batch,26,TAMPERED,24068600,True,exact,25,TAMPERED,22909200
+insert,,270,fake event inserted at seq 270; 31 rows renumbered,True,batch,271,TAMPERED,8740300,True,batch,271,TAMPERED,23969900,True,exact,270,TAMPERED,23883200
+insert,,57,fake event inserted at seq 57; 244 rows renumbered,True,batch,58,TAMPERED,9299400,True,batch,58,TAMPERED,24806800,True,exact,57,TAMPERED,24157500
+insert,,35,fake event inserted at seq 35; 266 rows renumbered,True,batch,36,TAMPERED,8746300,True,batch,36,TAMPERED,24772600,True,exact,35,TAMPERED,24724900
+insert,,245,fake event inserted at seq 245; 56 rows renumbered,True,batch,246,TAMPERED,9819800,True,batch,246,TAMPERED,27290100,True,exact,245,TAMPERED,26796000
+insert,,202,fake event inserted at seq 202; 99 rows renumbered,True,batch,203,TAMPERED,8968100,True,batch,203,TAMPERED,24666700,True,exact,202,TAMPERED,24204600
+insert,,4,fake event inserted at seq 4; 297 rows renumbered,True,batch,5,TAMPERED,8743600,True,batch,5,TAMPERED,24498100,True,exact,4,TAMPERED,22190100
+insert,,102,fake event inserted at seq 102; 199 rows renumbered,True,batch,103,TAMPERED,9711200,True,batch,103,TAMPERED,24381100,True,exact,102,TAMPERED,21241700
+insert,,53,fake event inserted at seq 53; 248 rows renumbered,True,batch,54,TAMPERED,9212200,True,batch,54,TAMPERED,24873000,True,exact,53,TAMPERED,23833100
+insert,,61,fake event inserted at seq 61; 240 rows renumbered,True,batch,62,TAMPERED,8820000,True,batch,62,TAMPERED,24840600,True,exact,61,TAMPERED,23720200
+insert,,108,fake event inserted at seq 108; 193 rows renumbered,True,batch,109,TAMPERED,9240800,True,batch,109,TAMPERED,28604500,True,exact,108,TAMPERED,25594500
+insert,,134,fake event inserted at seq 134; 167 rows renumbered,True,batch,135,TAMPERED,9591500,True,batch,135,TAMPERED,24463300,True,exact,134,TAMPERED,24023100
+insert,,150,fake event inserted at seq 150; 151 rows renumbered,True,batch,151,TAMPERED,10900200,True,batch,151,TAMPERED,25825400,True,exact,150,TAMPERED,23516200
+insert,,4,fake event inserted at seq 4; 297 rows renumbered,True,batch,5,TAMPERED,9805200,True,batch,5,TAMPERED,25336600,True,exact,4,TAMPERED,22894500
+insert,,176,fake event inserted at seq 176; 125 rows renumbered,True,batch,177,TAMPERED,8398700,True,batch,177,TAMPERED,24933800,True,exact,176,TAMPERED,23933300
+insert,,13,fake event inserted at seq 13; 288 rows renumbered,True,batch,14,TAMPERED,8450000,True,batch,14,TAMPERED,27431000,True,exact,13,TAMPERED,23610000
+insert,,146,fake event inserted at seq 146; 155 rows renumbered,True,batch,147,TAMPERED,8672700,True,batch,147,TAMPERED,24892000,True,exact,146,TAMPERED,23751000
+insert,,62,fake event inserted at seq 62; 239 rows renumbered,True,batch,63,TAMPERED,9061100,True,batch,63,TAMPERED,24758000,True,exact,62,TAMPERED,23422200
+insert,,106,fake event inserted at seq 106; 195 rows renumbered,True,batch,107,TAMPERED,8979300,True,batch,107,TAMPERED,25501300,True,exact,106,TAMPERED,23965400
+insert,,125,fake event inserted at seq 125; 176 rows renumbered,True,batch,126,TAMPERED,9073200,True,batch,126,TAMPERED,24086200,True,exact,125,TAMPERED,23488500
+insert,,32,fake event inserted at seq 32; 269 rows renumbered,True,batch,33,TAMPERED,8953600,True,batch,33,TAMPERED,24448900,True,exact,32,TAMPERED,22824000
+insert,,220,fake event inserted at seq 220; 81 rows renumbered,True,batch,221,TAMPERED,9221500,True,batch,221,TAMPERED,26333300,True,exact,220,TAMPERED,25694200
+insert,,11,fake event inserted at seq 11; 290 rows renumbered,True,batch,12,TAMPERED,8728700,True,batch,12,TAMPERED,25386500,True,exact,11,TAMPERED,23762700
+insert,,65,fake event inserted at seq 65; 236 rows renumbered,True,batch,66,TAMPERED,8772600,True,batch,66,TAMPERED,25548700,True,exact,65,TAMPERED,23465700
+insert,,223,fake event inserted at seq 223; 78 rows renumbered,True,batch,224,TAMPERED,9333200,True,batch,224,TAMPERED,25496400,True,exact,223,TAMPERED,24561500
+insert,,25,fake event inserted at seq 25; 276 rows renumbered,True,batch,26,TAMPERED,9330200,True,batch,26,TAMPERED,26087700,True,exact,25,TAMPERED,22695600
+insert,,183,fake event inserted at seq 183; 118 rows renumbered,True,batch,184,TAMPERED,8541500,True,batch,184,TAMPERED,24919600,True,exact,183,TAMPERED,25543100
+insert,,95,fake event inserted at seq 95; 206 rows renumbered,True,batch,96,TAMPERED,9323200,True,batch,96,TAMPERED,28159300,True,exact,95,TAMPERED,23082100
+insert,,238,fake event inserted at seq 238; 63 rows renumbered,True,batch,239,TAMPERED,8900100,True,batch,239,TAMPERED,24836600,True,exact,238,TAMPERED,25991300
+insert,,194,fake event inserted at seq 194; 107 rows renumbered,True,batch,195,TAMPERED,8330900,True,batch,195,TAMPERED,26398500,True,exact,194,TAMPERED,25558500
+insert,,288,fake event inserted at seq 288; 13 rows renumbered,True,batch,289,TAMPERED,8652100,True,batch,289,TAMPERED,25298100,True,exact,288,TAMPERED,24968300
+insert,,45,fake event inserted at seq 45; 256 rows renumbered,True,batch,46,TAMPERED,8509600,True,batch,46,TAMPERED,24164100,True,exact,45,TAMPERED,24674500
+insert,,239,fake event inserted at seq 239; 62 rows renumbered,True,batch,240,TAMPERED,8813200,True,batch,240,TAMPERED,24055200,True,exact,239,TAMPERED,24363000
+insert,,258,fake event inserted at seq 258; 43 rows renumbered,True,batch,259,TAMPERED,9064400,True,batch,259,TAMPERED,24079400,True,exact,258,TAMPERED,22854600
+insert,,294,fake event inserted at seq 294; 7 rows renumbered,True,batch,295,TAMPERED,11163400,True,batch,295,TAMPERED,31765200,True,exact,294,TAMPERED,29339000
+insert,,195,fake event inserted at seq 195; 106 rows renumbered,True,batch,196,TAMPERED,10204000,True,batch,196,TAMPERED,25143000,True,exact,195,TAMPERED,23192700
+insert,,70,fake event inserted at seq 70; 231 rows renumbered,True,batch,71,TAMPERED,8576500,True,batch,71,TAMPERED,24252000,True,exact,70,TAMPERED,22333200
+insert,,105,fake event inserted at seq 105; 196 rows renumbered,True,batch,106,TAMPERED,10274300,True,batch,106,TAMPERED,26067700,True,exact,105,TAMPERED,23456900
+insert,,74,fake event inserted at seq 74; 227 rows renumbered,True,batch,75,TAMPERED,8585200,True,batch,75,TAMPERED,23814800,True,exact,74,TAMPERED,22158400
+insert,,172,fake event inserted at seq 172; 129 rows renumbered,True,batch,173,TAMPERED,8952600,True,batch,173,TAMPERED,25345500,True,exact,172,TAMPERED,24784800
+insert,,220,fake event inserted at seq 220; 81 rows renumbered,True,batch,221,TAMPERED,8584500,True,batch,221,TAMPERED,25671500,True,exact,220,TAMPERED,23293100
+insert,,176,fake event inserted at seq 176; 125 rows renumbered,True,batch,177,TAMPERED,8538000,True,batch,177,TAMPERED,24425500,True,exact,176,TAMPERED,25258600
+insert,,81,fake event inserted at seq 81; 220 rows renumbered,True,batch,82,TAMPERED,8733900,True,batch,82,TAMPERED,24765300,True,exact,81,TAMPERED,24096600
+insert,,148,fake event inserted at seq 148; 153 rows renumbered,True,batch,149,TAMPERED,11014800,True,batch,149,TAMPERED,25674100,True,exact,148,TAMPERED,23145800
+insert,,180,fake event inserted at seq 180; 121 rows renumbered,True,batch,181,TAMPERED,9932900,True,batch,181,TAMPERED,26015900,True,exact,180,TAMPERED,24087700
+insert,,234,fake event inserted at seq 234; 67 rows renumbered,True,batch,235,TAMPERED,8343000,True,batch,235,TAMPERED,25221000,True,exact,234,TAMPERED,24302800
+insert,,89,fake event inserted at seq 89; 212 rows renumbered,True,batch,90,TAMPERED,8433600,True,batch,90,TAMPERED,23849700,True,exact,89,TAMPERED,23162300
+insert,,200,fake event inserted at seq 200; 101 rows renumbered,True,batch,101,TAMPERED,8698100,True,batch,101,TAMPERED,23396300,True,exact,200,TAMPERED,22997300
+insert,,20,fake event inserted at seq 20; 281 rows renumbered,True,batch,21,TAMPERED,9195600,True,batch,21,TAMPERED,24145600,True,exact,20,TAMPERED,22425300
+insert,,111,fake event inserted at seq 111; 190 rows renumbered,True,batch,112,TAMPERED,8988900,True,batch,112,TAMPERED,24675000,True,exact,111,TAMPERED,23065900
+insert,,107,fake event inserted at seq 107; 194 rows renumbered,True,batch,108,TAMPERED,9978100,True,batch,108,TAMPERED,25096300,True,exact,107,TAMPERED,22671500
+insert,,20,fake event inserted at seq 20; 281 rows renumbered,True,batch,21,TAMPERED,8793900,True,batch,21,TAMPERED,23808700,True,exact,20,TAMPERED,22558000
+insert,,236,fake event inserted at seq 236; 65 rows renumbered,True,batch,237,TAMPERED,9370100,True,batch,237,TAMPERED,24126000,True,exact,236,TAMPERED,23503700
+insert,,285,fake event inserted at seq 285; 16 rows renumbered,True,batch,286,TAMPERED,8565900,True,batch,286,TAMPERED,25650300,True,exact,285,TAMPERED,27293700
+insert,,186,fake event inserted at seq 186; 115 rows renumbered,True,batch,187,TAMPERED,9508700,True,batch,187,TAMPERED,24541000,True,exact,186,TAMPERED,23142800
+insert,,101,fake event inserted at seq 101; 200 rows renumbered,True,batch,102,TAMPERED,8402700,True,batch,102,TAMPERED,24101300,True,exact,101,TAMPERED,22550500
+insert,,104,fake event inserted at seq 104; 197 rows renumbered,True,batch,105,TAMPERED,8705500,True,batch,105,TAMPERED,25755500,True,exact,104,TAMPERED,24053800
+insert,,13,fake event inserted at seq 13; 288 rows renumbered,True,batch,14,TAMPERED,41048100,True,batch,14,TAMPERED,25442200,True,exact,13,TAMPERED,23841700
+insert,,260,fake event inserted at seq 260; 41 rows renumbered,True,batch,261,TAMPERED,9281200,True,batch,261,TAMPERED,24147900,True,exact,260,TAMPERED,24418400
+insert,,92,fake event inserted at seq 92; 209 rows renumbered,True,batch,93,TAMPERED,9590900,True,batch,93,TAMPERED,24322900,True,exact,92,TAMPERED,23201400
+insert,,1,fake event inserted at seq 1; 300 rows renumbered,True,batch,2,TAMPERED,9190000,True,batch,2,TAMPERED,25349100,True,exact,1,TAMPERED,26268700
+insert,,267,fake event inserted at seq 267; 34 rows renumbered,True,batch,268,TAMPERED,9269800,True,batch,268,TAMPERED,24132900,True,exact,267,TAMPERED,23500900
+insert,,155,fake event inserted at seq 155; 146 rows renumbered,True,batch,156,TAMPERED,9235500,True,batch,156,TAMPERED,24783200,True,exact,155,TAMPERED,22958600
+insert,,99,fake event inserted at seq 99; 202 rows renumbered,True,batch,100,TAMPERED,9742900,True,batch,100,TAMPERED,24162100,True,exact,99,TAMPERED,22683900
+insert,,216,fake event inserted at seq 216; 85 rows renumbered,True,batch,217,TAMPERED,9572200,True,batch,217,TAMPERED,32910200,True,exact,216,TAMPERED,28412200
+insert,,211,fake event inserted at seq 211; 90 rows renumbered,True,batch,212,TAMPERED,8821700,True,batch,212,TAMPERED,24904100,True,exact,211,TAMPERED,23616300
+insert,,139,fake event inserted at seq 139; 162 rows renumbered,True,batch,140,TAMPERED,8968500,True,batch,140,TAMPERED,24081300,True,exact,139,TAMPERED,22833100
+insert,,173,fake event inserted at seq 173; 128 rows renumbered,True,batch,174,TAMPERED,9222300,True,batch,174,TAMPERED,24155300,True,exact,173,TAMPERED,22615600
+reorder,,108,seq 108 and 109 swapped,True,exact,108,TAMPERED,8858400,True,exact,108,TAMPERED,23925600,True,exact,108,TAMPERED,23728500
+reorder,,83,seq 83 and 84 swapped,True,exact,83,TAMPERED,8488500,True,exact,83,TAMPERED,23667900,True,exact,83,TAMPERED,23129800
+reorder,,164,seq 164 and 165 swapped,True,exact,164,TAMPERED,9823800,True,exact,164,TAMPERED,24962200,True,exact,164,TAMPERED,24661700
+reorder,,284,seq 284 and 285 swapped,True,exact,284,TAMPERED,8458400,True,exact,284,TAMPERED,25007600,True,exact,284,TAMPERED,23433500
+reorder,,106,seq 106 and 107 swapped,True,exact,106,TAMPERED,11989500,True,exact,106,TAMPERED,25153500,True,exact,106,TAMPERED,23429500
+reorder,,97,seq 97 and 98 swapped,True,exact,97,TAMPERED,9271700,True,exact,97,TAMPERED,24246000,True,exact,97,TAMPERED,23460500
+reorder,,110,seq 110 and 111 swapped,True,exact,110,TAMPERED,9528200,True,exact,110,TAMPERED,24558400,True,exact,110,TAMPERED,23845300
+reorder,,231,seq 231 and 232 swapped,True,exact,231,TAMPERED,8799700,True,exact,231,TAMPERED,24552900,True,exact,231,TAMPERED,24079100
+reorder,,282,seq 282 and 283 swapped,True,exact,282,TAMPERED,8915600,True,exact,282,TAMPERED,24680400,True,exact,282,TAMPERED,23007900
+reorder,,124,seq 124 and 125 swapped,True,exact,124,TAMPERED,8489400,True,exact,124,TAMPERED,24691700,True,exact,124,TAMPERED,25647700
+reorder,,13,seq 13 and 14 swapped,True,exact,13,TAMPERED,9320600,True,exact,13,TAMPERED,25047800,True,exact,13,TAMPERED,23682400
+reorder,,28,seq 28 and 29 swapped,True,exact,28,TAMPERED,8839400,True,exact,28,TAMPERED,24097100,True,exact,28,TAMPERED,24872800
+reorder,,106,seq 106 and 107 swapped,True,exact,106,TAMPERED,8646900,True,exact,106,TAMPERED,23425600,True,exact,106,TAMPERED,22793400
+reorder,,42,seq 42 and 43 swapped,True,exact,42,TAMPERED,9096500,True,exact,42,TAMPERED,24828300,True,exact,42,TAMPERED,23807200
+reorder,,248,seq 248 and 249 swapped,True,exact,248,TAMPERED,8892300,True,exact,248,TAMPERED,24537700,True,exact,248,TAMPERED,25209500
+reorder,,101,seq 101 and 102 swapped,True,exact,101,TAMPERED,8707200,True,exact,101,TAMPERED,25255700,True,exact,101,TAMPERED,24164800
+reorder,,119,seq 119 and 120 swapped,True,exact,119,TAMPERED,9105900,True,exact,119,TAMPERED,24938100,True,exact,119,TAMPERED,23615400
+reorder,,160,seq 160 and 161 swapped,True,exact,160,TAMPERED,8440600,True,exact,160,TAMPERED,24384200,True,exact,160,TAMPERED,26290100
+reorder,,64,seq 64 and 65 swapped,True,exact,64,TAMPERED,9390100,True,exact,64,TAMPERED,24634400,True,exact,64,TAMPERED,22675000
+reorder,,185,seq 185 and 186 swapped,True,exact,185,TAMPERED,9269600,True,exact,185,TAMPERED,23624300,True,exact,185,TAMPERED,24199300
+reorder,,275,seq 275 and 276 swapped,True,exact,275,TAMPERED,10108600,True,exact,275,TAMPERED,30050400,True,exact,275,TAMPERED,27299600
+reorder,,166,seq 166 and 167 swapped,True,exact,166,TAMPERED,8768500,True,exact,166,TAMPERED,23647300,True,exact,166,TAMPERED,22651800
+reorder,,76,seq 76 and 77 swapped,True,exact,76,TAMPERED,8805500,True,exact,76,TAMPERED,24300000,True,exact,76,TAMPERED,24093400
+reorder,,65,seq 65 and 66 swapped,True,exact,65,TAMPERED,9823300,True,exact,65,TAMPERED,24395800,True,exact,65,TAMPERED,23420700
+reorder,,172,seq 172 and 173 swapped,True,exact,172,TAMPERED,8743400,True,exact,172,TAMPERED,24831100,True,exact,172,TAMPERED,23759100
+reorder,,280,seq 280 and 281 swapped,True,exact,280,TAMPERED,9528400,True,exact,280,TAMPERED,24787300,True,exact,280,TAMPERED,25116100
+reorder,,192,seq 192 and 193 swapped,True,exact,192,TAMPERED,9580000,True,exact,192,TAMPERED,24586800,True,exact,192,TAMPERED,25547900
+reorder,,89,seq 89 and 90 swapped,True,exact,89,TAMPERED,9393300,True,exact,89,TAMPERED,24351200,True,exact,89,TAMPERED,24553200
+reorder,,101,seq 101 and 102 swapped,True,exact,101,TAMPERED,9221300,True,exact,101,TAMPERED,28283700,True,exact,101,TAMPERED,26649800
+reorder,,117,seq 117 and 118 swapped,True,exact,117,TAMPERED,8600300,True,exact,117,TAMPERED,24487900,True,exact,117,TAMPERED,25210900
+reorder,,165,seq 165 and 166 swapped,True,exact,165,TAMPERED,8915700,True,exact,165,TAMPERED,25587700,True,exact,165,TAMPERED,24119400
+reorder,,188,seq 188 and 189 swapped,True,exact,188,TAMPERED,9218600,True,exact,188,TAMPERED,25284600,True,exact,188,TAMPERED,24287000
+reorder,,151,seq 151 and 152 swapped,True,exact,151,TAMPERED,8371000,True,exact,151,TAMPERED,24400400,True,exact,151,TAMPERED,23699500
+reorder,,1,seq 1 and 2 swapped,True,exact,1,TAMPERED,8903700,True,exact,1,TAMPERED,24156500,True,exact,1,TAMPERED,23517400
+reorder,,211,seq 211 and 212 swapped,True,exact,211,TAMPERED,9400400,True,exact,211,TAMPERED,23949200,True,exact,211,TAMPERED,24474600
+reorder,,99,seq 99 and 100 swapped,True,exact,99,TAMPERED,8406900,True,exact,99,TAMPERED,24915900,True,exact,99,TAMPERED,23587000
+reorder,,261,seq 261 and 262 swapped,True,exact,261,TAMPERED,8575200,True,exact,261,TAMPERED,24974800,True,exact,261,TAMPERED,25725600
+reorder,,241,seq 241 and 242 swapped,True,exact,241,TAMPERED,9757800,True,exact,241,TAMPERED,24370300,True,exact,241,TAMPERED,24022400
+reorder,,263,seq 263 and 264 swapped,True,exact,263,TAMPERED,9002900,True,exact,263,TAMPERED,24357400,True,exact,263,TAMPERED,23997700
+reorder,,74,seq 74 and 75 swapped,True,exact,74,TAMPERED,9221500,True,exact,74,TAMPERED,23922900,True,exact,74,TAMPERED,23811500
+reorder,,272,seq 272 and 273 swapped,True,exact,272,TAMPERED,9080400,True,exact,272,TAMPERED,26978700,True,exact,272,TAMPERED,28710800
+reorder,,199,seq 199 and 200 swapped,True,exact,199,TAMPERED,9036200,True,exact,199,TAMPERED,24229900,True,exact,199,TAMPERED,24291900
+reorder,,25,seq 25 and 26 swapped,True,exact,25,TAMPERED,9417100,True,exact,25,TAMPERED,24249400,True,exact,25,TAMPERED,29616400
+reorder,,178,seq 178 and 179 swapped,True,exact,178,TAMPERED,9145400,True,exact,178,TAMPERED,25732700,True,exact,178,TAMPERED,25441700
+reorder,,58,seq 58 and 59 swapped,True,exact,58,TAMPERED,8860700,True,exact,58,TAMPERED,24150700,True,exact,58,TAMPERED,23101800
+reorder,,129,seq 129 and 130 swapped,True,exact,129,TAMPERED,9239400,True,exact,129,TAMPERED,24919600,True,exact,129,TAMPERED,23765300
+reorder,,212,seq 212 and 213 swapped,True,exact,212,TAMPERED,9534600,True,exact,212,TAMPERED,25538300,True,exact,212,TAMPERED,24613300
+reorder,,185,seq 185 and 186 swapped,True,exact,185,TAMPERED,9220200,True,exact,185,TAMPERED,24523200,True,exact,185,TAMPERED,26105200
+reorder,,247,seq 247 and 248 swapped,True,exact,247,TAMPERED,9234700,True,exact,247,TAMPERED,24161100,True,exact,247,TAMPERED,24981700
+reorder,,224,seq 224 and 225 swapped,True,exact,224,TAMPERED,9041800,True,exact,224,TAMPERED,24740000,True,exact,224,TAMPERED,24252100
+reorder,,50,seq 50 and 51 swapped,True,exact,50,TAMPERED,9260100,True,exact,50,TAMPERED,23911400,True,exact,50,TAMPERED,24073100
+reorder,,189,seq 189 and 190 swapped,True,exact,189,TAMPERED,9470600,True,exact,189,TAMPERED,23822800,True,exact,189,TAMPERED,23579300
+reorder,,30,seq 30 and 31 swapped,True,exact,30,TAMPERED,9731400,True,exact,30,TAMPERED,24871800,True,exact,30,TAMPERED,24630000
+reorder,,174,seq 174 and 175 swapped,True,exact,174,TAMPERED,9490800,True,exact,174,TAMPERED,25220700,True,exact,174,TAMPERED,24770900
+reorder,,215,seq 215 and 216 swapped,True,exact,215,TAMPERED,9045100,True,exact,215,TAMPERED,23813300,True,exact,215,TAMPERED,24155800
+reorder,,72,seq 72 and 73 swapped,True,exact,72,TAMPERED,9917200,True,exact,72,TAMPERED,25448700,True,exact,72,TAMPERED,23726300
+reorder,,143,seq 143 and 144 swapped,True,exact,143,TAMPERED,9576500,True,exact,143,TAMPERED,25691000,True,exact,143,TAMPERED,23948300
+reorder,,28,seq 28 and 29 swapped,True,exact,28,TAMPERED,9219400,True,exact,28,TAMPERED,25360300,True,exact,28,TAMPERED,29326000
+reorder,,25,seq 25 and 26 swapped,True,exact,25,TAMPERED,9247300,True,exact,25,TAMPERED,24009400,True,exact,25,TAMPERED,23766600
+reorder,,196,seq 196 and 197 swapped,True,exact,196,TAMPERED,10289900,True,exact,196,TAMPERED,25034100,True,exact,196,TAMPERED,23261300
+reorder,,144,seq 144 and 145 swapped,True,exact,144,TAMPERED,9183000,True,exact,144,TAMPERED,24214600,True,exact,144,TAMPERED,23944000
+reorder,,114,seq 114 and 115 swapped,True,exact,114,TAMPERED,9503200,True,exact,114,TAMPERED,25882300,True,exact,114,TAMPERED,25649800
+reorder,,282,seq 282 and 283 swapped,True,exact,282,TAMPERED,9491900,True,exact,282,TAMPERED,24468800,True,exact,282,TAMPERED,23191500
+reorder,,244,seq 244 and 245 swapped,True,exact,244,TAMPERED,8714300,True,exact,244,TAMPERED,24184600,True,exact,244,TAMPERED,23440300
+reorder,,263,seq 263 and 264 swapped,True,exact,263,TAMPERED,9318100,True,exact,263,TAMPERED,25073000,True,exact,263,TAMPERED,23079600
+reorder,,138,seq 138 and 139 swapped,True,exact,138,TAMPERED,8829300,True,exact,138,TAMPERED,25503800,True,exact,138,TAMPERED,24417500
+reorder,,153,seq 153 and 154 swapped,True,exact,153,TAMPERED,8657500,True,exact,153,TAMPERED,24546100,True,exact,153,TAMPERED,24210700
+reorder,,189,seq 189 and 190 swapped,True,exact,189,TAMPERED,8789800,True,exact,189,TAMPERED,25226800,True,exact,189,TAMPERED,23652500
+reorder,,59,seq 59 and 60 swapped,True,exact,59,TAMPERED,9211500,True,exact,59,TAMPERED,24725100,True,exact,59,TAMPERED,24094100
+reorder,,78,seq 78 and 79 swapped,True,exact,78,TAMPERED,9881800,True,exact,78,TAMPERED,24385600,True,exact,78,TAMPERED,24061000
+reorder,,239,seq 239 and 240 swapped,True,exact,239,TAMPERED,9019500,True,exact,239,TAMPERED,25260800,True,exact,239,TAMPERED,24650700
+reorder,,226,seq 226 and 227 swapped,True,exact,226,TAMPERED,9440700,True,exact,226,TAMPERED,25862100,True,exact,226,TAMPERED,25004600
+reorder,,289,seq 289 and 290 swapped,True,exact,289,TAMPERED,8435000,True,exact,289,TAMPERED,25705400,True,exact,289,TAMPERED,22662500
+reorder,,155,seq 155 and 156 swapped,True,exact,155,TAMPERED,8468900,True,exact,155,TAMPERED,24309100,True,exact,155,TAMPERED,23795400
+reorder,,112,seq 112 and 113 swapped,True,exact,112,TAMPERED,10025000,True,exact,112,TAMPERED,26056800,True,exact,112,TAMPERED,22903400
+reorder,,84,seq 84 and 85 swapped,True,exact,84,TAMPERED,9224100,True,exact,84,TAMPERED,23839800,True,exact,84,TAMPERED,24265900
+reorder,,158,seq 158 and 159 swapped,True,exact,158,TAMPERED,8648500,True,exact,158,TAMPERED,24397700,True,exact,158,TAMPERED,24247700
+reorder,,104,seq 104 and 105 swapped,True,exact,104,TAMPERED,8969000,True,exact,104,TAMPERED,24722100,True,exact,104,TAMPERED,25287000
+reorder,,181,seq 181 and 182 swapped,True,exact,181,TAMPERED,9723900,True,exact,181,TAMPERED,25612600,True,exact,181,TAMPERED,23693500
+reorder,,235,seq 235 and 236 swapped,True,exact,235,TAMPERED,9514300,True,exact,235,TAMPERED,24175800,True,exact,235,TAMPERED,22894200
+reorder,,255,seq 255 and 256 swapped,True,exact,255,TAMPERED,9558600,True,exact,255,TAMPERED,24618400,True,exact,255,TAMPERED,25015400
+reorder,,210,seq 210 and 211 swapped,True,exact,210,TAMPERED,8825400,True,exact,210,TAMPERED,23452300,True,exact,210,TAMPERED,23015800
+reorder,,259,seq 259 and 260 swapped,True,exact,259,TAMPERED,10670900,True,exact,259,TAMPERED,26189600,True,exact,259,TAMPERED,23101500
+reorder,,126,seq 126 and 127 swapped,True,exact,126,TAMPERED,8473600,True,exact,126,TAMPERED,24398000,True,exact,126,TAMPERED,22862000
+reorder,,22,seq 22 and 23 swapped,True,exact,22,TAMPERED,8960300,True,exact,22,TAMPERED,23041900,True,exact,22,TAMPERED,22371600
+reorder,,84,seq 84 and 85 swapped,True,exact,84,TAMPERED,8330900,True,exact,84,TAMPERED,24608400,True,exact,84,TAMPERED,22832500
+reorder,,110,seq 110 and 111 swapped,True,exact,110,TAMPERED,9043200,True,exact,110,TAMPERED,24253200,True,exact,110,TAMPERED,23117200
+reorder,,290,seq 290 and 291 swapped,True,exact,290,TAMPERED,8758600,True,exact,290,TAMPERED,23137900,True,exact,290,TAMPERED,23709500
+reorder,,209,seq 209 and 210 swapped,True,exact,209,TAMPERED,8427700,True,exact,209,TAMPERED,24950000,True,exact,209,TAMPERED,24510100
+reorder,,234,seq 234 and 235 swapped,True,exact,234,TAMPERED,9714900,True,exact,234,TAMPERED,24204300,True,exact,234,TAMPERED,23216200
+reorder,,49,seq 49 and 50 swapped,True,exact,49,TAMPERED,8582200,True,exact,49,TAMPERED,23945400,True,exact,49,TAMPERED,22843900
+reorder,,98,seq 98 and 99 swapped,True,exact,98,TAMPERED,8910400,True,exact,98,TAMPERED,24214100,True,exact,98,TAMPERED,23967100
+reorder,,72,seq 72 and 73 swapped,True,exact,72,TAMPERED,9107100,True,exact,72,TAMPERED,25349600,True,exact,72,TAMPERED,24248800
+reorder,,217,seq 217 and 218 swapped,True,exact,217,TAMPERED,8602100,True,exact,217,TAMPERED,23973700,True,exact,217,TAMPERED,25227700
+reorder,,195,seq 195 and 196 swapped,True,exact,195,TAMPERED,9643100,True,exact,195,TAMPERED,24775700,True,exact,195,TAMPERED,24704500
+reorder,,12,seq 12 and 13 swapped,True,exact,12,TAMPERED,9868500,True,exact,12,TAMPERED,24220500,True,exact,12,TAMPERED,23877200
+reorder,,41,seq 41 and 42 swapped,True,exact,41,TAMPERED,9147700,True,exact,41,TAMPERED,26087800,True,exact,41,TAMPERED,24806600
+reorder,,127,seq 127 and 128 swapped,True,exact,127,TAMPERED,8545400,True,exact,127,TAMPERED,24031400,True,exact,127,TAMPERED,23382000
+reorder,,8,seq 8 and 9 swapped,True,exact,8,TAMPERED,8730000,True,exact,8,TAMPERED,23369600,True,exact,8,TAMPERED,22988700
+reorder,,198,seq 198 and 199 swapped,True,exact,198,TAMPERED,8668400,True,exact,198,TAMPERED,24441300,True,exact,198,TAMPERED,25386400
+rewrite,,260,seq 260 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8972300,True,batch,201,TAMPERED,23846300,True,exact,260,TAMPERED,23707400
+rewrite,,92,seq 92 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,14898800,True,batch,1,TAMPERED,27632700,True,exact,92,TAMPERED,25511200
+rewrite,,94,seq 94 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8915100,True,batch,1,TAMPERED,23820700,True,exact,94,TAMPERED,23169500
+rewrite,,210,seq 210 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8849000,True,batch,201,TAMPERED,24875900,True,exact,210,TAMPERED,25285700
+rewrite,,90,seq 90 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8625500,True,batch,1,TAMPERED,25113300,True,exact,90,TAMPERED,23358500
+rewrite,,156,seq 156 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9356800,True,batch,101,TAMPERED,24408700,True,exact,156,TAMPERED,23591500
+rewrite,,251,seq 251 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9441300,True,batch,201,TAMPERED,23176700,True,exact,251,TAMPERED,24710600
+rewrite,,160,seq 160 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8734500,True,batch,101,TAMPERED,25430500,True,exact,160,TAMPERED,24582600
+rewrite,,215,seq 215 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9280700,True,batch,201,TAMPERED,24965600,True,exact,215,TAMPERED,23544200
+rewrite,,138,seq 138 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,10567000,True,batch,101,TAMPERED,24262500,True,exact,138,TAMPERED,24735200
+rewrite,,106,seq 106 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8294100,True,batch,101,TAMPERED,25082100,True,exact,106,TAMPERED,23081600
+rewrite,,139,seq 139 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8707000,True,batch,101,TAMPERED,24844200,True,exact,139,TAMPERED,23410800
+rewrite,,54,seq 54 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8735000,True,batch,1,TAMPERED,25048700,True,exact,54,TAMPERED,23233100
+rewrite,,83,seq 83 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,10642300,True,batch,1,TAMPERED,24844500,True,exact,83,TAMPERED,22307500
+rewrite,,47,seq 47 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8957100,True,batch,1,TAMPERED,23450300,True,exact,47,TAMPERED,24168400
+rewrite,,34,seq 34 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8949500,True,batch,1,TAMPERED,25928200,True,exact,34,TAMPERED,24005600
+rewrite,,115,seq 115 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8872800,True,batch,101,TAMPERED,24360000,True,exact,115,TAMPERED,22288200
+rewrite,,228,seq 228 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9135000,True,batch,201,TAMPERED,24494300,True,exact,228,TAMPERED,23565800
+rewrite,,70,seq 70 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8860000,True,batch,1,TAMPERED,24785500,True,exact,70,TAMPERED,24030100
+rewrite,,101,seq 101 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9164400,True,exact,101,TAMPERED,25553400,True,exact,101,TAMPERED,22407200
+rewrite,,102,seq 102 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9147400,True,batch,101,TAMPERED,25841700,True,exact,102,TAMPERED,22806800
+rewrite,,115,seq 115 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9017300,True,batch,101,TAMPERED,25279900,True,exact,115,TAMPERED,22855800
+rewrite,,175,seq 175 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9144600,True,batch,101,TAMPERED,28961700,True,exact,175,TAMPERED,25277600
+rewrite,,298,seq 298 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8880600,True,batch,201,TAMPERED,24981000,True,exact,298,TAMPERED,24115100
+rewrite,,31,seq 31 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8505600,True,batch,1,TAMPERED,24098900,True,exact,31,TAMPERED,22799100
+rewrite,,221,seq 221 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8889200,True,batch,201,TAMPERED,24314000,True,exact,221,TAMPERED,23496500
+rewrite,,287,seq 287 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,10430100,True,batch,201,TAMPERED,24606100,True,exact,287,TAMPERED,23878800
+rewrite,,201,seq 201 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8837200,True,exact,201,TAMPERED,24301600,True,exact,201,TAMPERED,24262100
+rewrite,,71,seq 71 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8972800,True,batch,1,TAMPERED,25592500,True,exact,71,TAMPERED,22856400
+rewrite,,153,seq 153 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9057900,True,batch,101,TAMPERED,24094600,True,exact,153,TAMPERED,21368700
+rewrite,,141,seq 141 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,10343000,True,batch,101,TAMPERED,26027300,True,exact,141,TAMPERED,23167600
+rewrite,,110,seq 110 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9255800,True,batch,101,TAMPERED,23883100,True,exact,110,TAMPERED,23047600
+rewrite,,141,seq 141 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8485500,True,batch,101,TAMPERED,24432400,True,exact,141,TAMPERED,22944000
+rewrite,,98,seq 98 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9030000,True,batch,1,TAMPERED,24448300,True,exact,98,TAMPERED,23380500
+rewrite,,227,seq 227 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8622200,True,batch,201,TAMPERED,26232800,True,exact,227,TAMPERED,23595400
+rewrite,,120,seq 120 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8705100,True,batch,101,TAMPERED,23937400,True,exact,120,TAMPERED,24371000
+rewrite,,84,seq 84 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9123200,True,batch,1,TAMPERED,26965600,True,exact,84,TAMPERED,25339600
+rewrite,,213,seq 213 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8536900,True,batch,201,TAMPERED,26141800,True,exact,213,TAMPERED,23958800
+rewrite,,207,seq 207 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8992900,True,batch,201,TAMPERED,24119500,True,exact,207,TAMPERED,25616600
+rewrite,,32,seq 32 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8898700,True,batch,1,TAMPERED,25050800,True,exact,32,TAMPERED,22754500
+rewrite,,269,seq 269 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9394500,True,batch,201,TAMPERED,24525500,True,exact,269,TAMPERED,23865300
+rewrite,,207,seq 207 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8243700,True,batch,201,TAMPERED,24499100,True,exact,207,TAMPERED,23208600
+rewrite,,289,seq 289 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8656700,True,batch,201,TAMPERED,24987700,True,exact,289,TAMPERED,23566100
+rewrite,,251,seq 251 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9806800,True,batch,201,TAMPERED,24234100,True,exact,251,TAMPERED,23715800
+rewrite,,59,seq 59 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8966400,True,batch,1,TAMPERED,24239400,True,exact,59,TAMPERED,22410700
+rewrite,,231,seq 231 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8549100,True,batch,201,TAMPERED,23585800,True,exact,231,TAMPERED,22951800
+rewrite,,38,seq 38 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8883700,True,batch,1,TAMPERED,24256900,True,exact,38,TAMPERED,22222200
+rewrite,,229,seq 229 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9420800,True,batch,201,TAMPERED,25290300,True,exact,229,TAMPERED,23795700
+rewrite,,16,seq 16 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9259500,True,batch,1,TAMPERED,24760700,True,exact,16,TAMPERED,23050300
+rewrite,,159,seq 159 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8973200,True,batch,101,TAMPERED,24620100,True,exact,159,TAMPERED,23161100
+rewrite,,54,seq 54 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9076300,True,batch,1,TAMPERED,24712200,True,exact,54,TAMPERED,24843900
+rewrite,,202,seq 202 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8500100,True,batch,201,TAMPERED,24718700,True,exact,202,TAMPERED,22896100
+rewrite,,237,seq 237 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9161200,True,batch,201,TAMPERED,25468900,True,exact,237,TAMPERED,26234300
+rewrite,,278,seq 278 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9108600,True,batch,201,TAMPERED,24449300,True,exact,278,TAMPERED,22443800
+rewrite,,49,seq 49 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8913600,True,batch,1,TAMPERED,25813800,True,exact,49,TAMPERED,24505500
+rewrite,,120,seq 120 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8734500,True,batch,101,TAMPERED,26692300,True,exact,120,TAMPERED,24299100
+rewrite,,13,seq 13 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8886400,True,batch,1,TAMPERED,24580100,True,exact,13,TAMPERED,25113600
+rewrite,,87,seq 87 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9088500,True,batch,1,TAMPERED,24323300,True,exact,87,TAMPERED,23363200
+rewrite,,89,seq 89 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9321200,True,batch,1,TAMPERED,24555800,True,exact,89,TAMPERED,23664300
+rewrite,,286,seq 286 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,10833300,True,batch,201,TAMPERED,29154700,True,exact,286,TAMPERED,28114900
+rewrite,,163,seq 163 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8840900,True,batch,101,TAMPERED,23837000,True,exact,163,TAMPERED,23591600
+rewrite,,193,seq 193 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8691100,True,batch,101,TAMPERED,23956400,True,exact,193,TAMPERED,22902300
+rewrite,,139,seq 139 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9245000,True,batch,101,TAMPERED,24109100,True,exact,139,TAMPERED,22756000
+rewrite,,149,seq 149 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8422000,True,batch,101,TAMPERED,29240900,True,exact,149,TAMPERED,25186400
+rewrite,,123,seq 123 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8763800,True,batch,101,TAMPERED,23947700,True,exact,123,TAMPERED,23743800
+rewrite,,48,seq 48 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8479900,True,batch,1,TAMPERED,25146900,True,exact,48,TAMPERED,22325200
+rewrite,,190,seq 190 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8591200,True,batch,101,TAMPERED,24741100,True,exact,190,TAMPERED,22808400
+rewrite,,185,seq 185 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9097700,True,batch,101,TAMPERED,23822900,True,exact,185,TAMPERED,23163900
+rewrite,,39,seq 39 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9047400,True,batch,1,TAMPERED,25638900,True,exact,39,TAMPERED,25642800
+rewrite,,247,seq 247 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9608700,True,batch,201,TAMPERED,24352100,True,exact,247,TAMPERED,22794400
+rewrite,,43,seq 43 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9820800,True,batch,1,TAMPERED,27115700,True,exact,43,TAMPERED,24831400
+rewrite,,84,seq 84 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9521000,True,batch,1,TAMPERED,25181800,True,exact,84,TAMPERED,22401600
+rewrite,,13,seq 13 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8443800,True,batch,1,TAMPERED,25262100,True,exact,13,TAMPERED,23708800
+rewrite,,201,seq 201 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8960800,True,exact,201,TAMPERED,23717600,True,exact,201,TAMPERED,24081500
+rewrite,,98,seq 98 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9560100,True,batch,1,TAMPERED,24806800,True,exact,98,TAMPERED,26123800
+rewrite,,91,seq 91 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8456600,True,batch,1,TAMPERED,24621200,True,exact,91,TAMPERED,23510600
+rewrite,,187,seq 187 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8855100,True,batch,101,TAMPERED,24528200,True,exact,187,TAMPERED,32027200
+rewrite,,202,seq 202 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9570800,True,batch,201,TAMPERED,25689800,True,exact,202,TAMPERED,23966700
+rewrite,,105,seq 105 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8387500,True,batch,101,TAMPERED,24561200,True,exact,105,TAMPERED,22373100
+rewrite,,222,seq 222 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8791000,True,batch,201,TAMPERED,26368900,True,exact,222,TAMPERED,24468400
+rewrite,,242,seq 242 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8518200,True,batch,201,TAMPERED,24792100,True,exact,242,TAMPERED,24226400
+rewrite,,48,seq 48 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8338300,True,batch,1,TAMPERED,25545500,True,exact,48,TAMPERED,23816600
+rewrite,,4,seq 4 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9258100,True,batch,1,TAMPERED,27293500,True,exact,4,TAMPERED,22205600
+rewrite,,34,seq 34 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8870100,True,batch,1,TAMPERED,23672300,True,exact,34,TAMPERED,24459500
+rewrite,,38,seq 38 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9378900,True,batch,1,TAMPERED,23462100,True,exact,38,TAMPERED,23478100
+rewrite,,78,seq 78 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9194800,True,batch,1,TAMPERED,24232100,True,exact,78,TAMPERED,24225100
+rewrite,,249,seq 249 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8640900,True,batch,201,TAMPERED,25084900,True,exact,249,TAMPERED,23770800
+rewrite,,195,seq 195 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9393900,True,batch,101,TAMPERED,23758700,True,exact,195,TAMPERED,24978300
+rewrite,,222,seq 222 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8460800,True,batch,201,TAMPERED,25793600,True,exact,222,TAMPERED,24079100
+rewrite,,209,seq 209 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9094500,True,batch,201,TAMPERED,23627000,True,exact,209,TAMPERED,22687300
+rewrite,,77,seq 77 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9318000,True,batch,1,TAMPERED,24491600,True,exact,77,TAMPERED,22991600
+rewrite,,139,seq 139 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8712100,True,batch,101,TAMPERED,32903300,True,exact,139,TAMPERED,24427700
+rewrite,,82,seq 82 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8356800,True,batch,1,TAMPERED,24957600,True,exact,82,TAMPERED,23034600
+rewrite,,299,seq 299 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8998600,True,batch,201,TAMPERED,24788400,True,exact,299,TAMPERED,25055000
+rewrite,,28,seq 28 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8616000,True,batch,1,TAMPERED,23541400,True,exact,28,TAMPERED,22540300
+rewrite,,125,seq 125 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,13119900,True,batch,101,TAMPERED,28005900,True,exact,125,TAMPERED,25770700
+rewrite,,192,seq 192 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8589400,True,batch,101,TAMPERED,23502000,True,exact,192,TAMPERED,23138200
+rewrite,,74,seq 74 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8625200,True,batch,1,TAMPERED,24127200,True,exact,74,TAMPERED,23008100
+rewrite,,83,seq 83 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,8549700,True,batch,1,TAMPERED,24291100,True,exact,83,TAMPERED,22021700
+rewrite,,96,seq 96 rewritten consistently; 3 audit_batches rows recomputed,False,none,,VERIFIED,9268900,True,batch,1,TAMPERED,26427500,True,exact,96,TAMPERED,21523700
+control,,,control (no attack),False,none,,VERIFIED,8998500,False,none,,VERIFIED,26050900,False,none,,VERIFIED,24342100
+control,,,control (no attack),False,none,,VERIFIED,8426200,False,none,,VERIFIED,25529900,False,none,,VERIFIED,24099800
+control,,,control (no attack),False,none,,VERIFIED,45061100,False,none,,VERIFIED,27077500,False,none,,VERIFIED,24925900
+control,,,control (no attack),False,none,,VERIFIED,8734400,False,none,,VERIFIED,24545900,False,none,,VERIFIED,23141800
+control,,,control (no attack),False,none,,VERIFIED,8453100,False,none,,VERIFIED,22742700,False,none,,VERIFIED,28214400
+control,,,control (no attack),False,none,,VERIFIED,10309600,False,none,,VERIFIED,27371200,False,none,,VERIFIED,24781600
+control,,,control (no attack),False,none,,VERIFIED,9175200,False,none,,VERIFIED,24547200,False,none,,VERIFIED,24611900
+control,,,control (no attack),False,none,,VERIFIED,9578200,False,none,,VERIFIED,25050600,False,none,,VERIFIED,24006700
+control,,,control (no attack),False,none,,VERIFIED,9017000,False,none,,VERIFIED,23088400,False,none,,VERIFIED,22873600
+control,,,control (no attack),False,none,,VERIFIED,9823900,False,none,,VERIFIED,24011600,False,none,,VERIFIED,23485400
+control,,,control (no attack),False,none,,VERIFIED,9142800,False,none,,VERIFIED,23523400,False,none,,VERIFIED,23953700
+control,,,control (no attack),False,none,,VERIFIED,9523300,False,none,,VERIFIED,24584100,False,none,,VERIFIED,23329700
+control,,,control (no attack),False,none,,VERIFIED,9179900,False,none,,VERIFIED,24750800,False,none,,VERIFIED,24944100
+control,,,control (no attack),False,none,,VERIFIED,9614300,False,none,,VERIFIED,23738900,False,none,,VERIFIED,24345400
+control,,,control (no attack),False,none,,VERIFIED,9604000,False,none,,VERIFIED,25504800,False,none,,VERIFIED,25532100
+control,,,control (no attack),False,none,,VERIFIED,8390200,False,none,,VERIFIED,24835500,False,none,,VERIFIED,24780400
+control,,,control (no attack),False,none,,VERIFIED,8406300,False,none,,VERIFIED,25894100,False,none,,VERIFIED,24360500
+control,,,control (no attack),False,none,,VERIFIED,9173800,False,none,,VERIFIED,23646500,False,none,,VERIFIED,23829800
+control,,,control (no attack),False,none,,VERIFIED,10207800,False,none,,VERIFIED,30487400,False,none,,VERIFIED,30082800
+control,,,control (no attack),False,none,,VERIFIED,9132900,False,none,,VERIFIED,23604500,False,none,,VERIFIED,23150600
+control,,,control (no attack),False,none,,VERIFIED,8804200,False,none,,VERIFIED,23759600,False,none,,VERIFIED,23218500
+control,,,control (no attack),False,none,,VERIFIED,8843700,False,none,,VERIFIED,24946400,False,none,,VERIFIED,24013100
+control,,,control (no attack),False,none,,VERIFIED,11202800,False,none,,VERIFIED,24778000,False,none,,VERIFIED,25009200
+control,,,control (no attack),False,none,,VERIFIED,9653600,False,none,,VERIFIED,26610300,False,none,,VERIFIED,25321400
+control,,,control (no attack),False,none,,VERIFIED,9148400,False,none,,VERIFIED,25567200,False,none,,VERIFIED,25209300
+control,,,control (no attack),False,none,,VERIFIED,9156700,False,none,,VERIFIED,23657300,False,none,,VERIFIED,23456400
+control,,,control (no attack),False,none,,VERIFIED,9180200,False,none,,VERIFIED,24251800,False,none,,VERIFIED,25311100
+control,,,control (no attack),False,none,,VERIFIED,8674800,False,none,,VERIFIED,23822800,False,none,,VERIFIED,24026100
+control,,,control (no attack),False,none,,VERIFIED,9000400,False,none,,VERIFIED,24849000,False,none,,VERIFIED,25027400
+control,,,control (no attack),False,none,,VERIFIED,9476900,False,none,,VERIFIED,24461600,False,none,,VERIFIED,23427900
+control,,,control (no attack),False,none,,VERIFIED,9308800,False,none,,VERIFIED,24947200,False,none,,VERIFIED,23962900
+control,,,control (no attack),False,none,,VERIFIED,9529300,False,none,,VERIFIED,26603900,False,none,,VERIFIED,25298600
+control,,,control (no attack),False,none,,VERIFIED,9695100,False,none,,VERIFIED,26575300,False,none,,VERIFIED,24236900
+control,,,control (no attack),False,none,,VERIFIED,8553700,False,none,,VERIFIED,24183900,False,none,,VERIFIED,24072600
+control,,,control (no attack),False,none,,VERIFIED,8568000,False,none,,VERIFIED,25979700,False,none,,VERIFIED,24175300
+control,,,control (no attack),False,none,,VERIFIED,8815100,False,none,,VERIFIED,24904200,False,none,,VERIFIED,23851900
+control,,,control (no attack),False,none,,VERIFIED,9127300,False,none,,VERIFIED,25465300,False,none,,VERIFIED,23102900
+control,,,control (no attack),False,none,,VERIFIED,9205800,False,none,,VERIFIED,24489700,False,none,,VERIFIED,25757700
+control,,,control (no attack),False,none,,VERIFIED,9125100,False,none,,VERIFIED,27023500,False,none,,VERIFIED,26032200
+control,,,control (no attack),False,none,,VERIFIED,9227500,False,none,,VERIFIED,25182500,False,none,,VERIFIED,24184300
+control,,,control (no attack),False,none,,VERIFIED,9196700,False,none,,VERIFIED,23597300,False,none,,VERIFIED,23552500
+control,,,control (no attack),False,none,,VERIFIED,9034200,False,none,,VERIFIED,25438600,False,none,,VERIFIED,24085900
+control,,,control (no attack),False,none,,VERIFIED,9546300,False,none,,VERIFIED,25443100,False,none,,VERIFIED,24064400
+control,,,control (no attack),False,none,,VERIFIED,9567600,False,none,,VERIFIED,24979200,False,none,,VERIFIED,24174000
+control,,,control (no attack),False,none,,VERIFIED,8760100,False,none,,VERIFIED,24261500,False,none,,VERIFIED,24090400
+control,,,control (no attack),False,none,,VERIFIED,10505600,False,none,,VERIFIED,24229700,False,none,,VERIFIED,23413800
+control,,,control (no attack),False,none,,VERIFIED,9608100,False,none,,VERIFIED,24897800,False,none,,VERIFIED,24470400
+control,,,control (no attack),False,none,,VERIFIED,8684100,False,none,,VERIFIED,25265700,False,none,,VERIFIED,63351400
+control,,,control (no attack),False,none,,VERIFIED,9033400,False,none,,VERIFIED,24812900,False,none,,VERIFIED,24814600
+control,,,control (no attack),False,none,,VERIFIED,9150200,False,none,,VERIFIED,24463700,False,none,,VERIFIED,24077800
+control,,,control (no attack),False,none,,VERIFIED,8838600,False,none,,VERIFIED,24293900,False,none,,VERIFIED,24202900
+control,,,control (no attack),False,none,,VERIFIED,12401400,False,none,,VERIFIED,26477800,False,none,,VERIFIED,25781400
+control,,,control (no attack),False,none,,VERIFIED,9089700,False,none,,VERIFIED,24187800,False,none,,VERIFIED,23871300
+control,,,control (no attack),False,none,,VERIFIED,8591500,False,none,,VERIFIED,24094900,False,none,,VERIFIED,24244100
+control,,,control (no attack),False,none,,VERIFIED,9037400,False,none,,VERIFIED,24016000,False,none,,VERIFIED,25568800
+control,,,control (no attack),False,none,,VERIFIED,9187300,False,none,,VERIFIED,25397800,False,none,,VERIFIED,23555600
+control,,,control (no attack),False,none,,VERIFIED,8663900,False,none,,VERIFIED,24792800,False,none,,VERIFIED,24631400
+control,,,control (no attack),False,none,,VERIFIED,8797200,False,none,,VERIFIED,24274500,False,none,,VERIFIED,23359100
+control,,,control (no attack),False,none,,VERIFIED,8622300,False,none,,VERIFIED,25357400,False,none,,VERIFIED,26284600
+control,,,control (no attack),False,none,,VERIFIED,8274800,False,none,,VERIFIED,24837300,False,none,,VERIFIED,24255500
+control,,,control (no attack),False,none,,VERIFIED,9264500,False,none,,VERIFIED,23789800,False,none,,VERIFIED,24093200
+control,,,control (no attack),False,none,,VERIFIED,9345600,False,none,,VERIFIED,25296600,False,none,,VERIFIED,23618100
+control,,,control (no attack),False,none,,VERIFIED,9122000,False,none,,VERIFIED,24640600,False,none,,VERIFIED,24272000
+control,,,control (no attack),False,none,,VERIFIED,8592600,False,none,,VERIFIED,24109400,False,none,,VERIFIED,23616200
+control,,,control (no attack),False,none,,VERIFIED,9049400,False,none,,VERIFIED,25013500,False,none,,VERIFIED,23135800
+control,,,control (no attack),False,none,,VERIFIED,9016300,False,none,,VERIFIED,23888200,False,none,,VERIFIED,23311500
+control,,,control (no attack),False,none,,VERIFIED,8943000,False,none,,VERIFIED,25353400,False,none,,VERIFIED,23282500
+control,,,control (no attack),False,none,,VERIFIED,8479100,False,none,,VERIFIED,24960400,False,none,,VERIFIED,24784800
+control,,,control (no attack),False,none,,VERIFIED,9077200,False,none,,VERIFIED,25817100,False,none,,VERIFIED,25296100
+control,,,control (no attack),False,none,,VERIFIED,9529800,False,none,,VERIFIED,25142800,False,none,,VERIFIED,24541900
+control,,,control (no attack),False,none,,VERIFIED,11039000,False,none,,VERIFIED,27071200,False,none,,VERIFIED,26493600
+control,,,control (no attack),False,none,,VERIFIED,8576500,False,none,,VERIFIED,24070600,False,none,,VERIFIED,25090200
+control,,,control (no attack),False,none,,VERIFIED,9476200,False,none,,VERIFIED,24821600,False,none,,VERIFIED,24558600
+control,,,control (no attack),False,none,,VERIFIED,8576300,False,none,,VERIFIED,23860700,False,none,,VERIFIED,22971800
+control,,,control (no attack),False,none,,VERIFIED,9393800,False,none,,VERIFIED,25040800,False,none,,VERIFIED,25069400
+control,,,control (no attack),False,none,,VERIFIED,9548800,False,none,,VERIFIED,24892800,False,none,,VERIFIED,23346000
+control,,,control (no attack),False,none,,VERIFIED,9804400,False,none,,VERIFIED,23870700,False,none,,VERIFIED,24929400
+control,,,control (no attack),False,none,,VERIFIED,9059100,False,none,,VERIFIED,25924800,False,none,,VERIFIED,24211600
+control,,,control (no attack),False,none,,VERIFIED,11744800,False,none,,VERIFIED,28920900,False,none,,VERIFIED,23756800
+control,,,control (no attack),False,none,,VERIFIED,8513000,False,none,,VERIFIED,23695800,False,none,,VERIFIED,23869200
+control,,,control (no attack),False,none,,VERIFIED,8802400,False,none,,VERIFIED,24561200,False,none,,VERIFIED,24570900
+control,,,control (no attack),False,none,,VERIFIED,9627200,False,none,,VERIFIED,26283100,False,none,,VERIFIED,24325000
+control,,,control (no attack),False,none,,VERIFIED,9102600,False,none,,VERIFIED,25813600,False,none,,VERIFIED,26712800
+control,,,control (no attack),False,none,,VERIFIED,9065000,False,none,,VERIFIED,24188900,False,none,,VERIFIED,24682900
+control,,,control (no attack),False,none,,VERIFIED,9032700,False,none,,VERIFIED,25360600,False,none,,VERIFIED,24588000
+control,,,control (no attack),False,none,,VERIFIED,8578300,False,none,,VERIFIED,23336200,False,none,,VERIFIED,23798100
+control,,,control (no attack),False,none,,VERIFIED,8699600,False,none,,VERIFIED,25763000,False,none,,VERIFIED,25209400
+control,,,control (no attack),False,none,,VERIFIED,9061400,False,none,,VERIFIED,24480700,False,none,,VERIFIED,25512500
+control,,,control (no attack),False,none,,VERIFIED,8643100,False,none,,VERIFIED,24583000,False,none,,VERIFIED,22594300
+control,,,control (no attack),False,none,,VERIFIED,9238800,False,none,,VERIFIED,24151700,False,none,,VERIFIED,24808200
+control,,,control (no attack),False,none,,VERIFIED,9047300,False,none,,VERIFIED,24552300,False,none,,VERIFIED,23957900
+control,,,control (no attack),False,none,,VERIFIED,8785700,False,none,,VERIFIED,24337500,False,none,,VERIFIED,24287800
+control,,,control (no attack),False,none,,VERIFIED,8624300,False,none,,VERIFIED,23924200,False,none,,VERIFIED,26665200
+control,,,control (no attack),False,none,,VERIFIED,8481100,False,none,,VERIFIED,24647300,False,none,,VERIFIED,25858100
+control,,,control (no attack),False,none,,VERIFIED,8894700,False,none,,VERIFIED,24005300,False,none,,VERIFIED,24108200
+control,,,control (no attack),False,none,,VERIFIED,10838800,False,none,,VERIFIED,24535100,False,none,,VERIFIED,24125100
+control,,,control (no attack),False,none,,VERIFIED,8539200,False,none,,VERIFIED,24297000,False,none,,VERIFIED,22931600
+control,,,control (no attack),False,none,,VERIFIED,9089100,False,none,,VERIFIED,24874300,False,none,,VERIFIED,23537000
+control,,,control (no attack),False,none,,VERIFIED,8567400,False,none,,VERIFIED,24665400,False,none,,VERIFIED,24244100
+control,,,control (no attack),False,none,,VERIFIED,8363300,False,none,,VERIFIED,27066100,False,none,,VERIFIED,27515600

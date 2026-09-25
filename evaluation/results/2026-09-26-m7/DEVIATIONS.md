@@ -1,0 +1,9 @@
+# Deviations from the docs/12 methodology
+
+- **environment:** power plan was 'Turbo', not 'High performance' (recorded in env.json).
+- **E2:** merkle_cpu_ns is the perf_counter time of the single-threaded, CPU-bound merkle_root() call (no I/O), used as its CPU time because the Windows process CPU clock has a 15.6 ms resolution.
+- **E4, E5 (re-run):** the first full run of E4 and E5 failed on harness defects that only appear at full size (E4: the 30-min session token expired before the final API read, and the samples were written after it, so none were kept; E5: the enrolment faucet's 1 ETH could not pay for 10,000 per-event anchors). Both were fixed (re-login on 401, samples saved first; device key topped up on the isolated chain) and only E4 and E5 were re-run in this folder. env.E1-E3-E6.json records the environment of the first run; env.json the re-run (a later commit with only these harness fixes).
+- **environment:** power plan was 'Turbo', not 'High performance' (recorded in env.json).
+- **E4:** process starts run a copy of whoami.exe from a sibling folder of the gatekeeper's drop folder: an executable placed in the drop folder is staged (moved) by design, so it cannot be started from there. One agent process serves all runs; each load window is followed by a settle period of 30 s before the next idle window. psutil samples the agent's whole process tree: a venv python.exe is a launcher whose child is the real interpreter (the launcher adds a few MB).
+- **E4:** the session was not elevated: the Security-log and process (WMI) collectors run DISABLED_NO_PRIVILEGE (docs/06), so their cost is not included; see collectors.json.
+- **E5:** raw transaction bytes: Hardhat does not implement eth_getRawTransactionByHash, so each mined transaction is re-encoded (EIP-2718) and used only if keccak(raw) equals its hash (byte-identical).
