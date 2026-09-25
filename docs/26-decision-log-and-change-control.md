@@ -110,6 +110,17 @@ Two additive fields were also frozen: `VerificationRecordOut.userMessage` and `R
 
 The snapshot is `services/backend/openapi.frozen-m4.json`. `check_interfaces` ("frozen API contract (additive only)") fails the build when anything in a snapshot is removed or changed; new fields and operations are allowed, as docs/08 §8 permits.
 
+**Freeze record:** the 13 operations delivered in M5 were frozen on **2026-09-25 at the M5 exit (gate PASS, elevated run)**. They are:
+- API-AGENT-03 (heartbeat)
+- API-INGEST-01/02
+- API-AUDIT-01…05
+- API-DEV-06/07/08
+- API-FOR-06, API-FOR-10
+
+The snapshot is `services/backend/openapi.frozen-m5.json`. M5 also added fields to earlier operations (DeviceOut `lastReportedSeq`, `lastReportedBatchId`, `baselineCapturedAt`; API-DEV-02 `continuity.gaps` and `continuity.unmonitored`); all additive. API-AUDIT-05's `leaf` is derived from the evidence bytes (ADR-001, ACCEPTED).
+
+**Freeze record:** event schema version 1 was frozen on **2026-09-25 at the M5 exit**: the envelope and the 19 event types in `packages/blockos_core/schemas/events/*.v1.json`. `check_interfaces` ("event-schema drift") fails the build when a schema and the docs/16 §3 catalogue disagree. Any change follows the cascade below with a new schema version (v2), never an edit of a v1 file.
+
 An **ACCEPTED** change to a frozen **contract** interface requires the complete cascade, in this order, within one change set:
 
 1. Modify the contract, together with its NatSpec.

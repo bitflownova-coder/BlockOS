@@ -192,13 +192,13 @@ flowchart LR
 |---|---|---|---|---|---|---|
 | T-M5-01 | F-M5-01 | `blockos_core.merkle` (root, proof, verify) and `blockos_core.forensics.verify_window` (docs/07 §6) | M4 | Matches the independent TS Merkle vectors; the full scenario table of docs/07 §6.4 | TEST-CORE-007, 008, 040, 041 | DONE |
 | T-M5-02 | F-M5-02 | Event JSON Schemas v1 (one per type, docs/16 §3); validation before chaining; the AuditWriter as a single writer thread with a bounded queue and overflow counter; event-schema drift check | T-M5-01 | Invalid events are never chained; no seq gaps under concurrency or a crash | TEST-CORE-051 (event schemas), TEST-AGENT-031 | DONE |
-| T-M5-03 | F-M5-03 | Collectors: Watchdog (500 ms debounce), SecurityLog (4624/4672/4719), SystemLog (7045), USB (WMI), Process (scope, UNVERIFIED_EXECUTION); privilege detection → `DISABLED_NO_PRIVILEGE` | T-M5-02 | docs/06 §4 matrix | TEST-AGENT-020…024, 026 (fixtures/mocks; **admin**: live 021, 024) | PARTIAL (admin live tier of TEST-AGENT-021/024 BLOCKED: session not elevated) |
+| T-M5-03 | F-M5-03 | Collectors: Watchdog (500 ms debounce), SecurityLog (4624/4672/4719), SystemLog (7045), USB (WMI), Process (scope, UNVERIFIED_EXECUTION); privilege detection → `DISABLED_NO_PRIVILEGE` | T-M5-02 | docs/06 §4 matrix | TEST-AGENT-020…024, 026 (fixtures/mocks; **admin**: live 021, 024) | DONE |
 | T-M5-04 | F-M5-04 | Registry inventory (60 s poll), baseline at enrolment, SOFTWARE_INSTALLED/REMOVED, backend managed/unknown matching, ALR-12 | T-M5-03, 06 | docs/06 §11 | TEST-AGENT-025, 030 | DONE |
 | T-M5-05 | F-M5-05 | Sealer (100 / 300 s / `seal-now`), anchorer (strict order, retry 10/30/90 s, resync, BatchExists), `--retry-anchor` | T-M5-02 | docs/06 §7.1–7.2 | TEST-AGENT-033, 034 | DONE |
 | T-M5-06 | F-M5-06 | Migration 0005 (`audit_events`, `audit_batches`, `heartbeats`, `investigations`, `forensic_*` DDL); EVENTS/BATCH outbox; API-INGEST-01/02; `BatchAnchored` projection; API-AUDIT-01…05 (Merkle proof); API-FOR-10 + API-FOR-06; ALR-17 | T-M5-01, 05 | docs/08 §4.7–4.9 | TEST-API-070, 071, 080 | DONE |
 | T-M5-07 | F-M5-07 | Heartbeat (30 s) and API-AGENT-03; health monitor (ONLINE/WARNING/OFFLINE, 2 min start grace); ALR-13/14/24; SCR-09 (basic) | T-M5-06 | docs/06 §7.4, docs/17 FAIL-02/04 | TEST-AGENT-032, TEST-API-072, 073 | DONE |
 | T-M5-08 | F-M5-08 | API-DEV-06 disable (`unenrollDevice`); re-enrolment with a new epoch and SEQUENCE_RESET; alert rules ALR-11…22 (and the "auto: …" resolution rule) | T-M5-06, 07 | docs/06 §8.1, docs/16 §4.3 | TEST-API-062, 063, 091 | DONE |
-| T-M5-09 | F-M5-09 | `demo_generate_events`, `demo_tamper`; tamper tests; FAIL-01/02/04/05/06/07/12/14; certify DEMO-7A | T-M5-01…08 | docs/17, docs/11 DEMO-7 Part A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014 (**admin**: 014 process part), TEST-DEMO-007 A | PARTIAL (DEMO-7A PASS 82/82 after ADR-001; admin tier of TEST-FAIL-014 BLOCKED: needs elevation) |
+| T-M5-09 | F-M5-09 | `demo_generate_events`, `demo_tamper`; tamper tests; FAIL-01/02/04/05/06/07/12/14; certify DEMO-7A | T-M5-01…08 | docs/17, docs/11 DEMO-7 Part A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014 (**admin**: 014 process part), TEST-DEMO-007 A | DONE |
 
 **M5 implementation notes (2026-09-25):**
 - **Pulled forward:** the hash chain and the AuditWriter entered in M3 (the gatekeeper's events needed them). The DB-only log-verification baseline (`evaluation/baselines/db_only_log_verify.py`) was pulled forward from F-M7-04 so that TEST-TAMPER-005 can show the baseline being fooled by a consistent rewrite.
@@ -247,13 +247,13 @@ flowchart LR
 | F-M4-06 | M4 | FAIL-09, 10, 11, 13; certify DEMO-6 | TEST-FAIL-009…011, 013, TEST-DEMO-006 | DONE |
 | F-M5-01 | M5 | Core: Merkle, hash chain, `forensics.verify_window` | TEST-CORE-006…008, 040, 041 | DONE |
 | F-M5-02 | M5 | Event schemas v1, normaliser, AuditWriter, spool | TEST-CORE-051, TEST-AGENT-031 | DONE |
-| F-M5-03 | M5 | Collectors: Watchdog, Security, System, USB, Process (+ UNVERIFIED_EXECUTION), privilege matrix | TEST-AGENT-020…024, 026 | PARTIAL (admin live tier BLOCKED) |
+| F-M5-03 | M5 | Collectors: Watchdog, Security, System, USB, Process (+ UNVERIFIED_EXECUTION), privilege matrix | TEST-AGENT-020…024, 026 | DONE |
 | F-M5-04 | M5 | Registry inventory, baseline, managed/unknown matching, ALR-12 | TEST-AGENT-025, 030 | DONE |
 | F-M5-05 | M5 | Sealer, anchorer (strict order, retry, resync) | TEST-AGENT-033, 034 | DONE |
 | F-M5-06 | M5 | Outbox upload; ingest of events and batches; audit API; Merkle proof endpoint; API-FOR-10 | TEST-API-070, 071, 080 | DONE |
 | F-M5-07 | M5 | Heartbeat, health monitor, ALR-13/14/24, SCR-09 (basic) | TEST-AGENT-032, TEST-API-072, 073 | DONE |
 | F-M5-08 | M5 | Device disable and re-enrolment (epochs), SEQUENCE_RESET, alert rules ALR-11 … 22 | TEST-API-062, 063, 091 | DONE |
-| F-M5-09 | M5 | Tamper harness and scripts (`demo_generate_events`, `demo_tamper`); FAIL tests; certify DEMO-7A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014, TEST-DEMO-007 (Part A) | PARTIAL (DEMO-7A PASS 82/82 after ADR-001; admin tier of TEST-FAIL-014 BLOCKED: needs elevation) |
+| F-M5-09 | M5 | Tamper harness and scripts (`demo_generate_events`, `demo_tamper`); FAIL tests; certify DEMO-7A | TEST-TAMPER-001…005, TEST-FAIL-001, 002, 004…007, 012, 014, TEST-DEMO-007 (Part A) | DONE |
 | F-M6-01 | M6 | Investigations API, runs, findings, conclude | TEST-API-081, 082 | TODO |
 | F-M6-02 | M6 | CUSTODY-LOG writer, sealer and anchorer; custody actions across the API | TEST-API-083 | TODO |
 | F-M6-03 | M6 | Evidence reports (HTML + JSON) and download verification | TEST-API-120 | TODO |

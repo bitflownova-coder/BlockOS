@@ -145,6 +145,7 @@ class ProcessCollector(ThreadedCollector):
         pythoncom.CoInitialize()
         connection: Any = None
         watcher: Any = None
+        event: Any = None
         try:
             connection = wmi.WMI()
             watcher = connection.Win32_ProcessStartTrace.watch_for()
@@ -177,7 +178,7 @@ class ProcessCollector(ThreadedCollector):
         finally:
             # release the COM objects on this thread BEFORE uninitialising COM: releasing them later (garbage
             # collection on another thread) is an access violation
-            watcher = connection = None
+            event = watcher = connection = None  # the last event too, or it is released after uninit
             pythoncom.CoUninitialize()
 
 
