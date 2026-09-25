@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -70,7 +71,10 @@ def classify(spool: Spool, info: ProcessInfo) -> dict[str, Any] | None:
     if (
         info.name.lower() in SHELLS and info.command_line
     ):  # the script run by a shell counts as the executable
-        for token in info.command_line.replace('"', " ").split():
+        for quoted, bare in re.findall(
+            r'"([^"]+)"|(\S+)', info.command_line
+        ):  # quoted paths may contain spaces
+            token = quoted or bare
             if token.lower().endswith(INSTALLER_EXTENSIONS) and os.path.isfile(token):
                 target = token
                 break
@@ -139,8 +143,11 @@ class ProcessCollector(ThreadedCollector):
         import wmi
 
         pythoncom.CoInitialize()
+        connection: Any = None
+        watcher: Any = None
         try:
-            watcher = wmi.WMI().Win32_ProcessStartTrace.watch_for()
+            connection = wmi.WMI()
+            watcher = connection.Win32_ProcessStartTrace.watch_for()
             while not stop.is_set():
                 try:
                     event = watcher(timeout_ms=1000)
@@ -168,6 +175,9 @@ class ProcessCollector(ThreadedCollector):
             self.status = FAILED
             raise
         finally:
+            # release the COM objects on this thread BEFORE uninitialising COM: releasing them later (garbage
+            # collection on another thread) is an access violation
+            watcher = connection = None
             pythoncom.CoUninitialize()
 
 

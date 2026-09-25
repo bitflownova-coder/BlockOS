@@ -230,13 +230,20 @@ def test_agent_024_process_collector_live(spool: Spool, tmp_path: Path) -> None:
     c.start(stop)
     time.sleep(2)
     script = tmp_path / "probe.cmd"
-    script.write_text("@echo off\r\nexit /b 0\r\n", encoding="utf-8")
-    subprocess.run(["cmd", "/c", str(script)], check=False)  # noqa: S603, S607
-    deadline = time.monotonic() + 15
-    while not any(e[0] == "PROCESS_STARTED" for e in sink.events) and time.monotonic() < deadline:
-        time.sleep(0.2)
-    stop.set()
-    assert any(e[0] == "UNVERIFIED_EXECUTION" for e in sink.events)
+    # the script stays alive ~2 s so its command line can still be read when the start event is handled
+    script.write_text("@echo off\r\nping -n 3 127.0.0.1 >nul\r\nexit /b 0\r\n", encoding="utf-8")
+    try:
+        subprocess.run(["cmd", "/c", str(script)], check=False)  # noqa: S603, S607
+        deadline = time.monotonic() + 15
+        while not any(e[0] == "UNVERIFIED_EXECUTION" for e in sink.events) and time.monotonic() < deadline:
+            time.sleep(0.2)
+    finally:
+        stop.set()
+        if c._thread is not None:
+            c._thread.join(timeout=5)  # the WMI thread releases its COM objects before the next test
+    assert any(e[0] == "PROCESS_STARTED" for e in sink.events)
+    hit = next(e[3] for e in sink.events if e[0] == "UNVERIFIED_EXECUTION")
+    assert hit["reason"] == "UNVERIFIED_INSTALLER" and hit["path"].lower().endswith("probe.cmd")
 
 
 # ---------------------------------------------------------------- TEST-AGENT-025 / 030 registry inventory, baseline
@@ -334,3 +341,13 @@ def test_agent_020_debounce_window_is_exact_regardless_of_flush_timing(tmp_path:
     clock.now += 0.6
     w.flush()
     assert [e[0] for e in sink.events] == ["FILE_CREATED", "FILE_MODIFIED"]
+
+
+def test_agent_024_script_path_with_spaces_is_found(spool: Spool, tmp_path: Path) -> None:
+    folder = tmp_path / "College Project"
+    folder.mkdir()
+    script = folder / "setup.cmd"
+    script.write_bytes(b"@echo installer\r\n")
+    hit = classify(spool, ProcessInfo(20, 1, "cmd.exe", "C:\Windows\System32\cmd.exe", f'cmd /c "{script}"',
+                                      None, None))  # fmt: skip
+    assert hit is not None and hit["path"] == str(script) and hit["reason"] == "UNVERIFIED_INSTALLER"

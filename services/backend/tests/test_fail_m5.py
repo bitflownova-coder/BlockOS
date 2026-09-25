@@ -421,7 +421,9 @@ def test_fail_014_admin_tier_unverified_execution(api: Api, tmp_path: Path) -> N
                          "@ping -n 3 127.0.0.1 >nul\r\n".encode())  # fmt: skip
     gk.notice(download)
     clock.now += 2.1
-    gk.tick()
+    gk.tick()  # stable for 2 s
+    clock.now += 5.1
+    gk.tick()  # no manifest within 5 s -> staged and verified (UNKNOWN_RELEASE)
     staged = ep.spool.all_staged()[-1]
     assert staged.state == "QUARANTINED", staged
     inventory = RegistryInventoryCollector(ep.spool, ep.spool.append_event)
@@ -453,6 +455,8 @@ def test_fail_014_admin_tier_unverified_execution(api: Api, tmp_path: Path) -> N
         assert [a for a in alerts(api, "ALR-12") if name in a["title"]]
     finally:
         stop.set()
+        if collector._thread is not None:
+            collector._thread.join(timeout=5)
         try:
             winreg.DeleteKey(winreg.HKEY_CURRENT_USER, sub)
         except OSError:
