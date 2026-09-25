@@ -16,5 +16,9 @@ dependencies = [
   "httpx>=0.27",
 ]
 
+[project.scripts]
+blockos-agent = "blockos_agent.cli:agent_main"
+blockos = "blockos_agent.cli:install_main"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/blockos_agent"]

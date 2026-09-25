@@ -86,6 +86,7 @@ def main() -> int:
     step(rep, "solhint (0 warnings)", ["npm", "run", "lint"], cwd=CONTRACTS)
     step(rep, "crypto/merkle vectors", ["npm", "run", "vectors:check"], cwd=CONTRACTS)
     step(rep, "crypto vectors (python)", [PY, "scripts/vectors/gen_crypto.py", "--check"])
+    step(rep, "hash-chain vectors", [PY, "scripts/vectors/gen_hashchain.py", "--check"])
     step(rep, "demo artefacts lock", [PY, "scripts/build_demo_artefacts.py", "--check"])
 
     # Frontend
