@@ -232,15 +232,15 @@ def demo5(agent: AgentProcess) -> list[Row]:
 
 
 # ---------------------------------------------------------------- seeding (no running agent)
-def install_in_process(variant: str) -> list[Row]:
-    """seed_demo stage 3: install #1 on LAB-PC-01 with the real gatekeeper + `blockos install` code path."""
+def install_in_process(variant: str, device: str = DEVICE) -> list[Row]:
+    """Seeding: install on a device (agent not running) with the real gatekeeper + `blockos install` code path."""
     from blockos_agent.chain import AgentChain
     from blockos_agent.gatekeeper import Gatekeeper
     from blockos_agent.identity import load_identity
     from blockos_agent.install import Installer
     from blockos_agent.spool import Spool
 
-    cfg = config(DEVICE)
+    cfg = config(device)
     path = drop(variant, Path(tempfile.mkdtemp(prefix="blockos-seed-")))
     spool = Spool(cfg.spool_path)
     try:
@@ -250,7 +250,7 @@ def install_in_process(variant: str) -> list[Row]:
         )
     finally:
         spool.close()
-    return [(f"install {variant} on {DEVICE}", _ok(outcome.exit_code == 0 and outcome.record is not None),
+    return [(f"install {variant} on {device}", _ok(outcome.exit_code == 0 and outcome.record is not None),
              outcome.message[:120])]  # fmt: skip
 
 

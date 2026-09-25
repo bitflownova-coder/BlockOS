@@ -9,12 +9,12 @@ def test_expand_selections() -> None:
 
 def test_unimplemented_demos_are_blocked_not_pass(monkeypatch) -> None:  # type: ignore[no-untyped-def]
     # an unimplemented demo never triggers reset_demo and is never reported as PASS
-    monkeypatch.setattr("sys.argv", ["certify_demo", "--demos", "6"])  # DEMO-6 arrives in M4
+    monkeypatch.setattr("sys.argv", ["certify_demo", "--demos", "7A"])  # DEMO-7 arrives in M5
     assert main() == 2
 
 
 def test_dry_run_lists_without_touching_the_environment(monkeypatch, capsys) -> None:  # type: ignore[no-untyped-def]
-    monkeypatch.setattr("sys.argv", ["certify_demo", "--demos", "1,2A,6", "--dry"])
+    monkeypatch.setattr("sys.argv", ["certify_demo", "--demos", "1,2A,7A", "--dry"])
     assert main() == 0
     out = capsys.readouterr().out
     assert "DEMO-1" in out and "BLOCKED" in out

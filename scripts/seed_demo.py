@@ -6,7 +6,8 @@ Stage 2:   + PUB-001 registered with KEY-A (DEMO-1 path)
 Stage 3:   + SW-001, release #1 APPROVED and installed on LAB-PC-01 (gatekeeper + `blockos install` code path)
 Stage 4:   = 3
 Stage 5:   + ShadowWare's fake 1.2.0 manifest prepared in demo/drop/
-Stages 6-7 are BLOCKED until M4 delivers revocation.
+Stage 6:   + #2 (1.1.0) registered, APPROVED and installed on LAB-PC-01 and LAB-PC-02
+Stage 7:   + the DEMO-6 end state (KEY-B added, KEY-A revoked, #2 re-signed and re-approved, #3 revoked)
 """
 
 from __future__ import annotations
@@ -68,7 +69,15 @@ def seed(stage: int, rep: Report) -> None:
         for row in prepare_fake_manifest():
             rep.add(f"stage 5: {row[0]}", row[1], row[2])
     if stage >= 6:
-        rep.add(f"stages 6..{stage}", "BLOCKED", "revocation arrives in M4")
+        from _demo_steps_m4 import seed_stage6
+
+        for row in seed_stage6():
+            rep.add(f"stage 6: {row[0]}", row[1], row[2])
+    if stage >= 7:
+        from _demo_steps_m4 import seed_stage7
+
+        for row in seed_stage7():
+            rep.add(f"stage 7: {row[0]}", row[1], row[2])
 
 
 def main() -> int:

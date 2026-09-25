@@ -23,9 +23,9 @@ DEMOS = {
     "7A": "DEMO-7 Part A audit tamper (M5)",
     "7B": "DEMO-7 Part B investigation + report (M6)",
 }
-IMPLEMENTED = ("1", "2A", "2B", "3", "4", "5")
-AGENT_DEMOS = ("2B", "3", "4", "5")
-START_STAGE = {"1": 1, "2A": 2, "2B": 2, "3": 3, "4": 4, "5": 5}
+IMPLEMENTED = ("1", "2A", "2B", "3", "4", "5", "6")
+AGENT_DEMOS = ("2B", "3", "4", "5", "6")
+START_STAGE = {"1": 1, "2A": 2, "2B": 2, "3": 3, "4": 4, "5": 5, "6": 6}
 Step = tuple[
     str, Callable[..., list[tuple[str, str, str]]], bool
 ]  # (demo key, step, needs the running agent)
@@ -35,6 +35,7 @@ def plan(selection: list[str]) -> list[Step]:
     """Demo steps in story order. DEMO-2 Part B runs between Part A's registration and its approval."""
     from _demo_steps import demo1_register_publisher, demo2a_approve, demo2a_register
     from _demo_steps_m3 import demo2b_held, demo2b_install, demo3, demo4, demo5
+    from _demo_steps_m4 import demo6
 
     steps: list[Step] = []
     if "1" in selection:
@@ -46,7 +47,11 @@ def plan(selection: list[str]) -> list[Step]:
         steps.append(("2A", demo2a_approve, False))
         if "2B" in selection:
             steps.append(("2B", demo2b_install, True))
-    steps += [(key, fn, True) for key, fn in (("3", demo3), ("4", demo4), ("5", demo5)) if key in selection]
+    steps += [
+        (key, fn, True)
+        for key, fn in (("3", demo3), ("4", demo4), ("5", demo5), ("6", demo6))
+        if key in selection
+    ]
     return steps
 
 

@@ -1,6 +1,6 @@
 """demo_drop (docs/11 DEMO-2...5): deliver a demo artefact + manifest into a watched folder, as a download would.
 
-    python scripts/demo_drop.py genuine-1.0.0 | genuine-1.1.0 | tampered-1.0.0 | tampered-1.0.0-edited-manifest
+    python scripts/demo_drop.py genuine-1.0.0 | genuine-1.1.0 | genuine-1.2.0 | tampered-1.0.0 | tampered-1.0.0-edited-manifest
                                 | fake-1.2.0  [--to DIR]   (default: %USERPROFILE%\\Downloads)
 
 Manifests come from demo/drop/ (written when the release is signed by seed_demo / certify_demo). The tampered
@@ -31,6 +31,7 @@ VARIANTS = {
         "demo/artefacts/NovaEditor-1.0.0-setup.cmd",
         "NovaEditor-1.0.0-setup.cmd",
     ),
+    "genuine-1.2.0": ("demo/artefacts/NovaEditor-1.2.0-setup.cmd", "NovaEditor-1.2.0-setup.cmd"),
     "fake-1.2.0": ("demo/artefacts/fake/NovaEditor-1.2.0-setup.cmd", "NovaEditor-1.2.0-setup.cmd"),
 }
 
