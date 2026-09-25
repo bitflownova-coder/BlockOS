@@ -133,8 +133,10 @@ class Report:
 
     def _log(self) -> None:
         """docs/25 section 5.1: service "scripts" writes JSON lines to ./logs/scripts.jsonl (one per result row)."""
-        from blockos_core.logging import service_logger
-
+        try:
+            from blockos_core.logging import service_logger
+        except ImportError:  # bootstrap_dev's first phase runs before .venv (and blockos_core) exists
+            return
         log = service_logger("scripts", REPO_ROOT / "logs")
         for check, result, detail in self.rows:
             log.info(
