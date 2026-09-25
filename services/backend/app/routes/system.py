@@ -129,7 +129,9 @@ def list_actions(_: Admins, request: Request, status: str | None = None) -> dict
     responses=ERROR_RESPONSES,
 )
 def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
-    """SCR-02: chain, release, alert, held-installer and device counts. CTI and audit integrity arrive in M5/M6."""
+    """SCR-02 skeleton (M2): chain and release counts. CTI, devices and alerts are filled in M3-M6."""
+    # The docstring above is the frozen OpenAPI description (docs/26 section 4). M3 fills the alert,
+    # held-installer and device counts within the frozen response shape; CTI and audit integrity follow in M5/M6.
     chain = request.app.state.chain.status(indexed_block(request))
     scope = user.publisher_id if user.role == "PUBLISHER" else None
     with request.app.state.db.engine.connect() as conn:
@@ -181,7 +183,8 @@ def summary(user: CurrentUser, request: Request) -> dict[str, Any]:
 )
 def trust_graph(user: CurrentUser, request: Request, publisherId: str | None = None,
                 softwareId: str | None = None, includeDevices: bool = True) -> dict[str, Any]:  # fmt: skip
-    """SCR-06 data: publisher -> keys -> software -> releases -> devices (TRUSTED installations). Read models only."""
+    """SCR-06 data: publisher -> keys -> software -> releases (devices join in M3). Read models only."""
+    # Frozen OpenAPI description above. Since M3, device nodes come from TRUSTED installations (installed-on edges).
     scope = user.publisher_id if user.role == "PUBLISHER" else publisherId
     with request.app.state.db.engine.connect() as conn:
         pubs = rows(

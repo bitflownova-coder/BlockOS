@@ -5333,7 +5333,7 @@
     },
     "/api/v1/dashboard/summary": {
       "get": {
-        "description": "SCR-02: chain, release, alert, held-installer and device counts. CTI and audit integrity arrive in M5/M6.",
+        "description": "SCR-02 skeleton (M2): chain and release counts. CTI, devices and alerts are filled in M3-M6.",
         "operationId": "apiDash01Summary",
         "responses": {
           "200": {
@@ -7958,7 +7958,7 @@
     },
     "/api/v1/trust-graph": {
       "get": {
-        "description": "SCR-06 data: publisher -> keys -> software -> releases -> devices (TRUSTED installations). Read models only.",
+        "description": "SCR-06 data: publisher -> keys -> software -> releases (devices join in M3). Read models only.",
         "operationId": "apiDash02TrustGraph",
         "parameters": [
           {

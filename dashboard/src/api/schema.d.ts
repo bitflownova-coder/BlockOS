@@ -234,7 +234,7 @@ export interface paths {
         };
         /**
          * Summary
-         * @description SCR-02: chain, release, alert, held-installer and device counts. CTI and audit integrity arrive in M5/M6.
+         * @description SCR-02 skeleton (M2): chain and release counts. CTI, devices and alerts are filled in M3-M6.
          */
         get: operations["apiDash01Summary"];
         put?: never;
@@ -578,7 +578,7 @@ export interface paths {
         };
         /**
          * Trust Graph
-         * @description SCR-06 data: publisher -> keys -> software -> releases -> devices (TRUSTED installations). Read models only.
+         * @description SCR-06 data: publisher -> keys -> software -> releases (devices join in M3). Read models only.
          */
         get: operations["apiDash02TrustGraph"];
         put?: never;
