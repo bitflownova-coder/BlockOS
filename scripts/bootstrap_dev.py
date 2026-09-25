@@ -182,9 +182,20 @@ def ensure_chain(rep: Report, env: dict[str, str]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--skip-install", action="store_true", help="reuse existing .venv and node_modules")
+    parser.add_argument("--python-ready", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     rep = Report("bootstrap_dev")
-    ensure_python(rep, args.skip_install)
+    if not args.python_ready:
+        ensure_python(rep, args.skip_install)
+        if rep.failed:
+            rep.print()
+            return 1
+        if Path(sys.executable).resolve() != VENV_PY.resolve():
+            # A fresh clone starts under the system interpreter. Continue inside .venv, where psycopg
+            # and the backend package are installed.
+            rep.print()
+            forwarded = ["--python-ready", *(["--skip-install"] if args.skip_install else [])]
+            return run([str(VENV_PY), __file__, *forwarded], capture=False).returncode
     ensure_node(rep, args.skip_install)
     ensure_env_file(rep)
     env = load_env()
