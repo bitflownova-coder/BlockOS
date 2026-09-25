@@ -47,6 +47,8 @@ class AgentConfig:
     keystore_pass: str | None
     installer_extensions: tuple[str, ...] = INSTALLER_EXTENSIONS
     timings: Timings = field(default_factory=Timings)
+    file_watch_paths: list[Path] = field(default_factory=list)  # [audit] (docs/06 section 9)
+    disabled_collectors: tuple[str, ...] = ()  # collectors.disabled (single-host two-agent profile)
 
     @property
     def staging_dir(self) -> Path:
@@ -97,6 +99,10 @@ def _apply(cfg: dict[str, Any], data: dict[str, Any]) -> None:
             cfg[key] = agent[key]
     if "timings" in data:
         cfg.setdefault("timings", {}).update(data["timings"])
+    if "file_watch_paths" in data.get("audit", {}):
+        cfg["file_watch_paths"] = data["audit"]["file_watch_paths"]
+    if "disabled" in data.get("collectors", {}):
+        cfg["disabled_collectors"] = data["collectors"]["disabled"]
 
 
 def load_config(test_config: Path | None = None, env: dict[str, str] | None = None) -> AgentConfig:
@@ -110,6 +116,11 @@ def load_config(test_config: Path | None = None, env: dict[str, str] | None = No
         "rpc_url": "http://127.0.0.1:8545",
         "api_url": "http://127.0.0.1:8000",
         "deployments": "deployments/localhost.json",
+        "file_watch_paths": [
+            r"%USERPROFILE%\Downloads",
+            r"%USERPROFILE%\Documents\BlockOS-Watched",
+            str(data_dir / "demo-apps"),
+        ],  # docs/06 section 9 defaults
     }
     toml_path = data_dir / "agent.toml"
     if toml_path.is_file():
@@ -130,4 +141,6 @@ def load_config(test_config: Path | None = None, env: dict[str, str] | None = No
         keystore_pass=env.get("BLOCKOS_KEYSTORE_PASS") or None,
         installer_extensions=tuple(str(e).lower() for e in cfg["installer_extensions"]),
         timings=Timings(**cfg.get("timings", {})),
+        file_watch_paths=[_expand(p) for p in cfg["file_watch_paths"]],
+        disabled_collectors=tuple(cfg.get("disabled_collectors", ())),
     )

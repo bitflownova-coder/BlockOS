@@ -22,7 +22,7 @@ from blockos_core.verification import VerificationResult
 
 from .chain import AgentChain, InstallRecord
 from .gatekeeper import Gatekeeper, installer_state
-from .spool import StagedFile
+from .spool import Spool, StagedFile
 
 log = logging.getLogger("blockos.agent.install")
 
@@ -54,12 +54,25 @@ def launch_command(path: Path) -> list[str] | None:
     return None
 
 
-def run_installer(path: Path) -> int:
+def run_installer(path: Path, on_start: Callable[[int], None] | None = None) -> int:
     command = launch_command(path)
     if command is None:  # .msix / .appx: handed to the shell; completion cannot be observed
         os.startfile(str(path))  # noqa: S606
         return 0
-    return subprocess.run(command, cwd=path.parent, check=False).returncode  # noqa: S603
+    proc = subprocess.Popen(command, cwd=path.parent)  # noqa: S603
+    if (
+        on_start is not None
+    ):  # register the child PID before it can be observed (UNVERIFIED_EXECUTION exclusion)
+        on_start(proc.pid)
+    return proc.wait()
+
+
+def register_install_pid(spool: Spool, pid: int) -> None:
+    """docs/06 section 4: processes launched by `blockos install` are excluded from UNVERIFIED_EXECUTION."""
+    import json
+
+    pids = json.loads(spool.get("install_pids") or "[]")
+    spool.set(install_pids=json.dumps([*pids[-49:], pid]))
 
 
 class Installer:
@@ -131,7 +144,12 @@ class Installer:
             "state": "INSTALLING", "started_at": canonical.now(),
         })  # fmt: skip
         try:
-            exit_code = self.runner(Path(row.staged_path))
+            if self.runner is run_installer:
+                exit_code = run_installer(
+                    Path(row.staged_path), lambda pid: register_install_pid(self.spool, pid)
+                )
+            else:
+                exit_code = self.runner(Path(row.staged_path))
         except OSError as exc:
             log.error("launch failed: %s", exc)
             exit_code = -1

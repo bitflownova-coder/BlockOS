@@ -11,6 +11,7 @@ import logging
 import os
 import threading
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -21,10 +22,12 @@ from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
 from .api import AgentApi, BackendError, BackendUnreachable
+from .audit_queue import AuditWriter
 from .batching import Anchorer, Sealer
 from .chain import AgentChain
 from .config import AGENT_VERSION, AgentConfig
 from .gatekeeper import Gatekeeper
+from .heartbeat import Heartbeater, build_payload
 from .identity import DeviceIdentity, load_identity
 from .spool import Spool
 
@@ -168,15 +171,35 @@ class AgentRunner:
         self._handled_seal_request = self.spool.get("seal_requested")
         self.stop_event = threading.Event()
         self.observer = Observer()
+        self.writer = AuditWriter(self.spool)
+        self.collectors = build_collectors(cfg, self.spool, self.writer.submit)
+        self.heartbeater = Heartbeater(self.spool, self.uploader.api, self._heartbeat_payload)
+
+    def collector_matrix(self) -> dict[str, str]:
+        return {c.name: c.status for c in self.collectors}
+
+    def _heartbeat_payload(self, stopping: bool = False) -> dict[str, Any]:
+        counters = {"queueDepth": self.writer.depth, "outboxDepth": self.spool.outbox_depth(),
+                    "overflowDropped": self.writer.overflow_dropped, "pendingAnchor": len(self.anchorer.pending())}  # fmt: skip
+        try:
+            self.chain.reader.block_number()
+            reachable = True
+        except BlockOSError:
+            reachable = False
+        return build_payload(self.spool, self.collector_matrix(), counters, reachable, stopping,
+                             self.sealer.consecutive_failures)  # fmt: skip
 
     def start(self) -> None:
         self.cfg.lock_path.write_text(str(os.getpid()), encoding="utf-8")
         clean = self.spool.get("clean_shutdown", "1") == "1"
         self.spool.set(clean_shutdown="0")
         self.spool.append_event("AGENT_STARTED", "agent", "INFO", {
-            "agentVersion": AGENT_VERSION, "collectors": {}, "pid": os.getpid(), "elevated": is_elevated(),
-            "previousShutdownClean": clean,
+            "agentVersion": AGENT_VERSION, "collectors": self.collector_matrix(), "pid": os.getpid(),
+            "elevated": is_elevated(), "previousShutdownClean": clean,
         })  # fmt: skip
+        self.writer.start(self.stop_event)
+        for collector in self.collectors:
+            collector.start(self.stop_event)
         handler = _Handler(self.gatekeeper)
         for path in self.cfg.watch_paths:
             path.mkdir(parents=True, exist_ok=True)
@@ -196,6 +219,7 @@ class AgentRunner:
         self.sealer.tick()
         self.anchorer.tick()
         self.uploader.flush()
+        self.heartbeater.tick()
 
     def run_forever(self) -> None:
         self.start()
@@ -209,8 +233,12 @@ class AgentRunner:
             self.stop("OPERATOR")
 
     def stop(self, reason: str) -> None:
+        self.stop_event.set()
         self.observer.stop()
         self.observer.join(timeout=5)
+        self.writer.drain()  # every collected event is chained before AGENT_STOPPED
+        self.heartbeater.payload = lambda: self._heartbeat_payload(stopping=True)
+        self.heartbeater.tick(force=True)
         self.spool.append_event("AGENT_STOPPED", "agent", "WARNING",
                                 {"reason": reason, "lastSeq": int(self.spool.get("last_seq", "0") or 0)})  # fmt: skip
         self.spool.set(clean_shutdown="1")
@@ -224,6 +252,34 @@ class AgentRunner:
         finally:
             self.cfg.lock_path.unlink(missing_ok=True)
             self.spool.close()
+
+
+def build_collectors(cfg: AgentConfig, spool: Spool, submit: Callable[..., bool]) -> list[Any]:
+    """The six collectors of docs/06 section 4 (minus any listed in collectors.disabled)."""
+    from .collectors import DISABLED
+    from .collectors.eventlog import SecurityLogCollector, SystemLogCollector
+    from .collectors.files import WatchdogCollector
+    from .collectors.registry import RegistryInventoryCollector
+    from .collectors.wmi_sources import ProcessCollector, UsbCollector, scope_roots
+
+    def get_state(key: str) -> str | None:
+        return spool.get(key)
+
+    def set_state(key: str, value: str) -> None:
+        spool.set(**{key: value})
+
+    collectors: list[Any] = [
+        WatchdogCollector(cfg.file_watch_paths, submit, exclude=(cfg.staging_dir, cfg.quarantine_dir)),
+        SecurityLogCollector(submit, get_state, set_state),
+        SystemLogCollector(submit, get_state, set_state),
+        UsbCollector(submit),
+        ProcessCollector(spool, submit, scope_roots(cfg.staging_dir, cfg.quarantine_dir)),
+        RegistryInventoryCollector(spool, submit),
+    ]
+    for c in collectors:
+        if c.name in cfg.disabled_collectors:
+            c.status = DISABLED
+    return collectors
 
 
 def running_pid(cfg: AgentConfig) -> int | None:
