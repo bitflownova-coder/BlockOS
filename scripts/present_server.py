@@ -222,7 +222,8 @@ class Runner:
                 rep = Report("seed")
                 seed(START_STAGE[start], rep)
                 rep.print()
-        self._set("preparing", "Checking that the dashboard is running.")
+        self._set("preparing", "Checking that the backend and the dashboard are running.")
+        HUB.publish("log", source="demo", text=f"backend: {ensure_backend()}")
         HUB.publish("log", source="demo", text=f"dashboard: {ensure_dashboard()}")
 
 
@@ -449,6 +450,15 @@ _DETACHED = (
     | getattr(subprocess, "DETACHED_PROCESS", 0)
     | getattr(subprocess, "CREATE_NO_WINDOW", 0)
 )  # like scripts/_backend.py
+
+
+def ensure_backend() -> str:
+    """Every scene calls the backend API, so a run without a reset needs it up too (reset_demo starts it itself)."""
+    import _backend
+    from _common import load_env
+
+    data_dir = Path(load_env().get("BLOCKOS_DATA_DIR", r"C:\ProgramData\BlockOS"))
+    return str(_backend.start(data_dir))  # "already running", "started (pid N)", or raises with the log path
 
 
 def ensure_dashboard() -> str:

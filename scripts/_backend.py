@@ -67,11 +67,12 @@ def stop(data_dir: Path) -> str:
     except psutil.AccessDenied:
         pass
     for pid in candidates:
-        try:
+        try:  # a candidate may already be gone: killed above as a child of another candidate
             parent = psutil.Process(pid)
+            tree = [*parent.children(recursive=True), parent]
         except psutil.NoSuchProcess:
             continue
-        for proc in [*parent.children(recursive=True), parent]:
+        for proc in tree:
             try:
                 proc.kill()
                 stopped += 1

@@ -376,10 +376,15 @@ async function boot() {
   renderList();
   loadExplain().catch(() => {});
   document.querySelectorAll(".navbtn").forEach((b) => (b.onclick = () => go(b.dataset.page)));
-  $("startBtn").onclick = () => post("/api/start", {
-    from: $("fromSel").value, mode: document.querySelector("input[name=mode]:checked").value,
-    delay: Number($("delay").value) || 10, reset: $("reset").checked,
-  });
+  $("startBtn").onclick = () => {
+    if (!$("reset").checked && $("fromSel").selectedIndex === 0 &&
+        !confirm("Starting at scene 1 without a reset fails: the publisher and releases from the last run are " +
+                 "already on the chain. Start anyway?")) return;
+    post("/api/start", {
+      from: $("fromSel").value, mode: document.querySelector("input[name=mode]:checked").value,
+      delay: Number($("delay").value) || 10, reset: $("reset").checked,
+    });
+  };
   $("goBtn").onclick = () => post("/api/go");
   $("stopBtn").onclick = () => post("/api/stop");
   $("openChain").onclick = () => go("chain");
